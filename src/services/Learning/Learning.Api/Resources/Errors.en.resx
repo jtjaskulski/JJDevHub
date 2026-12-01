@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="learning.title.blank" xml:space="preserve"><value>Title is blank.</value></data>
+  <data name="learning.slug.invalid" xml:space="preserve"><value>Slug is invalid.</value></data>
+  <data name="learning.slug.frozen" xml:space="preserve"><value>Slug is frozen.</value></data>
+  <data name="learning.slug.taken" xml:space="preserve"><value>Slug is already taken.</value></data>
+  <data name="learning.visibility.unknown" xml:space="preserve"><value>Visibility is unknown.</value></data>
+  <data name="learning.technology.missing" xml:space="preserve"><value>Technology does not exist.</value></data>
+  <data name="learning.category.missing" xml:space="preserve"><value>Category does not exist.</value></data>
+  <data name="learning.course.missing" xml:space="preserve"><value>Course does not exist.</value></data>
+  <data name="learning.lesson.missing" xml:space="preserve"><value>Lesson does not exist.</value></data>
+  <data name="learning.lesson.body_blank" xml:space="preserve"><value>Lesson body is blank.</value></data>
+  <data name="learning.student.missing" xml:space="preserve"><value>Student is missing.</value></data>
+  <data name="learning.version.conflict" xml:space="preserve"><value>The version is stale.</value></data>
+  <data name="learning.idempotency.required" xml:space="preserve"><value>Idempotency key is required.</value></data>
+  <data name="learning.idempotency.mismatch" xml:space="preserve"><value>The body does not match the idempotency key.</value></data>
+  <data name="learning.unhandled" xml:space="preserve"><value>The request failed.</value></data>
+  <data name="learning.precondition.required" xml:space="preserve"><value>If-Match is required.</value></data>
+  <data name="learning.precondition.failed" xml:space="preserve"><value>If-Match does not match the current version.</value></data>
+</root>

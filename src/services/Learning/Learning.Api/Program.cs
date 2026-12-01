@@ -1,7 +1,10 @@
+using Learning.Api.Endpoints;
 using Learning.Application;
 using Learning.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
+
+using Scalar.AspNetCore;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
@@ -15,12 +18,20 @@ if (IsMigrate(args))
 }
 
 WebApplication app = builder.Build();
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() && MigrateOnStartup(app.Configuration))
 {
     await MigrateAsync(app, CancellationToken.None);
 }
 
+app.UseExceptionHandler();
 app.MapDefaultEndpoints();
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+    app.MapScalarApiReference();
+}
+
+LearningEndpoints.Map(app);
 app.Run();
 
 static bool IsMigrate(string[] args)
@@ -46,6 +57,31 @@ static void AddLearning(WebApplicationBuilder builder)
 
     builder.Services.AddLearningApplication();
     builder.Services.AddLearningPersistence(connectionString);
+    builder.Services.AddProblemDetails();
+    builder.Services.AddExceptionHandler<LearningExceptionHandler>();
+    builder.Services.AddSingleton(new LearningWriteGate(WritesEnabled(builder)));
+    builder.Services.AddScoped<WritesEnabledFilter>();
+    builder.Services.AddScoped<IdempotencyFilter>();
+    if (builder.Environment.IsDevelopment())
+    {
+        builder.Services.AddOpenApi();
+    }
+}
+
+static bool WritesEnabled(WebApplicationBuilder builder)
+{
+    bool? configured = builder.Configuration.GetValue<bool?>("Learning:WritesEnabled");
+    if (configured is bool value)
+    {
+        return value;
+    }
+
+    return builder.Environment.IsDevelopment();
+}
+
+static bool MigrateOnStartup(IConfiguration configuration)
+{
+    return configuration.GetValue("Learning:MigrateOnStartup", true);
 }
 
 static async Task MigrateAsync(WebApplication app, CancellationToken cancellationToken)
