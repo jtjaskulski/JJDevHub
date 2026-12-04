@@ -48,7 +48,7 @@ namespace Learning.Api.Endpoints
             }
 
             await captured.WriteAsync(cancellationToken);
-            return null;
+            return Results.Empty;
         }
 
         private static bool TryReadKey(HttpContext httpContext, out string key)
@@ -119,7 +119,7 @@ namespace Learning.Api.Endpoints
                 await httpContext.Response.WriteAsync(existing.Body, cancellationToken);
             }
 
-            return null;
+            return Results.Empty;
         }
 
         private static async Task<CapturedResponse> CaptureAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)

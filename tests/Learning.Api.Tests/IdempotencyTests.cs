@@ -24,8 +24,13 @@ namespace Learning.Api.Tests
             using HttpResponseMessage first = await client.SendAsync(Post(ReplayJson, "replay-1"), cancellationToken);
             using HttpResponseMessage second = await client.SendAsync(Post(ReplayJson, "replay-1"), cancellationToken);
 
+            string firstBody = await first.Content.ReadAsStringAsync(cancellationToken);
+            string secondBody = await second.Content.ReadAsStringAsync(cancellationToken);
+
             first.StatusCode.ShouldBe(HttpStatusCode.Created);
             second.StatusCode.ShouldBe(HttpStatusCode.Created);
+            firstBody.ShouldBe("");
+            secondBody.ShouldBe("");
             Header(first, "Location").ShouldBe("/courses/replay");
             Header(second, "Location").ShouldBe("/courses/replay");
             Header(first, "Idempotent-Replayed").ShouldBeNull();

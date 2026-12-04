@@ -2,6 +2,8 @@ using System.Text.Json;
 
 using JJDevHub.Shared.Kernel;
 
+using Microsoft.Extensions.Hosting;
+
 namespace Learning.Api.Endpoints
 {
     public sealed class ProblemResults : IResult
@@ -27,6 +29,11 @@ namespace Learning.Api.Endpoints
 
         public async Task ExecuteAsync(HttpContext httpContext)
         {
+            if (!string.IsNullOrWhiteSpace(_document.CorrelationId))
+            {
+                httpContext.Response.Headers[Extensions.CorrelationHeader] = _document.CorrelationId;
+            }
+
             httpContext.Response.StatusCode = _document.Status;
             httpContext.Response.ContentType = "application/problem+json";
             byte[] json = JsonSerializer.SerializeToUtf8Bytes(_document, Json);
@@ -40,13 +47,20 @@ namespace Learning.Api.Endpoints
 
         private static string Correlation(HttpContext httpContext)
         {
-            string current = httpContext.Response.Headers["X-Correlation-Id"].ToString();
+            if (httpContext.Items.TryGetValue(Extensions.CorrelationItem, out object? stored)
+                && stored is string correlationId
+                && !string.IsNullOrWhiteSpace(correlationId))
+            {
+                return correlationId;
+            }
+
+            string current = httpContext.Response.Headers[Extensions.CorrelationHeader].ToString();
             if (!string.IsNullOrWhiteSpace(current))
             {
                 return current;
             }
 
-            return httpContext.Request.Headers["X-Correlation-Id"].ToString();
+            return httpContext.Request.Headers[Extensions.CorrelationHeader].ToString();
         }
     }
 }

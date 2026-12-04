@@ -16,6 +16,13 @@ namespace Learning.Api.Endpoints
                 return true;
             }
 
+            if (exception is BadHttpRequestException badRequest)
+            {
+                await ProblemResults.Status(httpContext, badRequest.StatusCode, "learning.request.malformed")
+                    .ExecuteAsync(httpContext);
+                return true;
+            }
+
             await ProblemResults.Status(httpContext, StatusCodes.Status500InternalServerError, "learning.unhandled")
                 .ExecuteAsync(httpContext);
             return true;
