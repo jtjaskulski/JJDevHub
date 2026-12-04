@@ -16,6 +16,8 @@ namespace Learning.Infrastructure.Persistence
 
         public DbSet<StudentProgress> StudentProgress => Set<StudentProgress>();
 
+        public DbSet<IdempotencyKey> IdempotencyKeys => Set<IdempotencyKey>();
+
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
         {
             configurationBuilder.Properties<Slug>().HaveConversion<SlugConverter>();

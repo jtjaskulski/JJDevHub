@@ -27,7 +27,15 @@ namespace Learning.Application.UseCases.Handlers
             }
 
             await lessons.AddAsync(published.Value, cancellationToken);
-            await unitOfWork.SaveChangesAsync(cancellationToken);
+            try
+            {
+                await unitOfWork.SaveChangesAsync(cancellationToken);
+            }
+            catch (UniqueSlugException)
+            {
+                return Result<Guid>.Fail(ResultErrorKind.Conflict, "learning.slug.taken");
+            }
+
             return Result<Guid>.Ok(published.Value.Id);
         }
 
