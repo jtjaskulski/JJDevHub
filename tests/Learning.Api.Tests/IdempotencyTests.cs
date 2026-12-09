@@ -14,6 +14,8 @@ namespace Learning.Api.Tests
 
         private const string MismatchOtherJson = "{\"slug\":\"mismatch\",\"technologySlug\":\"dotnet\",\"titlePl\":\"Inne\",\"titleEn\":\"Basics\",\"visibility\":\"public\"}";
 
+        private const string TakenJson = "{\"slug\":\"taken\",\"technologySlug\":\"dotnet\",\"titlePl\":\"Podstawy\",\"titleEn\":\"Basics\",\"visibility\":\"public\"}";
+
         [Fact]
         [Trait("Category", "Integration")]
         public async Task Post_same_idempotency_key_replays_response()
@@ -55,6 +57,32 @@ namespace Learning.Api.Tests
             using JsonDocument document = JsonDocument.Parse(body);
             document.RootElement.GetProperty("type").GetString().ShouldBe("learning.idempotency.mismatch");
             long courses = await postgres.CountCoursesAsync("mismatch", cancellationToken);
+            courses.ShouldBe(1);
+        }
+
+        [Fact]
+        [Trait("Category", "Integration")]
+        public async Task Post_taken_slug_with_new_key_returns_409_and_replays()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            using HttpClient client = postgres.CreateClient();
+
+            using HttpResponseMessage first = await client.SendAsync(Post(TakenJson, "taken-1"), cancellationToken);
+            using HttpResponseMessage second = await client.SendAsync(Post(TakenJson, "taken-2"), cancellationToken);
+            string secondBody = await second.Content.ReadAsStringAsync(cancellationToken);
+            using HttpResponseMessage third = await client.SendAsync(Post(TakenJson, "taken-2"), cancellationToken);
+            string thirdBody = await third.Content.ReadAsStringAsync(cancellationToken);
+
+            first.StatusCode.ShouldBe(HttpStatusCode.Created);
+            second.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+            third.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+            using JsonDocument secondDocument = JsonDocument.Parse(secondBody);
+            secondDocument.RootElement.GetProperty("type").GetString().ShouldBe("learning.slug.taken");
+            using JsonDocument thirdDocument = JsonDocument.Parse(thirdBody);
+            thirdDocument.RootElement.GetProperty("type").GetString().ShouldBe("learning.slug.taken");
+            Header(second, "Idempotent-Replayed").ShouldBeNull();
+            Header(third, "Idempotent-Replayed").ShouldBe("true");
+            long courses = await postgres.CountCoursesAsync("taken", cancellationToken);
             courses.ShouldBe(1);
         }
 

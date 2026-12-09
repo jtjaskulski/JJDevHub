@@ -8,6 +8,10 @@ namespace Learning.Api.Tests
 {
     public sealed class MalformedRequestTests
     {
+        private const string MissingTitleJson = "{\"slug\":\"basics\",\"technologySlug\":\"dotnet\",\"titleEn\":\"Basics\",\"visibility\":\"public\"}";
+
+        private const string NullTitleJson = "{\"slug\":\"one-language\",\"technologySlug\":\"dotnet\",\"titlePl\":null,\"titleEn\":\"Basics\",\"visibility\":\"public\"}";
+
         [Fact]
         public async Task Malformed_json_returns_400_and_keeps_correlation_id()
         {
@@ -37,6 +41,78 @@ namespace Learning.Api.Tests
             courses.Count.ShouldBe(0);
         }
 
+        [Fact]
+        public async Task Malformed_json_outside_development_returns_problem_details()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            var courses = new MemoryCourseRepository();
+            var unitOfWork = new MemoryUnitOfWork();
+            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork, true, "Production");
+            using HttpClient client = factory.CreateClient();
+
+            using HttpResponseMessage response = await client.SendAsync(Malformed(null), cancellationToken);
+            string body = await response.Content.ReadAsStringAsync(cancellationToken);
+            string correlationId = response.Headers.GetValues("X-Correlation-Id").Single();
+
+            response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+            using JsonDocument document = JsonDocument.Parse(body);
+            document.RootElement.GetProperty("type").GetString().ShouldBe("learning.request.malformed");
+            document.RootElement.GetProperty("correlationId").GetString().ShouldBe(correlationId);
+            courses.Count.ShouldBe(0);
+        }
+
+        [Fact]
+        public async Task Missing_title_returns_400()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            var courses = new MemoryCourseRepository();
+            var unitOfWork = new MemoryUnitOfWork();
+            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork, true, "Production");
+            using HttpClient client = factory.CreateClient();
+
+            using HttpResponseMessage response = await client.SendAsync(Course(MissingTitleJson, "missing-title"), cancellationToken);
+            string body = await response.Content.ReadAsStringAsync(cancellationToken);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+            using JsonDocument document = JsonDocument.Parse(body);
+            document.RootElement.GetProperty("type").GetString().ShouldBe("learning.request.malformed");
+            courses.Count.ShouldBe(0);
+        }
+
+        [Fact]
+        public async Task Null_title_reaches_the_handler()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            var courses = new MemoryCourseRepository();
+            var unitOfWork = new MemoryUnitOfWork();
+            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork, true, "Production");
+            using HttpClient client = factory.CreateClient();
+
+            using HttpResponseMessage response = await client.SendAsync(Course(NullTitleJson, "null-title"), cancellationToken);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.Created);
+            response.Headers.GetValues("Location").Single().ShouldBe("/courses/one-language");
+            courses.Count.ShouldBe(1);
+        }
+
+        [Fact]
+        public async Task Malformed_json_when_writes_disabled_returns_404()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            var courses = new MemoryCourseRepository();
+            var unitOfWork = new MemoryUnitOfWork();
+            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork, false);
+            using HttpClient client = factory.CreateClient();
+
+            using HttpResponseMessage response = await client.SendAsync(Malformed(null), cancellationToken);
+            string body = await response.Content.ReadAsStringAsync(cancellationToken);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+            body.ShouldBe("");
+            courses.Count.ShouldBe(0);
+            unitOfWork.Saves.ShouldBe(0);
+        }
+
         private static HttpRequestMessage Malformed(string? correlationId)
         {
             var request = new HttpRequestMessage(HttpMethod.Post, "/courses");
@@ -47,6 +123,14 @@ namespace Learning.Api.Tests
             }
 
             request.Content = new StringContent("{", Encoding.UTF8, "application/json");
+            return request;
+        }
+
+        private static HttpRequestMessage Course(string json, string key)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, "/courses");
+            request.Headers.TryAddWithoutValidation("Idempotency-Key", key);
+            request.Content = new StringContent(json, Encoding.UTF8, "application/json");
             return request;
         }
     }

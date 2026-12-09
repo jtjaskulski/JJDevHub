@@ -14,11 +14,6 @@ namespace Learning.Api.Endpoints
         public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
         {
             HttpContext httpContext = context.HttpContext;
-            if (httpContext.Response.StatusCode >= StatusCodes.Status400BadRequest)
-            {
-                return await next(context);
-            }
-
             if (!TryReadKey(httpContext, out string key))
             {
                 return ProblemResults.Status(httpContext, StatusCodes.Status400BadRequest, "learning.idempotency.required");

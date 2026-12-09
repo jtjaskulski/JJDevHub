@@ -25,6 +25,17 @@ if (app.Environment.IsDevelopment() && MigrateOnStartup(app.Configuration))
 
 app.UseExceptionHandler();
 app.MapDefaultEndpoints();
+app.Use(async (context, next) =>
+{
+    LearningWriteGate gate = context.RequestServices.GetRequiredService<LearningWriteGate>();
+    if (!gate.Enabled && IsWrite(context.Request.Method))
+    {
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return;
+    }
+
+    await next(context);
+});
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
@@ -33,6 +44,11 @@ if (app.Environment.IsDevelopment())
 
 LearningEndpoints.Map(app);
 app.Run();
+
+static bool IsWrite(string method)
+{
+    return HttpMethods.IsPost(method) || HttpMethods.IsPut(method) || HttpMethods.IsPatch(method);
+}
 
 static bool IsMigrate(string[] args)
 {
@@ -57,6 +73,14 @@ static void AddLearning(WebApplicationBuilder builder)
 
     builder.Services.AddLearningApplication();
     builder.Services.AddLearningPersistence(connectionString);
+    builder.Services.ConfigureHttpJsonOptions(options =>
+    {
+        options.SerializerOptions.RespectRequiredConstructorParameters = true;
+    });
+    builder.Services.Configure<RouteHandlerOptions>(options =>
+    {
+        options.ThrowOnBadRequest = true;
+    });
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<LearningExceptionHandler>();
     builder.Services.AddSingleton(new LearningWriteGate(WritesEnabled(builder)));

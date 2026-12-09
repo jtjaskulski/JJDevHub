@@ -41,6 +41,15 @@ namespace Learning.Api.Tests
             bool writesEnabled)
         {
             string environment = writesEnabled ? "Development" : "Production";
+            return InMemory(courses, unitOfWork, writesEnabled, environment);
+        }
+
+        public static LearningApplicationFactory InMemory(
+            MemoryCourseRepository courses,
+            MemoryUnitOfWork unitOfWork,
+            bool writesEnabled,
+            string environment)
+        {
             return new LearningApplicationFactory(DummyConnection, environment, false, writesEnabled, courses, unitOfWork);
         }
 
@@ -78,6 +87,11 @@ namespace Learning.Api.Tests
                 services.AddSingleton<ICourseRepository>(provider => provider.GetRequiredService<MemoryCourseRepository>());
                 services.RemoveAll<IUnitOfWork>();
                 services.AddSingleton<IUnitOfWork>(unitOfWork);
+                services.RemoveAll<ITechnologyRepository>();
+                services.AddSingleton(MemoryTechnologyRepository.WithDotNet());
+                services.AddSingleton<ITechnologyRepository>(provider => provider.GetRequiredService<MemoryTechnologyRepository>());
+                services.RemoveAll<IIdempotencyStore>();
+                services.AddSingleton<IIdempotencyStore, MemoryIdempotencyStore>();
             });
         }
     }
