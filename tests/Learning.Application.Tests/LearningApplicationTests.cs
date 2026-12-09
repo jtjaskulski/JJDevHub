@@ -258,6 +258,27 @@ namespace Learning.Application.Tests
         }
 
         [Fact]
+        public async Task Complete_trims_sub_microsecond_ticks()
+        {
+            var lessons = new MemoryLessonRepository();
+            var progress = new MemoryStudentProgressStore();
+            var unitOfWork = new RecordingUnitOfWork();
+            var clock = new FakeTimeProvider(At.AddTicks(7));
+            await lessons.AddAsync(PublishedLesson(), CancellationToken.None);
+            var handler = new CompleteLessonHandler(progress, lessons, unitOfWork, clock);
+
+            Result<LessonCompletion> completed = await handler.HandleAsync(
+                new CompleteLessonCommand("intro", "student"),
+                CancellationToken.None);
+            StudentProgress? stored = await progress.GetAsync("student", "intro", CancellationToken.None);
+
+            completed.IsSuccess.ShouldBeTrue();
+            completed.Value.CompletedAt.ShouldBe(At);
+            stored.ShouldNotBeNull();
+            stored.CompletedAt.ShouldBe(At);
+        }
+
+        [Fact]
         public void AddLearningApplication_resolves_handlers()
         {
             var services = new ServiceCollection();

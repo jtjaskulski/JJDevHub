@@ -90,12 +90,11 @@ namespace Learning.Infrastructure.Adapters
             Action recover,
             CancellationToken cancellationToken)
         {
-            if (transaction is null)
+            if (transaction is not null)
             {
-                return;
+                await transaction.RollbackToSavepointAsync(Savepoint, cancellationToken);
             }
 
-            await transaction.RollbackToSavepointAsync(Savepoint, cancellationToken);
             recover();
         }
 

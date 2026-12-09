@@ -31,7 +31,10 @@ namespace Learning.Application.UseCases.Handlers
                 return await ReplayAsync(existing, cancellationToken);
             }
 
-            StudentProgress created = StudentProgress.Complete(command.StudentId, lesson.Slug, clock.GetUtcNow());
+            StudentProgress created = StudentProgress.Complete(
+                command.StudentId,
+                lesson.Slug,
+                Microseconds(clock.GetUtcNow()));
             await progress.AddAsync(created, cancellationToken);
             try
             {
@@ -43,6 +46,13 @@ namespace Learning.Application.UseCases.Handlers
             }
 
             return Result<LessonCompletion>.Ok(new LessonCompletion(created.CompletedAt, true));
+        }
+
+        private static DateTimeOffset Microseconds(DateTimeOffset value)
+        {
+            long ticks = value.UtcTicks;
+            long trimmed = ticks - (ticks % 10);
+            return new DateTimeOffset(trimmed, TimeSpan.Zero);
         }
 
         private async Task<Result<LessonCompletion>> ReplayAsync(StudentProgress existing, CancellationToken cancellationToken)

@@ -146,6 +146,54 @@ namespace Learning.Infrastructure.Tests
             lesson.IsSuccess.ShouldBeTrue();
         }
 
+        [Fact]
+        [Trait("Category", "Integration")]
+        public async Task Second_completion_insert_reads_the_winner()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            await using RunningPostgres postgres = await StartAsync(cancellationToken);
+            await MigrateAsync(postgres.Write, cancellationToken);
+            await using ServiceProvider provider = Provider(postgres.Write);
+            await PublishLessonAsync(provider, cancellationToken);
+            Result<Slug> slug = Slug.Create("intro");
+            if (!slug.IsSuccess)
+            {
+                throw new InvalidOperationException(slug.Error.Code);
+            }
+
+            var firstAt = new DateTimeOffset(2026, 11, 27, 18, 0, 0, TimeSpan.Zero);
+            var secondAt = firstAt.AddMinutes(5);
+            await using AsyncServiceScope winner = provider.CreateAsyncScope();
+            await using AsyncServiceScope loser = provider.CreateAsyncScope();
+            IStudentProgressStore winnerStore = winner.ServiceProvider.GetRequiredService<IStudentProgressStore>();
+            IStudentProgressStore loserStore = loser.ServiceProvider.GetRequiredService<IStudentProgressStore>();
+            StudentProgress? winnerRead = await winnerStore.GetAsync("student", "intro", cancellationToken);
+            StudentProgress? loserRead = await loserStore.GetAsync("student", "intro", cancellationToken);
+            winnerRead.ShouldBeNull();
+            loserRead.ShouldBeNull();
+            await winnerStore.AddAsync(StudentProgress.Complete("student", slug.Value, firstAt), cancellationToken);
+            await loserStore.AddAsync(StudentProgress.Complete("student", slug.Value, secondAt), cancellationToken);
+            await winner.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(cancellationToken);
+
+            UniqueProgressException? conflict = null;
+            try
+            {
+                await loser.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(cancellationToken);
+            }
+            catch (UniqueProgressException exception)
+            {
+                conflict = exception;
+            }
+
+            StudentProgress? stored = await loserStore.GetAsync("student", "intro", cancellationToken);
+            long rows = await CountProgressAsync(postgres.Write, cancellationToken);
+
+            conflict.ShouldNotBeNull();
+            stored.ShouldNotBeNull();
+            stored.CompletedAt.ShouldBe(firstAt);
+            rows.ShouldBe(1);
+        }
+
         private static async Task<RunningPostgres> StartAsync(CancellationToken cancellationToken)
         {
             string script = Path.Combine(AppContext.BaseDirectory, "001_databases.sql");
@@ -314,6 +362,26 @@ namespace Learning.Infrastructure.Tests
             if (scalar is not long count)
             {
                 throw new InvalidOperationException("Brak liczby tabel.");
+            }
+
+            return count;
+        }
+
+        private static async Task<long> CountProgressAsync(string connectionString, CancellationToken cancellationToken)
+        {
+            await using var connection = new NpgsqlConnection(connectionString);
+            await connection.OpenAsync(cancellationToken);
+            await using var command = new NpgsqlCommand(
+                """
+                SELECT COUNT(*)
+                FROM student_progress
+                WHERE student_id = 'student' AND lesson_slug = 'intro'
+                """,
+                connection);
+            object? scalar = await command.ExecuteScalarAsync(cancellationToken);
+            if (scalar is not long count)
+            {
+                throw new InvalidOperationException("Brak liczby postępów.");
             }
 
             return count;

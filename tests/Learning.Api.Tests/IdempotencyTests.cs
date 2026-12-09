@@ -86,6 +86,47 @@ namespace Learning.Api.Tests
             courses.ShouldBe(1);
         }
 
+        [Fact]
+        [Trait("Category", "Integration")]
+        public async Task Post_same_lesson_key_on_another_course_returns_mismatch()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            using HttpClient client = postgres.CreateClient();
+            const string lessonJson = "{\"slug\":\"intro\",\"titlePl\":\"Wstęp\",\"titleEn\":\"Intro\",\"bodyPl\":\"# Tytuł\",\"bodyEn\":\"# Title\",\"visibility\":\"public\",\"order\":0}";
+
+            using HttpResponseMessage basics = await client.SendAsync(Post(CourseJson("basics"), "course-basics"), cancellationToken);
+            using HttpResponseMessage advanced = await client.SendAsync(Post(CourseJson("advanced"), "course-advanced"), cancellationToken);
+            using HttpResponseMessage first = await client.SendAsync(PostLesson("/courses/basics/lessons", lessonJson, "lesson-1"), cancellationToken);
+            using HttpResponseMessage replay = await client.SendAsync(PostLesson("/courses/basics/lessons", lessonJson, "lesson-1"), cancellationToken);
+            using HttpResponseMessage other = await client.SendAsync(PostLesson("/courses/advanced/lessons", lessonJson, "lesson-1"), cancellationToken);
+            string otherBody = await other.Content.ReadAsStringAsync(cancellationToken);
+
+            basics.StatusCode.ShouldBe(HttpStatusCode.Created);
+            advanced.StatusCode.ShouldBe(HttpStatusCode.Created);
+            first.StatusCode.ShouldBe(HttpStatusCode.Created);
+            Header(first, "Location").ShouldBe("/lessons/intro");
+            Header(first, "Idempotent-Replayed").ShouldBeNull();
+            replay.StatusCode.ShouldBe(HttpStatusCode.Created);
+            Header(replay, "Location").ShouldBe("/lessons/intro");
+            Header(replay, "Idempotent-Replayed").ShouldBe("true");
+            other.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+            using JsonDocument document = JsonDocument.Parse(otherBody);
+            document.RootElement.GetProperty("type").GetString().ShouldBe("learning.idempotency.mismatch");
+        }
+
+        private static string CourseJson(string slug)
+        {
+            return "{\"slug\":\"" + slug + "\",\"technologySlug\":\"dotnet\",\"titlePl\":\"Podstawy\",\"titleEn\":\"Basics\",\"visibility\":\"public\"}";
+        }
+
+        private static HttpRequestMessage PostLesson(string path, string json, string key)
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, path);
+            request.Headers.TryAddWithoutValidation("Idempotency-Key", key);
+            request.Content = new StringContent(json, Encoding.UTF8, "application/json");
+            return request;
+        }
+
         private static HttpRequestMessage Post(string json, string key)
         {
             var request = new HttpRequestMessage(HttpMethod.Post, "/courses");
