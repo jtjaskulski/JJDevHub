@@ -2,6 +2,9 @@ using JJDevHub.Shared.Kernel;
 
 using Learning.Application.Ports;
 using Learning.Application.UseCases.Commands;
+using Learning.Contracts;
+using Learning.Contracts.Catalog;
+using Learning.Contracts.Integration;
 using Learning.Domain;
 
 namespace Learning.Application.UseCases.Handlers
@@ -10,7 +13,9 @@ namespace Learning.Application.UseCases.Handlers
         ITechnologyRepository technologies,
         ICategoryRepository categories,
         IUnitOfWork unitOfWork,
-        TimeProvider clock)
+        TimeProvider clock,
+        IOutbox outbox,
+        ICorrelationId correlationId)
     {
         public async Task<Result<Guid>> HandleAsync(PublishTechnologyCommand command, CancellationToken cancellationToken)
         {
@@ -26,7 +31,9 @@ namespace Learning.Application.UseCases.Handlers
                 return Result<Guid>.Fail(published.Error);
             }
 
-            await technologies.AddAsync(published.Value, cancellationToken);
+            Technology technology = published.Value;
+            await technologies.AddAsync(technology, cancellationToken);
+            await EnqueuePairAsync(technology, cancellationToken);
             try
             {
                 await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -36,7 +43,7 @@ namespace Learning.Application.UseCases.Handlers
                 return Result<Guid>.Fail(ResultErrorKind.Conflict, "learning.slug.taken");
             }
 
-            return Result<Guid>.Ok(published.Value.Id);
+            return Result<Guid>.Ok(technology.Id);
         }
 
         private Result<Technology> ToTechnology(PublishTechnologyCommand command, Slug categorySlug)
@@ -54,6 +61,48 @@ namespace Learning.Application.UseCases.Handlers
             }
 
             return Technology.Publish(slug.Value, title.Value, categorySlug, clock);
+        }
+
+        private async Task EnqueuePairAsync(Technology technology, CancellationToken cancellationToken)
+        {
+            string slug = technology.Slug.Value;
+            string namePl = technology.Name.Polish ?? "";
+            string nameEn = technology.Name.English ?? "";
+            DateTimeOffset occurredAt = clock.GetUtcNow();
+            await EnqueueAsync(
+                KafkaTopics.Catalog,
+                slug,
+                new TechnologyPublishedV1(slug, namePl, nameEn, technology.CategorySlug.Value),
+                occurredAt,
+                cancellationToken);
+            await EnqueueAsync(
+                KafkaTopics.Integration,
+                slug,
+                new IntegrationStateV1(IntegrationStateV1.TechnologyKind, slug, namePl, nameEn, false),
+                occurredAt,
+                cancellationToken);
+        }
+
+        private Task EnqueueAsync<T>(
+            string topic,
+            string key,
+            T payload,
+            DateTimeOffset occurredAt,
+            CancellationToken cancellationToken)
+            where T : class
+        {
+            return outbox.EnqueueAsync(
+                new OutboxMessage(
+                    Guid.CreateVersion7(),
+                    topic,
+                    key,
+                    EventName.For<T>(),
+                    EventName.SchemaVersion<T>(),
+                    payload,
+                    correlationId.Current,
+                    null,
+                    occurredAt),
+                cancellationToken);
         }
     }
 }

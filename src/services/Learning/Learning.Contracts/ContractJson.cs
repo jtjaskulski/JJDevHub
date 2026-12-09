@@ -14,6 +14,22 @@ namespace Learning.Contracts
             return JsonSerializer.Serialize(value, info);
         }
 
+        public static string Serialize(object? value)
+        {
+            if (value is null)
+            {
+                throw new InvalidOperationException("Type payload is not in ContractJsonContext.");
+            }
+
+            JsonTypeInfo? info = Resolve(value.GetType());
+            if (info is null)
+            {
+                throw new InvalidOperationException($"Type {value.GetType().Name} is not in ContractJsonContext.");
+            }
+
+            return JsonSerializer.Serialize(value, info);
+        }
+
         public static T Deserialize<T>(string json)
             where T : class
         {

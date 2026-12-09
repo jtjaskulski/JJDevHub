@@ -2,6 +2,8 @@ using JJDevHub.Shared.Kernel;
 
 using Learning.Application.Ports;
 using Learning.Application.UseCases.Commands;
+using Learning.Contracts;
+using Learning.Contracts.Catalog;
 using Learning.Domain;
 
 namespace Learning.Application.UseCases.Handlers
@@ -10,7 +12,9 @@ namespace Learning.Application.UseCases.Handlers
         ILessonRepository lessons,
         ICourseRepository courses,
         IUnitOfWork unitOfWork,
-        TimeProvider clock)
+        TimeProvider clock,
+        IOutbox outbox,
+        ICorrelationId correlationId)
     {
         public async Task<Result<Guid>> HandleAsync(PublishLessonCommand command, CancellationToken cancellationToken)
         {
@@ -26,7 +30,9 @@ namespace Learning.Application.UseCases.Handlers
                 return Result<Guid>.Fail(published.Error);
             }
 
-            await lessons.AddAsync(published.Value, cancellationToken);
+            Lesson lesson = published.Value;
+            await lessons.AddAsync(lesson, cancellationToken);
+            await EnqueueAsync(lesson, cancellationToken);
             try
             {
                 await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -40,7 +46,7 @@ namespace Learning.Application.UseCases.Handlers
                 return Result<Guid>.Fail(ResultErrorKind.Conflict, "learning.lesson.order_taken");
             }
 
-            return Result<Guid>.Ok(published.Value.Id);
+            return Result<Guid>.Ok(lesson.Id);
         }
 
         private static Result<LocalizedText> BodyOf(string polish, string english)
@@ -79,7 +85,54 @@ namespace Learning.Application.UseCases.Handlers
                 return Result<Lesson>.Fail(visibility.Error);
             }
 
-            return Lesson.Publish(slug.Value, title.Value, body.Value, courseSlug, visibility.Value, command.Order, clock);
+            return Lesson.Publish(
+                slug.Value,
+                title.Value,
+                body.Value,
+                courseSlug,
+                visibility.Value,
+                command.Order,
+                clock);
+        }
+
+        private Task EnqueueAsync(Lesson lesson, CancellationToken cancellationToken)
+        {
+            string slug = lesson.Slug.Value;
+            DateTimeOffset occurredAt = clock.GetUtcNow();
+            return EnqueueAsync(
+                KafkaTopics.Catalog,
+                slug,
+                new LessonPublishedV1(
+                    slug,
+                    lesson.CourseSlug.Value,
+                    lesson.Name.Polish ?? "",
+                    lesson.Name.English ?? "",
+                    VisibilityParser.Format(lesson.Visibility),
+                    lesson.Order),
+                occurredAt,
+                cancellationToken);
+        }
+
+        private Task EnqueueAsync<T>(
+            string topic,
+            string key,
+            T payload,
+            DateTimeOffset occurredAt,
+            CancellationToken cancellationToken)
+            where T : class
+        {
+            return outbox.EnqueueAsync(
+                new OutboxMessage(
+                    Guid.CreateVersion7(),
+                    topic,
+                    key,
+                    EventName.For<T>(),
+                    EventName.SchemaVersion<T>(),
+                    payload,
+                    correlationId.Current,
+                    null,
+                    occurredAt),
+                cancellationToken);
         }
     }
 }
