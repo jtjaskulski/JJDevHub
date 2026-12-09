@@ -21,13 +21,13 @@ Wiersz dostaje datę, gdy sekcja `## Gotowe gdy` numeru jest spełniona i checki
 | [02-szkielet-i-deploy/06-compose](../02-szkielet-i-deploy/06-compose.md)             | 27.11.2026 |                                        |
 | [02-szkielet-i-deploy/07-deploy](../02-szkielet-i-deploy/07-deploy.md)               | 27.11.2026 | pierwszy rollout bramy                 |
 | [02-szkielet-i-deploy/08-telemetria](../02-szkielet-i-deploy/08-telemetria.md)       | 27.11.2026 |                                        |
-| [03-learning-zapis/01-kernel-i-domena](../03-learning-zapis/01-kernel-i-domena.md)   |            |                                        |
-| [03-learning-zapis/02-use-case-i-porty](../03-learning-zapis/02-use-case-i-porty.md) |            |                                        |
-| [03-learning-zapis/03-postgres](../03-learning-zapis/03-postgres.md)                 |            |                                        |
-| [03-learning-zapis/04-ef-core](../03-learning-zapis/04-ef-core.md)                   |            |                                        |
-| [03-learning-zapis/05-rest](../03-learning-zapis/05-rest.md)                         |            |                                        |
-| [03-learning-zapis/06-kurs-i-lekcja](../03-learning-zapis/06-kurs-i-lekcja.md)       |            |                                        |
-| [03-learning-zapis/07-ef-zaawansowany](../03-learning-zapis/07-ef-zaawansowany.md)   |            | `learning-v0.1.0` po zamknięciu zapisu |
+| [03-learning-zapis/01-kernel-i-domena](../03-learning-zapis/01-kernel-i-domena.md)   | 28.11.2026 |                                        |
+| [03-learning-zapis/02-use-case-i-porty](../03-learning-zapis/02-use-case-i-porty.md) | 28.11.2026 |                                        |
+| [03-learning-zapis/03-postgres](../03-learning-zapis/03-postgres.md)                 | 28.11.2026 |                                        |
+| [03-learning-zapis/04-ef-core](../03-learning-zapis/04-ef-core.md)                   | 01.12.2026 |                                        |
+| [03-learning-zapis/05-rest](../03-learning-zapis/05-rest.md)                         | 09.12.2026 |                                        |
+| [03-learning-zapis/06-kurs-i-lekcja](../03-learning-zapis/06-kurs-i-lekcja.md)       | 09.12.2026 |                                        |
+| [03-learning-zapis/07-ef-zaawansowany](../03-learning-zapis/07-ef-zaawansowany.md)   | 09.12.2026 | `learning-v0.1.0` po zamknięciu zapisu |
 | [04-zdarzenia/01-kontrakty](../04-zdarzenia/01-kontrakty.md)                         |            |                                        |
 | [04-zdarzenia/02-outbox](../04-zdarzenia/02-outbox.md)                               |            |                                        |
 | [04-zdarzenia/03-kafka](../04-zdarzenia/03-kafka.md)                                 |            |                                        |
