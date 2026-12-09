@@ -1,0 +1,18 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+using Learning.Contracts.Catalog;
+using Learning.Contracts.Integration;
+
+namespace Learning.Contracts
+{
+    [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+    [JsonSerializable(typeof(TechnologyPublishedV1))]
+    [JsonSerializable(typeof(CoursePublishedV1))]
+    [JsonSerializable(typeof(LessonPublishedV1))]
+    [JsonSerializable(typeof(LessonRevisedV1))]
+    [JsonSerializable(typeof(IntegrationStateV1))]
+    public sealed partial class ContractJsonContext : JsonSerializerContext
+    {
+    }
+}
