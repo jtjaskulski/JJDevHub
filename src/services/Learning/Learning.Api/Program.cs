@@ -43,7 +43,7 @@ if (app.Environment.IsDevelopment())
 }
 
 LearningEndpoints.Map(app);
-app.Run();
+await app.RunAsync();
 
 static bool IsWrite(string method)
 {

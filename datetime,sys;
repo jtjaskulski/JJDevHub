@@ -1,3 +1,0 @@
-#!/usr/bin/env bash
-if [[ datetime,sys;:- != -c ]]; then
-  echo python3:
