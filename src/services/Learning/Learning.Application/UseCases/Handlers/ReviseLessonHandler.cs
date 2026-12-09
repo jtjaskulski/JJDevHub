@@ -1,6 +1,5 @@
 using JJDevHub.Shared.Kernel;
 
-using Learning.Application;
 using Learning.Application.Ports;
 using Learning.Application.UseCases.Commands;
 using Learning.Domain;
@@ -9,28 +8,29 @@ namespace Learning.Application.UseCases.Handlers
 {
     public sealed class ReviseLessonHandler(ILessonRepository lessons, IUnitOfWork unitOfWork)
     {
-        public async Task<Result> HandleAsync(ReviseLessonCommand command, CancellationToken cancellationToken)
+        public async Task<Result<int>> HandleAsync(ReviseLessonCommand command, CancellationToken cancellationToken)
         {
             Lesson? lesson = await lessons.GetBySlugAsync(command.Slug, cancellationToken);
             if (lesson is null)
             {
-                return Result.Fail(ResultErrorKind.NotFound, "learning.lesson.missing");
+                return Result<int>.Fail(ResultErrorKind.NotFound, "learning.lesson.missing");
             }
 
             if (command.NewSlug is not null)
             {
-                return RefuseSlug(lesson, command.NewSlug);
+                Result refused = RefuseSlug(lesson, command.NewSlug);
+                return Result<int>.Fail(refused.Error);
             }
 
             if (lesson.Version != command.ExpectedVersion)
             {
-                return Result.Fail(ResultErrorKind.Conflict, "learning.version.conflict");
+                return Result<int>.Fail(ResultErrorKind.Conflict, "learning.version.conflict");
             }
 
             Result revised = Apply(lesson, command);
             if (!revised.IsSuccess)
             {
-                return revised;
+                return Result<int>.Fail(revised.Error);
             }
 
             try
@@ -39,10 +39,14 @@ namespace Learning.Application.UseCases.Handlers
             }
             catch (ConcurrencyConflictException)
             {
-                return Result.Fail(ResultErrorKind.Conflict, "learning.version.conflict");
+                return Result<int>.Fail(ResultErrorKind.Conflict, "learning.version.conflict");
+            }
+            catch (UniqueOrderException)
+            {
+                return Result<int>.Fail(ResultErrorKind.Conflict, "learning.lesson.order_taken");
             }
 
-            return Result.Ok();
+            return Result<int>.Ok(lesson.Version);
         }
 
         private static Result<LocalizedText> BodyOf(string polish, string english)
@@ -86,7 +90,25 @@ namespace Learning.Application.UseCases.Handlers
                 return Result.Fail(body.Error);
             }
 
-            return lesson.ChangeBody(body.Value);
+            Result rewritten = lesson.ChangeBody(body.Value);
+            if (!rewritten.IsSuccess)
+            {
+                return rewritten;
+            }
+
+            Result<Visibility> visibility = VisibilityParser.Parse(command.Visibility);
+            if (!visibility.IsSuccess)
+            {
+                return Result.Fail(visibility.Error);
+            }
+
+            Result shown = lesson.ChangeVisibility(visibility.Value);
+            if (!shown.IsSuccess)
+            {
+                return shown;
+            }
+
+            return lesson.ChangeOrder(command.Order);
         }
     }
 }

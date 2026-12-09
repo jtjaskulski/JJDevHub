@@ -7,5 +7,6 @@ namespace Learning.Application.UseCases.Commands
         string TitleEn,
         string BodyPl,
         string BodyEn,
-        string Visibility);
+        string Visibility,
+        int Order);
 }

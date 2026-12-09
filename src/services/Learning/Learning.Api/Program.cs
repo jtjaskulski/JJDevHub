@@ -84,12 +84,18 @@ static void AddLearning(WebApplicationBuilder builder)
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<LearningExceptionHandler>();
     builder.Services.AddSingleton(new LearningWriteGate(WritesEnabled(builder)));
+    builder.Services.AddSingleton(new LearningExposeAll(ExposeAll(builder)));
     builder.Services.AddScoped<WritesEnabledFilter>();
     builder.Services.AddScoped<IdempotencyFilter>();
     if (builder.Environment.IsDevelopment())
     {
         builder.Services.AddOpenApi();
     }
+}
+
+static bool ExposeAll(WebApplicationBuilder builder)
+{
+    return builder.Configuration.GetValue("Learning:ExposeAll", false);
 }
 
 static bool WritesEnabled(WebApplicationBuilder builder)

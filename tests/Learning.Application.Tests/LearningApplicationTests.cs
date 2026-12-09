@@ -1,7 +1,9 @@
 using JJDevHub.Shared.Kernel;
 
+using Learning.Application;
 using Learning.Application.Ports;
 using Learning.Application.Tests.Memory;
+using Learning.Application.UseCases;
 using Learning.Application.UseCases.Commands;
 using Learning.Application.UseCases.Handlers;
 using Learning.Domain;
@@ -48,7 +50,7 @@ namespace Learning.Application.Tests
                 CancellationToken.None);
 
             published.IsSuccess.ShouldBeFalse();
-            published.Error.Kind.ShouldBe(ResultErrorKind.NotFound);
+            published.Error.Kind.ShouldBe(ResultErrorKind.Invalid);
             published.Error.Code.ShouldBe("learning.category.missing");
             unitOfWork.Saves.ShouldBe(0);
         }
@@ -81,7 +83,7 @@ namespace Learning.Application.Tests
             var handler = new PublishLessonHandler(lessons, courses, unitOfWork, Clock());
 
             Result<Guid> published = await handler.HandleAsync(
-                new PublishLessonCommand("intro", "basics", "Wstęp", "Intro", "# Tytuł", "# Title", "public"),
+                new PublishLessonCommand("intro", "basics", "Wstęp", "Intro", "# Tytuł", "# Title", "public", 0),
                 CancellationToken.None);
 
             published.IsSuccess.ShouldBeFalse();
@@ -97,8 +99,8 @@ namespace Learning.Application.Tests
             var unitOfWork = new RecordingUnitOfWork();
             var handler = new ReviseLessonHandler(lessons, unitOfWork);
 
-            Result revised = await handler.HandleAsync(
-                new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", null),
+            Result<int> revised = await handler.HandleAsync(
+                new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "public", 0, null),
                 CancellationToken.None);
 
             revised.IsSuccess.ShouldBeFalse();
@@ -116,8 +118,8 @@ namespace Learning.Application.Tests
             await lessons.AddAsync(lesson, CancellationToken.None);
             var handler = new ReviseLessonHandler(lessons, unitOfWork);
 
-            Result revised = await handler.HandleAsync(
-                new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "inny"),
+            Result<int> revised = await handler.HandleAsync(
+                new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "private", 4, "inny"),
                 CancellationToken.None);
 
             revised.IsSuccess.ShouldBeFalse();
@@ -126,6 +128,8 @@ namespace Learning.Application.Tests
             lesson.Slug.Value.ShouldBe("intro");
             lesson.Name.Polish.ShouldBe("Wstęp");
             lesson.Body.Polish.ShouldBe("# Tytuł");
+            lesson.Visibility.ShouldBe(Visibility.Public);
+            lesson.Order.ShouldBe(0);
             unitOfWork.Saves.ShouldBe(0);
         }
 
@@ -138,8 +142,8 @@ namespace Learning.Application.Tests
             await lessons.AddAsync(lesson, CancellationToken.None);
             var handler = new ReviseLessonHandler(lessons, unitOfWork);
 
-            Result revised = await handler.HandleAsync(
-                new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", null),
+            Result<int> revised = await handler.HandleAsync(
+                new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "public", 0, null),
                 CancellationToken.None);
 
             revised.IsSuccess.ShouldBeTrue();
@@ -152,6 +156,26 @@ namespace Learning.Application.Tests
         }
 
         [Fact]
+        public async Task Revise_changes_visibility_and_order()
+        {
+            var lessons = new MemoryLessonRepository();
+            var unitOfWork = new RecordingUnitOfWork();
+            Lesson lesson = PublishedLesson();
+            await lessons.AddAsync(lesson, CancellationToken.None);
+            var handler = new ReviseLessonHandler(lessons, unitOfWork);
+
+            Result<int> revised = await handler.HandleAsync(
+                new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "students", 3, null),
+                CancellationToken.None);
+
+            revised.IsSuccess.ShouldBeTrue();
+            lesson.Slug.Value.ShouldBe("intro");
+            lesson.Visibility.ShouldBe(Visibility.Students);
+            lesson.Order.ShouldBe(3);
+            unitOfWork.Saves.ShouldBe(1);
+        }
+
+        [Fact]
         public async Task Complete_without_student_returns_missing()
         {
             var progress = new MemoryStudentProgressStore();
@@ -159,7 +183,7 @@ namespace Learning.Application.Tests
             var unitOfWork = new RecordingUnitOfWork();
             var handler = new CompleteLessonHandler(progress, lessons, unitOfWork, Clock());
 
-            Result completed = await handler.HandleAsync(
+            Result<LessonCompletion> completed = await handler.HandleAsync(
                 new CompleteLessonCommand("intro", "   "),
                 CancellationToken.None);
 
@@ -177,7 +201,7 @@ namespace Learning.Application.Tests
             var unitOfWork = new RecordingUnitOfWork();
             var handler = new CompleteLessonHandler(progress, lessons, unitOfWork, Clock());
 
-            Result completed = await handler.HandleAsync(
+            Result<LessonCompletion> completed = await handler.HandleAsync(
                 new CompleteLessonCommand("intro", "student"),
                 CancellationToken.None);
 
@@ -198,17 +222,39 @@ namespace Learning.Application.Tests
             var handler = new CompleteLessonHandler(progress, lessons, unitOfWork, clock);
             var command = new CompleteLessonCommand("intro", "student");
 
-            Result first = await handler.HandleAsync(command, CancellationToken.None);
+            Result<LessonCompletion> first = await handler.HandleAsync(command, CancellationToken.None);
             clock.Advance(TimeSpan.FromHours(2));
-            Result second = await handler.HandleAsync(command, CancellationToken.None);
+            Result<LessonCompletion> second = await handler.HandleAsync(command, CancellationToken.None);
             StudentProgress? stored = await progress.GetAsync("student", "intro", CancellationToken.None);
 
             first.IsSuccess.ShouldBeTrue();
+            first.Value.Created.ShouldBeTrue();
+            first.Value.CompletedAt.ShouldBe(At);
             second.IsSuccess.ShouldBeTrue();
+            second.Value.Created.ShouldBeFalse();
+            second.Value.CompletedAt.ShouldBe(At);
             progress.Count.ShouldBe(1);
             stored.ShouldNotBeNull();
             stored.CompletedAt.ShouldBe(At);
             unitOfWork.Saves.ShouldBe(2);
+        }
+
+        [Fact]
+        public async Task Complete_when_unique_progress_violated_returns_the_stored_timestamp()
+        {
+            var lessons = new MemoryLessonRepository();
+            var progress = new RaceProgressStore(StudentProgress.Complete("student", SlugOf("intro"), At));
+            var unitOfWork = new ThrowingUnitOfWork();
+            await lessons.AddAsync(PublishedLesson(), CancellationToken.None);
+            var handler = new CompleteLessonHandler(progress, lessons, unitOfWork, Clock());
+
+            Result<LessonCompletion> completed = await handler.HandleAsync(
+                new CompleteLessonCommand("intro", "student"),
+                CancellationToken.None);
+
+            completed.IsSuccess.ShouldBeTrue();
+            completed.Value.Created.ShouldBeFalse();
+            completed.Value.CompletedAt.ShouldBe(At);
         }
 
         [Fact]
@@ -227,6 +273,7 @@ namespace Learning.Application.Tests
             using IServiceScope scope = provider.CreateScope();
             IServiceProvider scoped = scope.ServiceProvider;
 
+            scoped.GetService<PublishCategoryHandler>().ShouldNotBeNull();
             scoped.GetService<PublishTechnologyHandler>().ShouldNotBeNull();
             scoped.GetService<PublishCourseHandler>().ShouldNotBeNull();
             scoped.GetService<PublishLessonHandler>().ShouldNotBeNull();
@@ -269,9 +316,49 @@ namespace Learning.Application.Tests
                 TextOf("# Tytuł", "# Title"),
                 SlugOf("basics"),
                 Visibility.Public,
+                0,
                 Clock());
             published.IsSuccess.ShouldBeTrue();
             return published.Value;
+        }
+
+        private sealed class RaceProgressStore : IStudentProgressStore
+        {
+            private readonly StudentProgress _stored;
+
+            private int _reads;
+
+            public RaceProgressStore(StudentProgress stored)
+            {
+                _stored = stored;
+            }
+
+            public Task<StudentProgress?> GetAsync(string studentId, string lessonSlug, CancellationToken cancellationToken)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                _reads++;
+                if (_reads == 1)
+                {
+                    return Task.FromResult<StudentProgress?>(null);
+                }
+
+                return Task.FromResult<StudentProgress?>(_stored);
+            }
+
+            public Task AddAsync(StudentProgress progress, CancellationToken cancellationToken)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                return Task.CompletedTask;
+            }
+        }
+
+        private sealed class ThrowingUnitOfWork : IUnitOfWork
+        {
+            public Task SaveChangesAsync(CancellationToken cancellationToken)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                throw new UniqueProgressException();
+            }
         }
     }
 }

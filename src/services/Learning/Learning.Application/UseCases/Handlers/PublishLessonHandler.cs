@@ -35,6 +35,10 @@ namespace Learning.Application.UseCases.Handlers
             {
                 return Result<Guid>.Fail(ResultErrorKind.Conflict, "learning.slug.taken");
             }
+            catch (UniqueOrderException)
+            {
+                return Result<Guid>.Fail(ResultErrorKind.Conflict, "learning.lesson.order_taken");
+            }
 
             return Result<Guid>.Ok(published.Value.Id);
         }
@@ -75,7 +79,7 @@ namespace Learning.Application.UseCases.Handlers
                 return Result<Lesson>.Fail(visibility.Error);
             }
 
-            return Lesson.Publish(slug.Value, title.Value, body.Value, courseSlug, visibility.Value, clock);
+            return Lesson.Publish(slug.Value, title.Value, body.Value, courseSlug, visibility.Value, command.Order, clock);
         }
     }
 }

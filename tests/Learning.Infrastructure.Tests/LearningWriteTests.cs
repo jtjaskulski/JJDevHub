@@ -69,16 +69,16 @@ namespace Learning.Infrastructure.Tests
             }
 
             await using AsyncServiceScope fresh = provider.CreateAsyncScope();
-            Result saved = await fresh.ServiceProvider.GetRequiredService<ReviseLessonHandler>().HandleAsync(
-                new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", null),
+            Result<int> saved = await fresh.ServiceProvider.GetRequiredService<ReviseLessonHandler>().HandleAsync(
+                new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "public", 0, null),
                 cancellationToken);
             if (!saved.IsSuccess)
             {
                 throw new InvalidOperationException(saved.Error.Code);
             }
 
-            Result conflict = await stale.ServiceProvider.GetRequiredService<ReviseLessonHandler>().HandleAsync(
-                new ReviseLessonCommand("intro", 1, "Inna", "Other", "# Inna", "# Other", null),
+            Result<int> conflict = await stale.ServiceProvider.GetRequiredService<ReviseLessonHandler>().HandleAsync(
+                new ReviseLessonCommand("intro", 1, "Inna", "Other", "# Inna", "# Other", "public", 0, null),
                 cancellationToken);
 
             conflict.IsSuccess.ShouldBeFalse();
@@ -97,6 +97,53 @@ namespace Learning.Infrastructure.Tests
             long tables = await CountLessonsAsync(postgres.Read, cancellationToken);
 
             tables.ShouldBe(0);
+        }
+
+        [Fact]
+        [Trait("Category", "Integration")]
+        public async Task Publish_same_order_returns_order_taken()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            await using RunningPostgres postgres = await StartAsync(cancellationToken);
+            await MigrateAsync(postgres.Write, cancellationToken);
+            await using ServiceProvider provider = Provider(postgres.Write);
+            await PublishLessonAsync(provider, cancellationToken);
+
+            await using AsyncServiceScope second = provider.CreateAsyncScope();
+            Result<Guid> taken = await second.ServiceProvider.GetRequiredService<PublishLessonHandler>().HandleAsync(
+                new PublishLessonCommand("next", "basics", "Dalej", "Next", "# Dalej", "# Next", "public", 0),
+                cancellationToken);
+
+            taken.IsSuccess.ShouldBeFalse();
+            taken.Error.Kind.ShouldBe(ResultErrorKind.Conflict);
+            taken.Error.Code.ShouldBe("learning.lesson.order_taken");
+        }
+
+        [Fact]
+        [Trait("Category", "Integration")]
+        public async Task Publish_same_order_in_another_course_is_allowed()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            await using RunningPostgres postgres = await StartAsync(cancellationToken);
+            await MigrateAsync(postgres.Write, cancellationToken);
+            await using ServiceProvider provider = Provider(postgres.Write);
+            await PublishLessonAsync(provider, cancellationToken);
+
+            await using AsyncServiceScope scope = provider.CreateAsyncScope();
+            IServiceProvider services = scope.ServiceProvider;
+            Result<Guid> course = await services.GetRequiredService<PublishCourseHandler>().HandleAsync(
+                new PublishCourseCommand("advanced", "dotnet", "Dalej", "Advanced", "public"),
+                cancellationToken);
+            if (!course.IsSuccess)
+            {
+                throw new InvalidOperationException(course.Error.Code);
+            }
+
+            Result<Guid> lesson = await services.GetRequiredService<PublishLessonHandler>().HandleAsync(
+                new PublishLessonCommand("next", "advanced", "Dalej", "Next", "# Dalej", "# Next", "public", 0),
+                cancellationToken);
+
+            lesson.IsSuccess.ShouldBeTrue();
         }
 
         private static async Task<RunningPostgres> StartAsync(CancellationToken cancellationToken)
@@ -244,7 +291,7 @@ namespace Learning.Infrastructure.Tests
             }
 
             Result<Guid> lesson = await services.GetRequiredService<PublishLessonHandler>().HandleAsync(
-                new PublishLessonCommand("intro", "basics", "Wstęp", "Intro", "# Tytuł", "# Title", "public"),
+                new PublishLessonCommand("intro", "basics", "Wstęp", "Intro", "# Tytuł", "# Title", "public", 0),
                 cancellationToken);
             if (!lesson.IsSuccess)
             {

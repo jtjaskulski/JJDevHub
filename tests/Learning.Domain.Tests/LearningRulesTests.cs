@@ -81,7 +81,7 @@ namespace Learning.Domain.Tests
         [Fact]
         public void Publish_blank_body_returns_blank()
         {
-            Result<Lesson> published = Lesson.Publish(SlugOf("intro"), TextOf("Wstęp", null), LocalizedText.Empty, SlugOf("basics"), Visibility.Public, Clock());
+            Result<Lesson> published = Lesson.Publish(SlugOf("intro"), TextOf("Wstęp", null), LocalizedText.Empty, SlugOf("basics"), Visibility.Public, 0, Clock());
 
             published.IsSuccess.ShouldBeFalse();
             published.Error.Kind.ShouldBe(ResultErrorKind.Invalid);
@@ -124,7 +124,7 @@ namespace Learning.Domain.Tests
         [Fact]
         public void Publish_lesson_stores_markdown_body()
         {
-            Result<Lesson> published = Lesson.Publish(SlugOf("intro"), TextOf("Wstęp", null), TextOf("# Tytuł", "# Title"), SlugOf("basics"), Visibility.Private, Clock());
+            Result<Lesson> published = Lesson.Publish(SlugOf("intro"), TextOf("Wstęp", null), TextOf("# Tytuł", "# Title"), SlugOf("basics"), Visibility.Private, 0, Clock());
 
             published.IsSuccess.ShouldBeTrue();
             published.Value.Body.Polish.ShouldBe("# Tytuł");

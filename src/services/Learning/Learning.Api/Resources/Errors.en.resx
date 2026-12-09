@@ -14,6 +14,9 @@
   <data name="learning.course.missing" xml:space="preserve"><value>Course does not exist.</value></data>
   <data name="learning.lesson.missing" xml:space="preserve"><value>Lesson does not exist.</value></data>
   <data name="learning.lesson.body_blank" xml:space="preserve"><value>Lesson body is blank.</value></data>
+  <data name="learning.lesson.too_long" xml:space="preserve"><value>Lesson body is too long.</value></data>
+  <data name="learning.lesson.order_taken" xml:space="preserve"><value>This lesson order is already taken.</value></data>
+  <data name="learning.lesson.not_found" xml:space="preserve"><value>Lesson does not exist.</value></data>
   <data name="learning.student.missing" xml:space="preserve"><value>Student is missing.</value></data>
   <data name="learning.version.conflict" xml:space="preserve"><value>The version is stale.</value></data>
   <data name="learning.idempotency.required" xml:space="preserve"><value>Idempotency key is required.</value></data>

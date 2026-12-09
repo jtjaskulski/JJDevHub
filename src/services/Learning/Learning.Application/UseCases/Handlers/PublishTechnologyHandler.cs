@@ -17,7 +17,7 @@ namespace Learning.Application.UseCases.Handlers
             Category? category = await categories.GetBySlugAsync(command.CategorySlug, cancellationToken);
             if (category is null)
             {
-                return Result<Guid>.Fail(ResultErrorKind.NotFound, "learning.category.missing");
+                return Result<Guid>.Fail(ResultErrorKind.Invalid, "learning.category.missing");
             }
 
             Result<Technology> published = ToTechnology(command, category.Slug);
