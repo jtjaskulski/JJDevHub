@@ -26,7 +26,7 @@ namespace Learning.Api.Endpoints
             }
 
             CancellationToken cancellationToken = httpContext.RequestAborted;
-            string hash = HashRequest(context);
+            string hash = HashRequest(context, scope);
             IIdempotencyStore store = httpContext.RequestServices.GetRequiredService<IIdempotencyStore>();
             await using IIdempotencyLock lease = await store.AcquireAsync(scope.Name, key, cancellationToken);
             if (lease.Existing is IdempotencyEntry existing)
@@ -70,18 +70,37 @@ namespace Learning.Api.Endpoints
             return true;
         }
 
-        private static string HashRequest(EndpointFilterInvocationContext context)
+        private static string HashRequest(EndpointFilterInvocationContext context, IdempotencyScope scope)
         {
             foreach (object? argument in context.Arguments)
             {
                 if (argument is IIdempotentRequest request)
                 {
                     byte[] json = JsonSerializer.SerializeToUtf8Bytes(request, request.GetType(), Json);
-                    return Convert.ToHexString(SHA256.HashData(json));
+                    return Convert.ToHexString(SHA256.HashData(Material(json, context.HttpContext, scope)));
                 }
             }
 
             throw new InvalidOperationException("Brak ciała idempotencji.");
+        }
+
+        private static byte[] Material(byte[] json, HttpContext httpContext, IdempotencyScope scope)
+        {
+            if (scope.RouteValue is null)
+            {
+                return json;
+            }
+
+            if (!httpContext.Request.RouteValues.TryGetValue(scope.RouteValue, out object? raw) || raw is not string route)
+            {
+                throw new InvalidOperationException("Brak wartości trasy idempotencji.");
+            }
+
+            byte[] suffix = Encoding.UTF8.GetBytes("\n" + route);
+            byte[] material = new byte[json.Length + suffix.Length];
+            Buffer.BlockCopy(json, 0, material, 0, json.Length);
+            Buffer.BlockCopy(suffix, 0, material, json.Length, suffix.Length);
+            return material;
         }
 
         private static async Task<object?> FinishExistingAsync(

@@ -11,8 +11,12 @@ namespace Learning.Infrastructure.Persistence.Configurations
         {
             PublishedEntryMapping.Map(builder, "lessons");
             builder.Property(lesson => lesson.Visibility);
+            builder.Property(lesson => lesson.Order);
             builder.Property(lesson => lesson.Body).HasColumnType("jsonb");
             builder.Property(lesson => lesson.CourseSlug).HasMaxLength(64);
+            builder.HasIndex(lesson => new { lesson.CourseSlug, lesson.Order })
+                .IsUnique()
+                .HasDatabaseName("ix_lessons_course_slug_order");
             builder.HasOne<Course>()
                 .WithMany()
                 .HasForeignKey(lesson => lesson.CourseSlug)

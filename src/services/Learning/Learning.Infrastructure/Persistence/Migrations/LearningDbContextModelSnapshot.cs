@@ -128,6 +128,10 @@ namespace Learning.Infrastructure.Persistence.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("name");
 
+                    b.Property<int>("Order")
+                        .HasColumnType("integer")
+                        .HasColumnName("order");
+
                     b.Property<DateTimeOffset>("PublishedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("published_at");
@@ -154,8 +158,9 @@ namespace Learning.Infrastructure.Persistence.Migrations
                     b.HasAlternateKey("Slug")
                         .HasName("ak_lessons_slug");
 
-                    b.HasIndex("CourseSlug")
-                        .HasDatabaseName("ix_lessons_course_slug");
+                    b.HasIndex("CourseSlug", "Order")
+                        .IsUnique()
+                        .HasDatabaseName("ix_lessons_course_slug_order");
 
                     b.ToTable("lessons", (string)null);
                 });

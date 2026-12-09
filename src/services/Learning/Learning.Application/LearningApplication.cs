@@ -9,6 +9,7 @@ namespace Learning.Application
         public static IServiceCollection AddLearningApplication(this IServiceCollection services)
         {
             services.AddSingleton<TimeProvider>(TimeProvider.System);
+            services.AddScoped<PublishCategoryHandler>();
             services.AddScoped<PublishTechnologyHandler>();
             services.AddScoped<PublishCourseHandler>();
             services.AddScoped<PublishLessonHandler>();

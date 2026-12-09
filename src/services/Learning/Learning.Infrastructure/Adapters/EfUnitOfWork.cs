@@ -32,11 +32,57 @@ namespace Learning.Infrastructure.Adapters
                 await RecoverAsync(transaction, DetachModified, cancellationToken);
                 throw new ConcurrencyConflictException();
             }
-            catch (DbUpdateException exception) when (IsUniqueSlug(exception))
+            catch (DbUpdateException exception) when (TryTranslate(exception, out Exception translated))
             {
                 await RecoverAsync(transaction, DetachAdded, cancellationToken);
-                throw new UniqueSlugException();
+                throw translated;
             }
+        }
+
+        private static bool TryTranslate(Exception exception, out Exception translated)
+        {
+            translated = exception;
+            PostgresException? postgres = FindPostgres(exception);
+            if (postgres is null || postgres.SqlState != PostgresErrorCodes.UniqueViolation || postgres.ConstraintName is null)
+            {
+                return false;
+            }
+
+            if (IsSlugConstraint(postgres))
+            {
+                translated = new UniqueSlugException();
+                return true;
+            }
+
+            if (postgres.ConstraintName == "ix_lessons_course_slug_order")
+            {
+                translated = new UniqueOrderException();
+                return true;
+            }
+
+            if (postgres.ConstraintName == "ix_student_progress_student_id_lesson_slug")
+            {
+                translated = new UniqueProgressException();
+                return true;
+            }
+
+            return false;
+        }
+
+        private static PostgresException? FindPostgres(Exception exception)
+        {
+            Exception? current = exception;
+            while (current is not null)
+            {
+                if (current is PostgresException postgres)
+                {
+                    return postgres;
+                }
+
+                current = current.InnerException;
+            }
+
+            return null;
         }
 
         private async Task RecoverAsync(
@@ -44,12 +90,11 @@ namespace Learning.Infrastructure.Adapters
             Action recover,
             CancellationToken cancellationToken)
         {
-            if (transaction is null)
+            if (transaction is not null)
             {
-                return;
+                await transaction.RollbackToSavepointAsync(Savepoint, cancellationToken);
             }
 
-            await transaction.RollbackToSavepointAsync(Savepoint, cancellationToken);
             recover();
         }
 
@@ -87,22 +132,6 @@ namespace Learning.Infrastructure.Adapters
             {
                 AdvanceVersion(entry);
             }
-        }
-
-        private static bool IsUniqueSlug(Exception exception)
-        {
-            Exception? current = exception;
-            while (current is not null)
-            {
-                if (current is PostgresException postgres && IsSlugConstraint(postgres))
-                {
-                    return true;
-                }
-
-                current = current.InnerException;
-            }
-
-            return false;
         }
 
         private static bool IsSlugConstraint(PostgresException postgres)

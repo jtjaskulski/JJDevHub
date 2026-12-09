@@ -69,16 +69,16 @@ namespace Learning.Infrastructure.Tests
             }
 
             await using AsyncServiceScope fresh = provider.CreateAsyncScope();
-            Result saved = await fresh.ServiceProvider.GetRequiredService<ReviseLessonHandler>().HandleAsync(
-                new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", null),
+            Result<int> saved = await fresh.ServiceProvider.GetRequiredService<ReviseLessonHandler>().HandleAsync(
+                new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "public", 0, null),
                 cancellationToken);
             if (!saved.IsSuccess)
             {
                 throw new InvalidOperationException(saved.Error.Code);
             }
 
-            Result conflict = await stale.ServiceProvider.GetRequiredService<ReviseLessonHandler>().HandleAsync(
-                new ReviseLessonCommand("intro", 1, "Inna", "Other", "# Inna", "# Other", null),
+            Result<int> conflict = await stale.ServiceProvider.GetRequiredService<ReviseLessonHandler>().HandleAsync(
+                new ReviseLessonCommand("intro", 1, "Inna", "Other", "# Inna", "# Other", "public", 0, null),
                 cancellationToken);
 
             conflict.IsSuccess.ShouldBeFalse();
@@ -97,6 +97,101 @@ namespace Learning.Infrastructure.Tests
             long tables = await CountLessonsAsync(postgres.Read, cancellationToken);
 
             tables.ShouldBe(0);
+        }
+
+        [Fact]
+        [Trait("Category", "Integration")]
+        public async Task Publish_same_order_returns_order_taken()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            await using RunningPostgres postgres = await StartAsync(cancellationToken);
+            await MigrateAsync(postgres.Write, cancellationToken);
+            await using ServiceProvider provider = Provider(postgres.Write);
+            await PublishLessonAsync(provider, cancellationToken);
+
+            await using AsyncServiceScope second = provider.CreateAsyncScope();
+            Result<Guid> taken = await second.ServiceProvider.GetRequiredService<PublishLessonHandler>().HandleAsync(
+                new PublishLessonCommand("next", "basics", "Dalej", "Next", "# Dalej", "# Next", "public", 0),
+                cancellationToken);
+
+            taken.IsSuccess.ShouldBeFalse();
+            taken.Error.Kind.ShouldBe(ResultErrorKind.Conflict);
+            taken.Error.Code.ShouldBe("learning.lesson.order_taken");
+        }
+
+        [Fact]
+        [Trait("Category", "Integration")]
+        public async Task Publish_same_order_in_another_course_is_allowed()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            await using RunningPostgres postgres = await StartAsync(cancellationToken);
+            await MigrateAsync(postgres.Write, cancellationToken);
+            await using ServiceProvider provider = Provider(postgres.Write);
+            await PublishLessonAsync(provider, cancellationToken);
+
+            await using AsyncServiceScope scope = provider.CreateAsyncScope();
+            IServiceProvider services = scope.ServiceProvider;
+            Result<Guid> course = await services.GetRequiredService<PublishCourseHandler>().HandleAsync(
+                new PublishCourseCommand("advanced", "dotnet", "Dalej", "Advanced", "public"),
+                cancellationToken);
+            if (!course.IsSuccess)
+            {
+                throw new InvalidOperationException(course.Error.Code);
+            }
+
+            Result<Guid> lesson = await services.GetRequiredService<PublishLessonHandler>().HandleAsync(
+                new PublishLessonCommand("next", "advanced", "Dalej", "Next", "# Dalej", "# Next", "public", 0),
+                cancellationToken);
+
+            lesson.IsSuccess.ShouldBeTrue();
+        }
+
+        [Fact]
+        [Trait("Category", "Integration")]
+        public async Task Second_completion_insert_reads_the_winner()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            await using RunningPostgres postgres = await StartAsync(cancellationToken);
+            await MigrateAsync(postgres.Write, cancellationToken);
+            await using ServiceProvider provider = Provider(postgres.Write);
+            await PublishLessonAsync(provider, cancellationToken);
+            Result<Slug> slug = Slug.Create("intro");
+            if (!slug.IsSuccess)
+            {
+                throw new InvalidOperationException(slug.Error.Code);
+            }
+
+            var firstAt = new DateTimeOffset(2026, 11, 27, 18, 0, 0, TimeSpan.Zero);
+            var secondAt = firstAt.AddMinutes(5);
+            await using AsyncServiceScope winner = provider.CreateAsyncScope();
+            await using AsyncServiceScope loser = provider.CreateAsyncScope();
+            IStudentProgressStore winnerStore = winner.ServiceProvider.GetRequiredService<IStudentProgressStore>();
+            IStudentProgressStore loserStore = loser.ServiceProvider.GetRequiredService<IStudentProgressStore>();
+            StudentProgress? winnerRead = await winnerStore.GetAsync("student", "intro", cancellationToken);
+            StudentProgress? loserRead = await loserStore.GetAsync("student", "intro", cancellationToken);
+            winnerRead.ShouldBeNull();
+            loserRead.ShouldBeNull();
+            await winnerStore.AddAsync(StudentProgress.Complete("student", slug.Value, firstAt), cancellationToken);
+            await loserStore.AddAsync(StudentProgress.Complete("student", slug.Value, secondAt), cancellationToken);
+            await winner.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(cancellationToken);
+
+            UniqueProgressException? conflict = null;
+            try
+            {
+                await loser.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(cancellationToken);
+            }
+            catch (UniqueProgressException exception)
+            {
+                conflict = exception;
+            }
+
+            StudentProgress? stored = await loserStore.GetAsync("student", "intro", cancellationToken);
+            long rows = await CountProgressAsync(postgres.Write, cancellationToken);
+
+            conflict.ShouldNotBeNull();
+            stored.ShouldNotBeNull();
+            stored.CompletedAt.ShouldBe(firstAt);
+            rows.ShouldBe(1);
         }
 
         private static async Task<RunningPostgres> StartAsync(CancellationToken cancellationToken)
@@ -244,7 +339,7 @@ namespace Learning.Infrastructure.Tests
             }
 
             Result<Guid> lesson = await services.GetRequiredService<PublishLessonHandler>().HandleAsync(
-                new PublishLessonCommand("intro", "basics", "Wstęp", "Intro", "# Tytuł", "# Title", "public"),
+                new PublishLessonCommand("intro", "basics", "Wstęp", "Intro", "# Tytuł", "# Title", "public", 0),
                 cancellationToken);
             if (!lesson.IsSuccess)
             {
@@ -267,6 +362,26 @@ namespace Learning.Infrastructure.Tests
             if (scalar is not long count)
             {
                 throw new InvalidOperationException("Brak liczby tabel.");
+            }
+
+            return count;
+        }
+
+        private static async Task<long> CountProgressAsync(string connectionString, CancellationToken cancellationToken)
+        {
+            await using var connection = new NpgsqlConnection(connectionString);
+            await connection.OpenAsync(cancellationToken);
+            await using var command = new NpgsqlCommand(
+                """
+                SELECT COUNT(*)
+                FROM student_progress
+                WHERE student_id = 'student' AND lesson_slug = 'intro'
+                """,
+                connection);
+            object? scalar = await command.ExecuteScalarAsync(cancellationToken);
+            if (scalar is not long count)
+            {
+                throw new InvalidOperationException("Brak liczby postępów.");
             }
 
             return count;
