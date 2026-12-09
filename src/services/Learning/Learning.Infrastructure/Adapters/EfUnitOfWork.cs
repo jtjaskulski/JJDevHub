@@ -16,7 +16,6 @@ namespace Learning.Infrastructure.Adapters
 
         public async Task SaveChangesAsync(CancellationToken cancellationToken)
         {
-            AdvanceVersions();
             IDbContextTransaction? transaction = context.Database.CurrentTransaction;
             if (transaction is not null)
             {
@@ -125,15 +124,6 @@ namespace Learning.Infrastructure.Adapters
             }
         }
 
-        private void AdvanceVersions()
-        {
-            context.ChangeTracker.DetectChanges();
-            foreach (EntityEntry entry in context.ChangeTracker.Entries())
-            {
-                AdvanceVersion(entry);
-            }
-        }
-
         private static bool IsSlugConstraint(PostgresException postgres)
         {
             if (postgres.SqlState != PostgresErrorCodes.UniqueViolation)
@@ -148,27 +138,6 @@ namespace Learning.Infrastructure.Adapters
 
             return postgres.ConstraintName.StartsWith("ak_", StringComparison.Ordinal)
                 && postgres.ConstraintName.EndsWith("_slug", StringComparison.Ordinal);
-        }
-
-        private static void AdvanceVersion(EntityEntry entry)
-        {
-            if (entry.State != EntityState.Modified)
-            {
-                return;
-            }
-
-            if (entry.Metadata.FindProperty("Version") is null)
-            {
-                return;
-            }
-
-            PropertyEntry version = entry.Property("Version");
-            if (version.CurrentValue is not int current)
-            {
-                return;
-            }
-
-            version.CurrentValue = current + 1;
         }
     }
 }

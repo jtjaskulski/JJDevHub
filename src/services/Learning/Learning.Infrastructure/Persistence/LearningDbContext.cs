@@ -20,8 +20,8 @@ namespace Learning.Infrastructure.Persistence
 
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
         {
-            configurationBuilder.Properties<Slug>().HaveConversion<SlugConverter>();
-            configurationBuilder.Properties<LocalizedText>().HaveConversion<LocalizedTextConverter>();
+            configurationBuilder.Properties<Slug>().HaveConversion<SlugConverter, SlugComparer>();
+            configurationBuilder.Properties<LocalizedText>().HaveConversion<LocalizedTextConverter, LocalizedTextComparer>();
             configurationBuilder.Properties<Visibility>().HaveConversion<VisibilityConverter>();
         }
 

@@ -2,9 +2,12 @@ using EFCore.NamingConventions;
 
 using Learning.Application.Ports;
 using Learning.Infrastructure.Adapters;
+using Learning.Infrastructure.Persistence.Interceptors;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Learning.Infrastructure.Persistence
 {
@@ -19,9 +22,19 @@ namespace Learning.Infrastructure.Persistence
                 throw new InvalidOperationException("Brak connection stringa learning-write.");
             }
 
-            services.AddDbContext<LearningDbContext>(options =>
+            services.AddSingleton<VersionInterceptor>();
+            services.AddSingleton(serviceProvider =>
             {
-                options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention();
+                ILogger<SlowCommandInterceptor>? logger = serviceProvider.GetService<ILogger<SlowCommandInterceptor>>();
+                return new SlowCommandInterceptor(logger ?? NullLogger<SlowCommandInterceptor>.Instance);
+            });
+            services.AddDbContext<LearningDbContext>((serviceProvider, options) =>
+            {
+                options.UseNpgsql(connectionString)
+                    .UseSnakeCaseNamingConvention()
+                    .AddInterceptors(
+                        serviceProvider.GetRequiredService<VersionInterceptor>(),
+                        serviceProvider.GetRequiredService<SlowCommandInterceptor>());
             });
             services.AddScoped<ICategoryRepository, EfCategoryRepository>();
             services.AddScoped<ITechnologyRepository, EfTechnologyRepository>();
