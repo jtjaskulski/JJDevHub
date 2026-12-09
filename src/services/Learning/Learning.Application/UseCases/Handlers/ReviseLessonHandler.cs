@@ -2,11 +2,18 @@ using JJDevHub.Shared.Kernel;
 
 using Learning.Application.Ports;
 using Learning.Application.UseCases.Commands;
+using Learning.Contracts;
+using Learning.Contracts.Catalog;
 using Learning.Domain;
 
 namespace Learning.Application.UseCases.Handlers
 {
-    public sealed class ReviseLessonHandler(ILessonRepository lessons, IUnitOfWork unitOfWork)
+    public sealed class ReviseLessonHandler(
+        ILessonRepository lessons,
+        IUnitOfWork unitOfWork,
+        IOutbox outbox,
+        TimeProvider clock,
+        ICorrelationId correlationId)
     {
         public async Task<Result<int>> HandleAsync(ReviseLessonCommand command, CancellationToken cancellationToken)
         {
@@ -33,6 +40,7 @@ namespace Learning.Application.UseCases.Handlers
                 return Result<int>.Fail(revised.Error);
             }
 
+            await EnqueueAsync(lesson, cancellationToken);
             try
             {
                 await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -109,6 +117,47 @@ namespace Learning.Application.UseCases.Handlers
             }
 
             return lesson.ChangeOrder(command.Order);
+        }
+
+        private Task EnqueueAsync(Lesson lesson, CancellationToken cancellationToken)
+        {
+            string slug = lesson.Slug.Value;
+            DateTimeOffset occurredAt = clock.GetUtcNow();
+            return EnqueueAsync(
+                KafkaTopics.Catalog,
+                slug,
+                new LessonRevisedV1(
+                    slug,
+                    lesson.Name.Polish ?? "",
+                    lesson.Name.English ?? "",
+                    lesson.Body.Polish ?? "",
+                    lesson.Body.English ?? "",
+                    VisibilityParser.Format(lesson.Visibility),
+                    lesson.Order),
+                occurredAt,
+                cancellationToken);
+        }
+
+        private Task EnqueueAsync<T>(
+            string topic,
+            string key,
+            T payload,
+            DateTimeOffset occurredAt,
+            CancellationToken cancellationToken)
+            where T : class
+        {
+            return outbox.EnqueueAsync(
+                new OutboxMessage(
+                    Guid.CreateVersion7(),
+                    topic,
+                    key,
+                    EventName.For<T>(),
+                    EventName.SchemaVersion<T>(),
+                    payload,
+                    correlationId.Current,
+                    null,
+                    occurredAt),
+                cancellationToken);
         }
     }
 }

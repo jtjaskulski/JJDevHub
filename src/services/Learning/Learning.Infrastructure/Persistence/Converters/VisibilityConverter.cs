@@ -15,22 +15,7 @@ namespace Learning.Infrastructure.Persistence
 
         private static string ToStorage(Visibility visibility)
         {
-            if (visibility == Visibility.Public)
-            {
-                return "public";
-            }
-
-            if (visibility == Visibility.Students)
-            {
-                return "students";
-            }
-
-            if (visibility == Visibility.Private)
-            {
-                return "private";
-            }
-
-            throw new InvalidOperationException("learning.visibility.unknown");
+            return VisibilityParser.Format(visibility);
         }
 
         private static Visibility FromStorage(string value)

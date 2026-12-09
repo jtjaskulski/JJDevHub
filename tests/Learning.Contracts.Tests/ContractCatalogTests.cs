@@ -92,6 +92,26 @@ namespace Learning.Contracts.Tests
         }
 
         [Fact]
+        public void Object_overload_roundtrips_a_runtime_contract()
+        {
+            var lesson = new LessonPublishedV1("linq", "csharp", "LINQ", "LINQ", "public", 4);
+
+            string json = ContractJson.Serialize((object)lesson);
+            LessonPublishedV1 restored = ContractJson.Deserialize<LessonPublishedV1>(json);
+
+            json.ShouldContain("\"slug\":\"linq\"");
+            json.ShouldNotContain("Learning.Contracts");
+            restored.ShouldBe(lesson);
+        }
+
+        [Fact]
+        public void Object_overload_rejects_null_and_unknown_runtime_type()
+        {
+            Should.Throw<InvalidOperationException>(() => ContractJson.Serialize((object?)null));
+            Should.Throw<InvalidOperationException>(() => ContractJson.Serialize((object)new NotAContract("linq")));
+        }
+
+        [Fact]
         public void Kafka_topics_are_only_catalog_and_integration()
         {
             FieldInfo[] fields = typeof(KafkaTopics).GetFields(BindingFlags.Public | BindingFlags.Static);

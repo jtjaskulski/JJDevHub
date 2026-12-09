@@ -1,5 +1,7 @@
+using Learning.Api;
 using Learning.Api.Endpoints;
 using Learning.Application;
+using Learning.Application.Ports;
 using Learning.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -72,6 +74,8 @@ static void AddLearning(WebApplicationBuilder builder)
     }
 
     builder.Services.AddLearningApplication();
+    builder.Services.AddHttpContextAccessor();
+    builder.Services.AddScoped<ICorrelationId, HttpCorrelationId>();
     builder.Services.AddLearningPersistence(connectionString);
     builder.Services.ConfigureHttpJsonOptions(options =>
     {

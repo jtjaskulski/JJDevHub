@@ -87,7 +87,7 @@ run_filtered_tests() {
   fi
   log=$(mktemp)
   set +e
-  dotnet test --solution JJDevHub.slnx -c Release --filter "$filter" --ignore-exit-code 8 >"$log" 2>&1
+  dotnet test --solution JJDevHub.slnx -c Release --filter "$filter" >"$log" 2>&1
   code=$?
   set -e
   cat "$log"

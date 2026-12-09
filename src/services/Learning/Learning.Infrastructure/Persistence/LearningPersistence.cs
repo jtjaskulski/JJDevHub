@@ -43,6 +43,7 @@ namespace Learning.Infrastructure.Persistence
             services.AddScoped<IStudentProgressStore, EfStudentProgressStore>();
             services.AddScoped<IUnitOfWork, EfUnitOfWork>();
             services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
+            services.AddScoped<IOutbox, EfOutbox>();
             return services;
         }
     }

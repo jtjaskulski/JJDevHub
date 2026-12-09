@@ -25,7 +25,14 @@ namespace Learning.Application.Tests
             var technologies = new MemoryTechnologyRepository();
             var courses = new MemoryCourseRepository();
             var unitOfWork = new RecordingUnitOfWork();
-            var handler = new PublishCourseHandler(courses, technologies, unitOfWork, Clock());
+            var outbox = new RecordingOutbox();
+            var handler = new PublishCourseHandler(
+                courses,
+                technologies,
+                unitOfWork,
+                Clock(),
+                outbox,
+                new FixedCorrelationId());
 
             Result<Guid> published = await handler.HandleAsync(
                 new PublishCourseCommand("basics", "dotnet", "Podstawy", "Basics", "public"),
@@ -35,6 +42,7 @@ namespace Learning.Application.Tests
             published.Error.Kind.ShouldBe(ResultErrorKind.NotFound);
             published.Error.Code.ShouldBe("learning.technology.missing");
             unitOfWork.Saves.ShouldBe(0);
+            outbox.Messages.Count.ShouldBe(0);
         }
 
         [Fact]
@@ -43,7 +51,14 @@ namespace Learning.Application.Tests
             var categories = new MemoryCategoryRepository();
             var technologies = new MemoryTechnologyRepository();
             var unitOfWork = new RecordingUnitOfWork();
-            var handler = new PublishTechnologyHandler(technologies, categories, unitOfWork, Clock());
+            var outbox = new RecordingOutbox();
+            var handler = new PublishTechnologyHandler(
+                technologies,
+                categories,
+                unitOfWork,
+                Clock(),
+                outbox,
+                new FixedCorrelationId());
 
             Result<Guid> published = await handler.HandleAsync(
                 new PublishTechnologyCommand("dotnet", "languages", "C#", "C#"),
@@ -53,6 +68,7 @@ namespace Learning.Application.Tests
             published.Error.Kind.ShouldBe(ResultErrorKind.Invalid);
             published.Error.Code.ShouldBe("learning.category.missing");
             unitOfWork.Saves.ShouldBe(0);
+            outbox.Messages.Count.ShouldBe(0);
         }
 
         [Fact]
@@ -61,8 +77,15 @@ namespace Learning.Application.Tests
             var categories = new MemoryCategoryRepository();
             var technologies = new MemoryTechnologyRepository();
             var unitOfWork = new RecordingUnitOfWork();
+            var outbox = new RecordingOutbox();
             await categories.AddAsync(PublishedCategory(), CancellationToken.None);
-            var handler = new PublishTechnologyHandler(technologies, categories, unitOfWork, Clock());
+            var handler = new PublishTechnologyHandler(
+                technologies,
+                categories,
+                unitOfWork,
+                Clock(),
+                outbox,
+                new FixedCorrelationId());
 
             Result<Guid> published = await handler.HandleAsync(
                 new PublishTechnologyCommand("dot net", "languages", "C#", "C#"),
@@ -72,6 +95,7 @@ namespace Learning.Application.Tests
             published.Error.Kind.ShouldBe(ResultErrorKind.Invalid);
             published.Error.Code.ShouldBe("learning.slug.invalid");
             unitOfWork.Saves.ShouldBe(0);
+            outbox.Messages.Count.ShouldBe(0);
         }
 
         [Fact]
@@ -80,7 +104,14 @@ namespace Learning.Application.Tests
             var lessons = new MemoryLessonRepository();
             var courses = new MemoryCourseRepository();
             var unitOfWork = new RecordingUnitOfWork();
-            var handler = new PublishLessonHandler(lessons, courses, unitOfWork, Clock());
+            var outbox = new RecordingOutbox();
+            var handler = new PublishLessonHandler(
+                lessons,
+                courses,
+                unitOfWork,
+                Clock(),
+                outbox,
+                new FixedCorrelationId());
 
             Result<Guid> published = await handler.HandleAsync(
                 new PublishLessonCommand("intro", "basics", "Wstęp", "Intro", "# Tytuł", "# Title", "public", 0),
@@ -90,6 +121,7 @@ namespace Learning.Application.Tests
             published.Error.Kind.ShouldBe(ResultErrorKind.NotFound);
             published.Error.Code.ShouldBe("learning.course.missing");
             unitOfWork.Saves.ShouldBe(0);
+            outbox.Messages.Count.ShouldBe(0);
         }
 
         [Fact]
@@ -97,7 +129,8 @@ namespace Learning.Application.Tests
         {
             var lessons = new MemoryLessonRepository();
             var unitOfWork = new RecordingUnitOfWork();
-            var handler = new ReviseLessonHandler(lessons, unitOfWork);
+            var outbox = new RecordingOutbox();
+            var handler = new ReviseLessonHandler(lessons, unitOfWork, outbox, Clock(), new FixedCorrelationId());
 
             Result<int> revised = await handler.HandleAsync(
                 new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "public", 0, null),
@@ -107,6 +140,7 @@ namespace Learning.Application.Tests
             revised.Error.Kind.ShouldBe(ResultErrorKind.NotFound);
             revised.Error.Code.ShouldBe("learning.lesson.missing");
             unitOfWork.Saves.ShouldBe(0);
+            outbox.Messages.Count.ShouldBe(0);
         }
 
         [Fact]
@@ -114,9 +148,10 @@ namespace Learning.Application.Tests
         {
             var lessons = new MemoryLessonRepository();
             var unitOfWork = new RecordingUnitOfWork();
+            var outbox = new RecordingOutbox();
             Lesson lesson = PublishedLesson();
             await lessons.AddAsync(lesson, CancellationToken.None);
-            var handler = new ReviseLessonHandler(lessons, unitOfWork);
+            var handler = new ReviseLessonHandler(lessons, unitOfWork, outbox, Clock(), new FixedCorrelationId());
 
             Result<int> revised = await handler.HandleAsync(
                 new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "private", 4, "inny"),
@@ -131,6 +166,7 @@ namespace Learning.Application.Tests
             lesson.Visibility.ShouldBe(Visibility.Public);
             lesson.Order.ShouldBe(0);
             unitOfWork.Saves.ShouldBe(0);
+            outbox.Messages.Count.ShouldBe(0);
         }
 
         [Fact]
@@ -140,7 +176,7 @@ namespace Learning.Application.Tests
             var unitOfWork = new RecordingUnitOfWork();
             Lesson lesson = PublishedLesson();
             await lessons.AddAsync(lesson, CancellationToken.None);
-            var handler = new ReviseLessonHandler(lessons, unitOfWork);
+            var handler = new ReviseLessonHandler(lessons, unitOfWork, new RecordingOutbox(), Clock(), new FixedCorrelationId());
 
             Result<int> revised = await handler.HandleAsync(
                 new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "public", 0, null),
@@ -162,7 +198,7 @@ namespace Learning.Application.Tests
             var unitOfWork = new RecordingUnitOfWork();
             Lesson lesson = PublishedLesson();
             await lessons.AddAsync(lesson, CancellationToken.None);
-            var handler = new ReviseLessonHandler(lessons, unitOfWork);
+            var handler = new ReviseLessonHandler(lessons, unitOfWork, new RecordingOutbox(), Clock(), new FixedCorrelationId());
 
             Result<int> revised = await handler.HandleAsync(
                 new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "students", 3, null),
@@ -288,6 +324,7 @@ namespace Learning.Application.Tests
             services.AddSingleton<ILessonRepository>(new MemoryLessonRepository());
             services.AddSingleton<IStudentProgressStore>(new MemoryStudentProgressStore());
             services.AddSingleton<IUnitOfWork>(new RecordingUnitOfWork());
+            services.AddSingleton<IOutbox>(new RecordingOutbox());
             services.AddLearningApplication();
 
             using ServiceProvider provider = services.BuildServiceProvider();

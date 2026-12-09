@@ -1,4 +1,5 @@
 using Learning.Domain;
+using Learning.Infrastructure.Persistence.Rows;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -17,6 +18,8 @@ namespace Learning.Infrastructure.Persistence
         public DbSet<StudentProgress> StudentProgress => Set<StudentProgress>();
 
         public DbSet<IdempotencyKey> IdempotencyKeys => Set<IdempotencyKey>();
+
+        public DbSet<OutboxRow> OutboxMessages => Set<OutboxRow>();
 
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
         {

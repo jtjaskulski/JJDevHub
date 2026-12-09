@@ -25,5 +25,25 @@ namespace Learning.Domain
                     return Result<Visibility>.Fail(ResultErrorKind.Invalid, "learning.visibility.unknown");
             }
         }
+
+        public static string Format(Visibility visibility)
+        {
+            if (visibility == Visibility.Public)
+            {
+                return "public";
+            }
+
+            if (visibility == Visibility.Students)
+            {
+                return "students";
+            }
+
+            if (visibility == Visibility.Private)
+            {
+                return "private";
+            }
+
+            throw new InvalidOperationException("learning.visibility.unknown");
+        }
     }
 }

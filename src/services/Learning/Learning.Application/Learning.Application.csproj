@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <ProjectReference Include="..\Learning.Contracts\Learning.Contracts.csproj" />
     <ProjectReference Include="..\Learning.Domain\Learning.Domain.csproj" />
     <ProjectReference Include="..\..\..\shared\JJDevHub.Shared.Kernel\JJDevHub.Shared.Kernel.csproj" />
   </ItemGroup>
