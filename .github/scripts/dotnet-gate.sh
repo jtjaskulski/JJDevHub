@@ -143,6 +143,7 @@ case $job in
     dotnet format JJDevHub.slnx --verify-no-changes --severity warn
     ;;
   integration-tests)
+    dotnet tool restore
     run_filtered_tests 'Category=Integration|Category=Contract'
     ;;
   performance)

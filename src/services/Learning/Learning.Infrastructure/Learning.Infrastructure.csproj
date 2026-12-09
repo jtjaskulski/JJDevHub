@@ -1,6 +1,10 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Learning.Infrastructure.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Learning.Application\Learning.Application.csproj" />
     <ProjectReference Include="..\Learning.Domain\Learning.Domain.csproj" />
   </ItemGroup>
