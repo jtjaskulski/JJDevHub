@@ -12,6 +12,7 @@ namespace Learning.Application
             services.AddScoped<PublishTechnologyHandler>();
             services.AddScoped<PublishCourseHandler>();
             services.AddScoped<PublishLessonHandler>();
+            services.AddScoped<ReviseCourseHandler>();
             services.AddScoped<ReviseLessonHandler>();
             services.AddScoped<CompleteLessonHandler>();
             return services;

@@ -17,6 +17,8 @@ public static class Extensions
 {
     public const string CorrelationHeader = "X-Correlation-Id";
 
+    public const string CorrelationItem = "CorrelationId";
+
     private const string LivePath = "/health/live";
     private const string ReadyPath = "/health/ready";
 
@@ -46,6 +48,7 @@ public static class Extensions
                 ? Guid.NewGuid().ToString("N")
                 : incoming;
 
+            context.Items[CorrelationItem] = correlationId;
             context.Response.Headers[CorrelationHeader] = correlationId;
 
             var logger = context.RequestServices
