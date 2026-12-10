@@ -7,5 +7,6 @@ namespace Learning.Contracts.Catalog
         string Slug,
         string NamePl,
         string NameEn,
-        string CategorySlug);
+        string CategorySlug,
+        DateTimeOffset OccurredAt);
 }

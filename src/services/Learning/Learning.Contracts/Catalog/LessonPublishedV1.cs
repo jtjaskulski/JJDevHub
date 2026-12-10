@@ -9,5 +9,6 @@ namespace Learning.Contracts.Catalog
         string TitlePl,
         string TitleEn,
         string Visibility,
-        int Order);
+        int Order,
+        DateTimeOffset OccurredAt);
 }

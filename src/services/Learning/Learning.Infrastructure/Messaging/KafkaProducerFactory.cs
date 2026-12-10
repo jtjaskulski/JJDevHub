@@ -10,9 +10,20 @@ namespace Learning.Infrastructure.Messaging
 
         public static ProducerConfig CreateConfig(string bootstrapServers)
         {
+            return CreateConfig(bootstrapServers, Name);
+        }
+
+        public static ProducerConfig CreateConfig(string bootstrapServers, string clientId)
+        {
+            if (string.IsNullOrWhiteSpace(clientId))
+            {
+                throw new InvalidOperationException("Brak client id.");
+            }
+
             return new ProducerConfig
             {
                 BootstrapServers = Required(bootstrapServers),
+                ClientId = clientId,
                 Acks = Acks.All,
                 EnableIdempotence = true,
                 LingerMs = 5,
@@ -24,7 +35,12 @@ namespace Learning.Infrastructure.Messaging
 
         public static IProducer<string, string> Create(string bootstrapServers)
         {
-            return new ProducerBuilder<string, string>(CreateConfig(bootstrapServers)).Build();
+            return Create(bootstrapServers, Name);
+        }
+
+        public static IProducer<string, string> Create(string bootstrapServers, string clientId)
+        {
+            return new ProducerBuilder<string, string>(CreateConfig(bootstrapServers, clientId)).Build();
         }
 
         private static string Required(string bootstrapServers)

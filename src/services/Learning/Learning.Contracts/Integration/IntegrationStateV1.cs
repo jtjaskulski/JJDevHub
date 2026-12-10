@@ -8,7 +8,8 @@ namespace Learning.Contracts.Integration
         string Slug,
         string NamePl,
         string NameEn,
-        bool Deleted)
+        bool Deleted,
+        DateTimeOffset OccurredAt)
     {
         public const string TechnologyKind = "technology";
 

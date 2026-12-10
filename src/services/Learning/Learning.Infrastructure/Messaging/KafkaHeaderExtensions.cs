@@ -22,6 +22,22 @@ namespace Learning.Infrastructure.Messaging
             return headers;
         }
 
+        public static string? Read(Headers? headers, string name)
+        {
+            if (headers is null || string.IsNullOrWhiteSpace(name))
+            {
+                return null;
+            }
+
+            byte[]? bytes = headers.GetLastBytes(name);
+            if (bytes is null || bytes.Length == 0)
+            {
+                return null;
+            }
+
+            return Encoding.UTF8.GetString(bytes);
+        }
+
         private static void AddIfPresent(Headers headers, string name, string? value)
         {
             if (string.IsNullOrWhiteSpace(value))

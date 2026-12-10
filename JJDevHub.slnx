@@ -15,6 +15,7 @@
     <Project Path="src/services/Learning/Learning.Api/Learning.Api.csproj" />
     <Project Path="src/services/Learning/Learning.Infrastructure/Learning.Infrastructure.csproj" />
     <Project Path="src/services/Learning/Learning.Relay/Learning.Relay.csproj" />
+    <Project Path="src/services/Learning/Learning.Projector/Learning.Projector.csproj" />
     <Project Path="src/services/Learning/Learning.Contracts/Learning.Contracts.csproj" />
   </Folder>
   <Folder Name="/src/shared/">
@@ -29,6 +30,7 @@
     <Project Path="tests/Learning.Application.Tests/Learning.Application.Tests.csproj" />
     <Project Path="tests/Learning.Infrastructure.Tests/Learning.Infrastructure.Tests.csproj" />
     <Project Path="tests/Learning.Relay.Tests/Learning.Relay.Tests.csproj" />
+    <Project Path="tests/Learning.Projector.Tests/Learning.Projector.Tests.csproj" />
     <Project Path="tests/Learning.Domain.Tests/Learning.Domain.Tests.csproj" />
     <Project Path="tests/Learning.Contracts.Tests/Learning.Contracts.Tests.csproj" />
   </Folder>

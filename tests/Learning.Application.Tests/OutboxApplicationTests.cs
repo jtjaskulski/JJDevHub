@@ -57,8 +57,8 @@ namespace Learning.Application.Tests
             integration.TraceParent.ShouldBeNull();
             catalog.OccurredAt.ShouldBe(At);
             integration.OccurredAt.ShouldBe(At);
-            catalog.Payload.ShouldBe(new CoursePublishedV1("basics", "dotnet", "Podstawy", "Basics", "public"));
-            integration.Payload.ShouldBe(new IntegrationStateV1(IntegrationStateV1.CourseKind, "basics", "Podstawy", "Basics", false));
+            catalog.Payload.ShouldBe(new CoursePublishedV1("basics", "dotnet", "Podstawy", "Basics", "public", At));
+            integration.Payload.ShouldBe(new IntegrationStateV1(IntegrationStateV1.CourseKind, "basics", "Podstawy", "Basics", false, At));
         }
 
         [Fact]
@@ -122,8 +122,8 @@ namespace Learning.Application.Tests
             catalog.OccurredAt.ShouldBe(At);
             integration.OccurredAt.ShouldBe(At);
             catalog.TraceParent.ShouldBeNull();
-            catalog.Payload.ShouldBe(new TechnologyPublishedV1("dotnet", "C#", "C#", "languages"));
-            integration.Payload.ShouldBe(new IntegrationStateV1(IntegrationStateV1.TechnologyKind, "dotnet", "C#", "C#", false));
+            catalog.Payload.ShouldBe(new TechnologyPublishedV1("dotnet", "C#", "C#", "languages", At));
+            integration.Payload.ShouldBe(new IntegrationStateV1(IntegrationStateV1.TechnologyKind, "dotnet", "C#", "C#", false, At));
         }
 
         [Fact]
@@ -155,7 +155,7 @@ namespace Learning.Application.Tests
             catalog.SchemaVersion.ShouldBe(1);
             catalog.TraceParent.ShouldBeNull();
             catalog.CorrelationId.ShouldBe(FixedCorrelationId.Value);
-            catalog.Payload.ShouldBe(new LessonPublishedV1("intro", "basics", "Wstęp", "Intro", "public", 0));
+            catalog.Payload.ShouldBe(new LessonPublishedV1("intro", "basics", "Wstęp", "Intro", "public", 0, At));
             outbox.Messages.ShouldNotContain(message => message.Topic == KafkaTopics.Integration);
         }
 
@@ -182,7 +182,7 @@ namespace Learning.Application.Tests
             catalog.SchemaVersion.ShouldBe(1);
             catalog.OccurredAt.ShouldBe(At);
             catalog.TraceParent.ShouldBeNull();
-            catalog.Payload.ShouldBe(new LessonRevisedV1("intro", "Nowa", "New", "# Nowe", "# New", "students", 3));
+            catalog.Payload.ShouldBe(new LessonRevisedV1("intro", "Nowa", "New", "# Nowe", "# New", "students", 3, At));
             outbox.Messages.ShouldNotContain(message => message.Topic == KafkaTopics.Integration);
         }
 

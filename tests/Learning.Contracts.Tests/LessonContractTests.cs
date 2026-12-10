@@ -12,7 +12,7 @@ namespace Learning.Contracts.Tests
         [Fact]
         public void Lesson_published_event_name_is_stable_and_json_has_no_clr_name()
         {
-            var lesson = new LessonPublishedV1("linq", "csharp", "LINQ", "LINQ", "public", 3);
+            var lesson = new LessonPublishedV1("linq", "csharp", "LINQ", "LINQ", "public", 3, new DateTimeOffset(2026, 12, 10, 3, 4, 5, TimeSpan.Zero));
 
             string name = EventName.For<LessonPublishedV1>();
             string json = ContractJson.Serialize(lesson);
