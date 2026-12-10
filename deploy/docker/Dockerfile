@@ -40,8 +40,11 @@ RUN set -eu; \
     ln -s "${base}.deps.json" /out/entrypoint.deps.json
 FROM ${BASE_IMAGE} AS final
 USER root
+# CVE-2026-136270: tag 10.0.16 niesie glibc 2.39-0ubuntu8.12, łatka jest w 2.39-0ubuntu8.13.
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libc6 libc-bin \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        libc6=2.39-0ubuntu8.13 \
+        libc-bin=2.39-0ubuntu8.13 \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /out ./

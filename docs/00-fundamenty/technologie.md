@@ -75,6 +75,7 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 | `Npgsql` | 10.0.3 | PostgreSQL | odczyt i test łączności |
 | `Dapper` | 2.1.89 | Apache-2.0 | odczyt |
 | `Confluent.Kafka` | 2.16.0 | Apache-2.0 | szyna |
+| `Microsoft.Extensions.Identity.Core` | 10.0.16 | MIT | tożsamość |
 | `OpenIddict.AspNetCore` | 7.8.0 | Apache-2.0 | tożsamość |
 | `OpenIddict.EntityFrameworkCore` | 7.8.0 | Apache-2.0 | tożsamość |
 | `Microsoft.AspNetCore.Authentication.JwtBearer` | 10.0.14 | MIT | usługi |

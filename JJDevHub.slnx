@@ -9,6 +9,12 @@
   <Folder Name="/src/service-defaults/">
     <Project Path="src/service-defaults/JJDevHub.ServiceDefaults/JJDevHub.ServiceDefaults.csproj" />
   </Folder>
+  <Folder Name="/src/services/Identity/">
+    <Project Path="src/services/Identity/Identity.Application/Identity.Application.csproj" />
+    <Project Path="src/services/Identity/Identity.Domain/Identity.Domain.csproj" />
+    <Project Path="src/services/Identity/Identity.Api/Identity.Api.csproj" />
+    <Project Path="src/services/Identity/Identity.Infrastructure/Identity.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/services/Learning/">
     <Project Path="src/services/Learning/Learning.Application/Learning.Application.csproj" />
     <Project Path="src/services/Learning/Learning.Domain/Learning.Domain.csproj" />
@@ -22,6 +28,10 @@
     <Project Path="src/shared/JJDevHub.Shared.Kernel/JJDevHub.Shared.Kernel.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Identity.Api.Tests/Identity.Api.Tests.csproj" />
+    <Project Path="tests/Identity.Application.Tests/Identity.Application.Tests.csproj" />
+    <Project Path="tests/Identity.Domain.Tests/Identity.Domain.Tests.csproj" />
+    <Project Path="tests/Identity.Infrastructure.Tests/Identity.Infrastructure.Tests.csproj" />
     <Project Path="tests/JJDevHub.Gateway.Tests/JJDevHub.Gateway.Tests.csproj" />
     <Project Path="tests/JJDevHub.Integration.Tests/JJDevHub.Integration.Tests.csproj" />
     <Project Path="tests/JJDevHub.ServiceDefaults.Tests/JJDevHub.ServiceDefaults.Tests.csproj" />
