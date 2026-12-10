@@ -1,9 +1,13 @@
+using System.Text.Json;
+
 using Identity.Application.Tests.Memory;
 using Identity.Application.UseCases.Commands;
 using Identity.Application.UseCases.Handlers;
 using Identity.Domain;
 
+using JJDevHub.Audit;
 using JJDevHub.Shared.Kernel;
+using JJDevHub.Testing;
 
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Time.Testing;
@@ -113,6 +117,31 @@ namespace Identity.Application.Tests
         }
 
         [Fact]
+        public async Task Seed_records_system_seed_without_password()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            Harness harness = Harness.Create();
+
+            Result first = await harness.Handler.HandleAsync(
+                new SeedOwnerCommand("owner@example.com", Password),
+                cancellationToken);
+            Result second = await harness.Handler.HandleAsync(
+                new SeedOwnerCommand("other@example.com", Password),
+                cancellationToken);
+            AuditDraft draft = harness.Audit.Drafts[0];
+            string after = draft.After ?? throw new InvalidOperationException("identity.audit.missing");
+            using JsonDocument document = JsonDocument.Parse(after);
+
+            first.IsSuccess.ShouldBeTrue();
+            second.IsSuccess.ShouldBeTrue();
+            harness.Audit.Drafts.Count.ShouldBe(1);
+            draft.Actor.ShouldBe(AuditActors.Seed);
+            draft.Before.ShouldBeNull();
+            after.Contains(Password, StringComparison.Ordinal).ShouldBeFalse();
+            document.RootElement.EnumerateObject().Select(property => property.Name).ShouldBe(["email", "role"]);
+        }
+
+        [Fact]
         public void Command_text_omits_password()
         {
             var command = new SeedOwnerCommand("owner@example.com", Password);
@@ -148,12 +177,14 @@ namespace Identity.Application.Tests
                 SeedOwnerHandler handler,
                 ScriptedAccounts accounts,
                 ListLogger<SeedOwnerHandler> logger,
-                FakeTimeProvider clock)
+                FakeTimeProvider clock,
+                RecordingAudit audit)
             {
                 Handler = handler;
                 Accounts = accounts;
                 Logger = logger;
                 Clock = clock;
+                Audit = audit;
             }
 
             public SeedOwnerHandler Handler { get; }
@@ -164,6 +195,8 @@ namespace Identity.Application.Tests
 
             public FakeTimeProvider Clock { get; }
 
+            public RecordingAudit Audit { get; }
+
             public static Harness Create()
             {
                 var accounts = new ScriptedAccounts();
@@ -171,8 +204,9 @@ namespace Identity.Application.Tests
                 var unitOfWork = new ScriptedUnitOfWork(accounts, invites);
                 var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 18, 0, 0, TimeSpan.Zero));
                 var logger = new ListLogger<SeedOwnerHandler>();
-                var handler = new SeedOwnerHandler(accounts, unitOfWork, new PasswordHasher<Account>(), clock, logger);
-                return new Harness(handler, accounts, logger, clock);
+                var audit = new RecordingAudit();
+                var handler = new SeedOwnerHandler(accounts, unitOfWork, new PasswordHasher<Account>(), clock, logger, audit);
+                return new Harness(handler, accounts, logger, clock, audit);
             }
         }
     }

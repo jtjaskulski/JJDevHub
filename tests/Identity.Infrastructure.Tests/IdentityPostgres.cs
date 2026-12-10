@@ -48,6 +48,7 @@ namespace Identity.Infrastructure.Tests
             var options = new DbContextOptionsBuilder<IdentityDbContext>()
                 .UseNpgsql(connectionString)
                 .UseSnakeCaseNamingConvention()
+                .UseOpenIddict()
                 .Options;
             return new IdentityDbContext(options);
         }

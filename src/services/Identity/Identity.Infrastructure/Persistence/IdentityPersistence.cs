@@ -4,6 +4,8 @@ using Identity.Application.Ports;
 using Identity.Infrastructure.Adapters;
 using Identity.Infrastructure.Persistence.Interceptors;
 
+using JJDevHub.Audit;
+
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -21,16 +23,20 @@ namespace Identity.Infrastructure.Persistence
             }
 
             services.AddSingleton<VersionInterceptor>();
+            services.AddSingleton<AuditAppendOnlyInterceptor>();
             services.AddDbContext<IdentityDbContext>((serviceProvider, options) =>
             {
                 options.UseNpgsql(connectionString)
                     .UseSnakeCaseNamingConvention()
                     .UseOpenIddict()
-                    .AddInterceptors(serviceProvider.GetRequiredService<VersionInterceptor>());
+                    .AddInterceptors(
+                        serviceProvider.GetRequiredService<VersionInterceptor>(),
+                        serviceProvider.GetRequiredService<AuditAppendOnlyInterceptor>());
             });
             services.AddScoped<IAccountRepository, EfAccountRepository>();
             services.AddScoped<IInviteRepository, EfInviteRepository>();
             services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+            services.AddScoped<IAuditLog, EfAuditLog>();
             return services;
         }
     }

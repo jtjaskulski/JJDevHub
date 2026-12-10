@@ -13,6 +13,8 @@ namespace Learning.Application.Tests
 
         public static CatalogActor Owner { get; } = new("owner", true, false);
 
+        public static CatalogActor OwnerWithoutName { get; } = new("", true, false);
+
         public string Name { get; }
 
         public bool IsOwner { get; }
