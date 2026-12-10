@@ -29,8 +29,7 @@ namespace Learning.Infrastructure.Read
                 return false;
             }
 
-            string? versionText = KafkaHeaderExtensions.Read(headers, MessageHeaders.SchemaVersion);
-            if (!int.TryParse(versionText, NumberStyles.None, CultureInfo.InvariantCulture, out int schemaVersion) || schemaVersion != 1)
+            if (!TrySchemaVersion(headers, out int schemaVersion))
             {
                 reason = "zła schema-version";
                 return false;
@@ -49,9 +48,20 @@ namespace Learning.Infrastructure.Read
                 return false;
             }
 
+            if (!IsPublishedLesson(type) && schemaVersion != 1)
+            {
+                reason = "zła schema-version";
+                return false;
+            }
+
             try
             {
-                row = Map(type, payload);
+                row = Map(type, payload, schemaVersion);
+            }
+            catch (UnknownSchemaException)
+            {
+                reason = "zła schema-version";
+                return false;
             }
             catch (JsonException)
             {
@@ -74,7 +84,18 @@ namespace Learning.Infrastructure.Read
             return true;
         }
 
-        private static CatalogRow? Map(string type, string payload)
+        private static bool TrySchemaVersion(Headers? headers, out int schemaVersion)
+        {
+            string? versionText = KafkaHeaderExtensions.Read(headers, MessageHeaders.SchemaVersion);
+            if (!int.TryParse(versionText, NumberStyles.None, CultureInfo.InvariantCulture, out schemaVersion))
+            {
+                return false;
+            }
+
+            return schemaVersion >= 1;
+        }
+
+        private static CatalogRow? Map(string type, string payload, int schemaVersion)
         {
             if (type == EventName.For<TechnologyPublishedV1>())
             {
@@ -88,10 +109,9 @@ namespace Learning.Infrastructure.Read
                 return Row(CatalogKinds.Course, course.Slug, payload, course.Visibility, course.OccurredAt);
             }
 
-            if (type == EventName.For<LessonPublishedV1>())
+            if (IsPublishedLesson(type))
             {
-                LessonPublishedV1 lesson = ContractJson.Deserialize<LessonPublishedV1>(payload);
-                return Row(CatalogKinds.Lesson, lesson.Slug, payload, lesson.Visibility, lesson.OccurredAt);
+                return PublishedLesson(payload, schemaVersion);
             }
 
             if (type == EventName.For<LessonRevisedV1>())
@@ -101,6 +121,22 @@ namespace Learning.Infrastructure.Read
             }
 
             return null;
+        }
+
+        private static CatalogRow PublishedLesson(string payload, int schemaVersion)
+        {
+            LessonPublishedV2 lesson = LessonPublishedUpcaster.ToV2(payload, schemaVersion);
+            return Row(
+                CatalogKinds.Lesson,
+                lesson.Slug,
+                ContractJson.Serialize(lesson),
+                lesson.Visibility,
+                lesson.OccurredAt);
+        }
+
+        private static bool IsPublishedLesson(string type)
+        {
+            return type == EventName.For<LessonPublishedV1>() || type == EventName.For<LessonPublishedV2>();
         }
 
         private static CatalogRow Row(string kind, string slug, string payload, string visibility, DateTimeOffset occurredAt)

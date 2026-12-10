@@ -114,7 +114,7 @@ namespace Learning.Infrastructure.Tests
             }
 
             Result<Guid> lesson = await services.GetRequiredService<PublishLessonHandler>().HandleAsync(
-                new PublishLessonCommand("intro", "basics", "Wstęp", "Intro", "# Tytuł", "# Title", "public", 0),
+                new PublishLessonCommand("intro", "basics", "Wstęp", "Intro", "# Tytuł", "# Title", "public", 0, null),
                 cancellationToken);
             if (!lesson.IsSuccess)
             {

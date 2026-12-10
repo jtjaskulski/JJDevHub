@@ -143,7 +143,7 @@ namespace Learning.Application.Tests
                 new FixedCorrelationId());
 
             Result<Guid> published = await handler.HandleAsync(
-                new PublishLessonCommand("intro", "basics", "Wstęp", "Intro", "# Tytuł", "# Title", "public", 0),
+                new PublishLessonCommand("intro", "basics", "Wstęp", "Intro", "# Tytuł", "# Title", "public", 0, null),
                 CancellationToken.None);
 
             published.IsSuccess.ShouldBeTrue();
@@ -151,12 +151,120 @@ namespace Learning.Application.Tests
             outbox.Messages.Count.ShouldBe(1);
             OutboxMessage catalog = Message(outbox, KafkaTopics.Catalog);
             catalog.Key.ShouldBe("intro");
-            catalog.Type.ShouldBe(EventName.For<LessonPublishedV1>());
-            catalog.SchemaVersion.ShouldBe(1);
+            catalog.Type.ShouldBe(EventName.For<LessonPublishedV2>());
+            catalog.SchemaVersion.ShouldBe(2);
             catalog.TraceParent.ShouldBeNull();
             catalog.CorrelationId.ShouldBe(FixedCorrelationId.Value);
-            catalog.Payload.ShouldBe(new LessonPublishedV1("intro", "basics", "Wstęp", "Intro", "public", 0, At));
+            catalog.Payload.ShouldBe(new LessonPublishedV2("intro", "basics", "Wstęp", "Intro", "public", 0, At, null));
+            outbox.Messages.ShouldNotContain(message => message.Type == EventName.For<LessonPublishedV1>());
             outbox.Messages.ShouldNotContain(message => message.Topic == KafkaTopics.Integration);
+        }
+
+        [Fact]
+        public async Task Publish_lesson_with_core_level_sends_schema_version_two()
+        {
+            var lessons = new MemoryLessonRepository();
+            var courses = new MemoryCourseRepository();
+            var outbox = new RecordingOutbox();
+            var unitOfWork = new SaveObservingUnitOfWork(outbox);
+            await courses.AddAsync(PublishedCourse(), CancellationToken.None);
+            var handler = new PublishLessonHandler(
+                lessons,
+                courses,
+                unitOfWork,
+                Clock(),
+                outbox,
+                new FixedCorrelationId());
+
+            Result<Guid> published = await handler.HandleAsync(
+                new PublishLessonCommand("rdzen", "basics", "Rdzeń", "Core", "# Rdzeń", "# Core", "public", 1, "core"),
+                CancellationToken.None);
+
+            published.IsSuccess.ShouldBeTrue();
+            OutboxMessage catalog = Message(outbox, KafkaTopics.Catalog);
+            catalog.Type.ShouldBe("learning.lesson-published.v2");
+            catalog.SchemaVersion.ShouldBe(2);
+            catalog.Payload.ShouldBe(new LessonPublishedV2("rdzen", "basics", "Rdzeń", "Core", "public", 1, At, "core"));
+        }
+
+        [Fact]
+        public async Task Intro_level_stays_intro()
+        {
+            var lessons = new MemoryLessonRepository();
+            var courses = new MemoryCourseRepository();
+            var outbox = new RecordingOutbox();
+            var unitOfWork = new SaveObservingUnitOfWork(outbox);
+            await courses.AddAsync(PublishedCourse(), CancellationToken.None);
+            var handler = new PublishLessonHandler(
+                lessons,
+                courses,
+                unitOfWork,
+                Clock(),
+                outbox,
+                new FixedCorrelationId());
+
+            Result<Guid> published = await handler.HandleAsync(
+                new PublishLessonCommand("wstep", "basics", "Wstęp", "Intro", "# Wstęp", "# Intro", "public", 4, "intro"),
+                CancellationToken.None);
+
+            published.IsSuccess.ShouldBeTrue();
+            OutboxMessage catalog = Message(outbox, KafkaTopics.Catalog);
+            catalog.SchemaVersion.ShouldBe(2);
+            catalog.Payload.ShouldBe(new LessonPublishedV2("wstep", "basics", "Wstęp", "Intro", "public", 4, At, "intro"));
+        }
+
+        [Fact]
+        public async Task Blank_level_is_null_and_not_intro()
+        {
+            var lessons = new MemoryLessonRepository();
+            var courses = new MemoryCourseRepository();
+            var outbox = new RecordingOutbox();
+            var unitOfWork = new SaveObservingUnitOfWork(outbox);
+            await courses.AddAsync(PublishedCourse(), CancellationToken.None);
+            var handler = new PublishLessonHandler(
+                lessons,
+                courses,
+                unitOfWork,
+                Clock(),
+                outbox,
+                new FixedCorrelationId());
+
+            Result<Guid> published = await handler.HandleAsync(
+                new PublishLessonCommand("petla", "basics", "Pętla", "Loop", "# Pętla", "# Loop", "public", 2, "   "),
+                CancellationToken.None);
+
+            published.IsSuccess.ShouldBeTrue();
+            OutboxMessage catalog = Message(outbox, KafkaTopics.Catalog);
+            catalog.SchemaVersion.ShouldBe(2);
+            catalog.Payload.ShouldBe(new LessonPublishedV2("petla", "basics", "Pętla", "Loop", "public", 2, At, null));
+        }
+
+        [Fact]
+        public async Task Unknown_level_is_not_enqueued()
+        {
+            var lessons = new MemoryLessonRepository();
+            var courses = new MemoryCourseRepository();
+            var outbox = new RecordingOutbox();
+            var unitOfWork = new SaveObservingUnitOfWork(outbox);
+            await courses.AddAsync(PublishedCourse(), CancellationToken.None);
+            var handler = new PublishLessonHandler(
+                lessons,
+                courses,
+                unitOfWork,
+                Clock(),
+                outbox,
+                new FixedCorrelationId());
+
+            Result<Guid> published = await handler.HandleAsync(
+                new PublishLessonCommand("rdzen", "basics", "Rdzeń", "Core", "# Rdzeń", "# Core", "public", 1, "Intro"),
+                CancellationToken.None);
+
+            published.IsSuccess.ShouldBeFalse();
+            published.Error.Kind.ShouldBe(ResultErrorKind.Invalid);
+            published.Error.Code.ShouldBe("learning.lesson.level_unknown");
+            outbox.Messages.Count.ShouldBe(0);
+            unitOfWork.MessagesAtSave.ShouldBe(0);
+            (await lessons.GetBySlugAsync("rdzen", CancellationToken.None)).ShouldBeNull();
         }
 
         [Fact]

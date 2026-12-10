@@ -10,6 +10,7 @@ namespace Learning.Contracts
     [JsonSerializable(typeof(TechnologyPublishedV1))]
     [JsonSerializable(typeof(CoursePublishedV1))]
     [JsonSerializable(typeof(LessonPublishedV1))]
+    [JsonSerializable(typeof(LessonPublishedV2))]
     [JsonSerializable(typeof(LessonRevisedV1))]
     [JsonSerializable(typeof(IntegrationStateV1))]
     public sealed partial class ContractJsonContext : JsonSerializerContext

@@ -18,6 +18,12 @@ namespace Learning.Application.UseCases.Handlers
     {
         public async Task<Result<Guid>> HandleAsync(PublishLessonCommand command, CancellationToken cancellationToken)
         {
+            Result<string?> level = LevelOf(command.Level);
+            if (!level.IsSuccess)
+            {
+                return Result<Guid>.Fail(level.Error);
+            }
+
             Course? course = await courses.GetBySlugAsync(command.CourseSlug, cancellationToken);
             if (course is null)
             {
@@ -32,7 +38,7 @@ namespace Learning.Application.UseCases.Handlers
 
             Lesson lesson = published.Value;
             await lessons.AddAsync(lesson, cancellationToken);
-            await EnqueueAsync(lesson, cancellationToken);
+            await EnqueueAsync(lesson, level.Value, cancellationToken);
             try
             {
                 await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -57,6 +63,21 @@ namespace Learning.Application.UseCases.Handlers
             }
 
             return LocalizedText.Create(polish, english);
+        }
+
+        private static Result<string?> LevelOf(string? level)
+        {
+            if (string.IsNullOrWhiteSpace(level))
+            {
+                return Result<string?>.Ok(null);
+            }
+
+            if (level is "intro" or "core" or "extra")
+            {
+                return Result<string?>.Ok(level);
+            }
+
+            return Result<string?>.Fail(ResultErrorKind.Invalid, "learning.lesson.level_unknown");
         }
 
         private Result<Lesson> ToLesson(PublishLessonCommand command, Slug courseSlug)
@@ -95,21 +116,22 @@ namespace Learning.Application.UseCases.Handlers
                 clock);
         }
 
-        private Task EnqueueAsync(Lesson lesson, CancellationToken cancellationToken)
+        private Task EnqueueAsync(Lesson lesson, string? level, CancellationToken cancellationToken)
         {
             string slug = lesson.Slug.Value;
             DateTimeOffset occurredAt = clock.GetUtcNow();
             return EnqueueAsync(
                 KafkaTopics.Catalog,
                 slug,
-                new LessonPublishedV1(
+                new LessonPublishedV2(
                     slug,
                     lesson.CourseSlug.Value,
                     lesson.Name.Polish ?? "",
                     lesson.Name.English ?? "",
                     VisibilityParser.Format(lesson.Visibility),
                     lesson.Order,
-                    occurredAt),
+                    occurredAt,
+                    level),
                 occurredAt,
                 cancellationToken);
         }

@@ -71,6 +71,11 @@ namespace Learning.Contracts
                 return ContractJsonContext.Default.LessonPublishedV1;
             }
 
+            if (type == typeof(LessonPublishedV2))
+            {
+                return ContractJsonContext.Default.LessonPublishedV2;
+            }
+
             if (type == typeof(LessonRevisedV1))
             {
                 return ContractJsonContext.Default.LessonRevisedV1;

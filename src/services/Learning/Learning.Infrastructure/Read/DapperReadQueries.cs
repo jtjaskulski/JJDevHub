@@ -41,7 +41,8 @@ namespace Learning.Infrastructure.Read
                    payload->>'bodyEn' AS "BodyEn",
                    COALESCE((payload->>'order')::int, 0) AS "SortOrder",
                    visibility AS "Visibility",
-                   version AS "Version"
+                   version AS "Version",
+                   payload->>'level' AS "Level"
             FROM catalog_document
             WHERE kind = 'lesson' AND slug = @slug AND visibility = @visibility;
             """;
@@ -103,7 +104,8 @@ namespace Learning.Infrastructure.Read
                 Text(row.TitlePl, row.TitleEn, language),
                 LessonHtml.Render(markdown),
                 row.SortOrder,
-                row.Visibility);
+                row.Visibility,
+                row.Level);
             return (detail, row.Version);
         }
 
@@ -160,6 +162,7 @@ namespace Learning.Infrastructure.Read
             string? BodyEn,
             int SortOrder,
             string Visibility,
-            int Version);
+            int Version,
+            string? Level);
     }
 }

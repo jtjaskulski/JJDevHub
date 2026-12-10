@@ -193,10 +193,10 @@ namespace Learning.Infrastructure.Tests
             List<OutboxRow> rows = await RowsAsync(read.ServiceProvider, "intro", cancellationToken);
 
             rows.Count.ShouldBe(1);
-            AssertPending(rows[0], "intro", EventName.For<LessonPublishedV1>());
+            AssertPending(rows[0], "intro", EventName.For<LessonPublishedV2>(), 2);
             rows[0].Topic.ShouldBe(KafkaTopics.Catalog);
-            LessonPublishedV1 publishedEvent = ContractJson.Deserialize<LessonPublishedV1>(rows[0].Payload);
-            publishedEvent.ShouldBe(new LessonPublishedV1("intro", "basics", "Wstęp", "Intro", "public", 0, publishedEvent.OccurredAt));
+            LessonPublishedV2 publishedEvent = ContractJson.Deserialize<LessonPublishedV2>(rows[0].Payload);
+            publishedEvent.ShouldBe(new LessonPublishedV2("intro", "basics", "Wstęp", "Intro", "public", 0, publishedEvent.OccurredAt, null));
             AssertSameInstant(publishedEvent.OccurredAt, rows[0].OccurredAt);
         }
 
@@ -334,11 +334,11 @@ namespace Learning.Infrastructure.Tests
             return await database.OutboxMessages.AsNoTracking().Where(row => row.Key == key).ToListAsync(cancellationToken);
         }
 
-        private static void AssertPending(OutboxRow row, string key, string type)
+        private static void AssertPending(OutboxRow row, string key, string type, int schemaVersion = 1)
         {
             row.Key.ShouldBe(key);
             row.Type.ShouldBe(type);
-            row.SchemaVersion.ShouldBe(1);
+            row.SchemaVersion.ShouldBe(schemaVersion);
             row.PublishedAt.ShouldBeNull();
             row.Attempts.ShouldBe(0);
             row.TraceParent.ShouldBeNull();

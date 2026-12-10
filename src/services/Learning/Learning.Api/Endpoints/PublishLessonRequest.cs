@@ -7,5 +7,6 @@ namespace Learning.Api.Endpoints
         string BodyPl,
         string BodyEn,
         string Visibility,
-        int Order) : IIdempotentRequest;
+        int Order,
+        string? Level = null) : IIdempotentRequest;
 }
