@@ -3,6 +3,8 @@ using System.Security.Cryptography;
 using Identity.Application.Ports;
 using Identity.Domain;
 
+using JJDevHub.Testing;
+
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -16,8 +18,6 @@ namespace Identity.Api.Tests
     {
         private const string DeadConnection = "Host=127.0.0.1;Port=1;Database=identity_write;Username=identity;Password=identity";
 
-        private readonly bool _writesEnabled;
-
         private readonly string _environment;
 
         private readonly bool _development;
@@ -30,9 +30,8 @@ namespace Identity.Api.Tests
 
         private readonly MemoryInvites _invites = new();
 
-        public IdentityApiFactory(bool writesEnabled = true, string environment = "Development")
+        public IdentityApiFactory(string environment = "Development")
         {
-            _writesEnabled = writesEnabled;
             _environment = environment;
             _development = string.Equals(environment, "Development", StringComparison.Ordinal);
             if (!_development)
@@ -47,8 +46,8 @@ namespace Identity.Api.Tests
             builder.UseSetting(WebHostDefaults.EnvironmentKey, _environment);
             builder.UseSetting("ConnectionStrings:identity-write", DeadConnection);
             builder.UseSetting("Identity:MigrateOnStartup", "false");
-            builder.UseSetting("Identity:WritesEnabled", _writesEnabled ? "true" : "false");
             builder.UseSetting("Identity:SeedClients", "false");
+            builder.UseSetting("Auth:Authority", JwksStub.Shared.Authority);
             builder.UseSetting("Identity:EphemeralKeys", _development ? "true" : "false");
             if (_signingPath is not null && _encryptionPath is not null)
             {
@@ -62,8 +61,8 @@ namespace Identity.Api.Tests
                 {
                     ["ConnectionStrings:identity-write"] = DeadConnection,
                     ["Identity:MigrateOnStartup"] = "false",
-                    ["Identity:WritesEnabled"] = _writesEnabled ? "true" : "false",
                     ["Identity:SeedClients"] = "false",
+                    ["Auth:Authority"] = JwksStub.Shared.Authority,
                     ["Identity:EphemeralKeys"] = _development ? "true" : "false",
                 };
                 if (_signingPath is not null && _encryptionPath is not null)

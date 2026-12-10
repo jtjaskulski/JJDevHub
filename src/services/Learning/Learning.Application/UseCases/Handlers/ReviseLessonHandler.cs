@@ -13,10 +13,16 @@ namespace Learning.Application.UseCases.Handlers
         IUnitOfWork unitOfWork,
         IOutbox outbox,
         TimeProvider clock,
-        ICorrelationId correlationId)
+        ICorrelationId correlationId,
+        ICurrentActor actor)
     {
         public async Task<Result<int>> HandleAsync(ReviseLessonCommand command, CancellationToken cancellationToken)
         {
+            if (!actor.IsOwner)
+            {
+                return Result<int>.Fail(ResultErrorKind.Forbidden, "learning.owner.required");
+            }
+
             Lesson? lesson = await lessons.GetBySlugAsync(command.Slug, cancellationToken);
             if (lesson is null)
             {

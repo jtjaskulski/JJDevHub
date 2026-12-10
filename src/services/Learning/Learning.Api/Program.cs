@@ -1,4 +1,5 @@
 using Learning.Api;
+using Learning.Api.Auth;
 using Learning.Api.Endpoints;
 using Learning.Application;
 using Learning.Application.Ports;
@@ -30,30 +31,15 @@ await ApplyReadSchemaAsync(app, CancellationToken.None);
 
 app.UseExceptionHandler();
 app.MapDefaultEndpoints();
-app.Use(async (context, next) =>
-{
-    LearningWriteGate gate = context.RequestServices.GetRequiredService<LearningWriteGate>();
-    if (!gate.Enabled && IsWrite(context.Request.Method))
-    {
-        context.Response.StatusCode = StatusCodes.Status404NotFound;
-        return;
-    }
-
-    await next(context);
-});
+LearningAuth.Use(app);
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-    app.MapScalarApiReference();
+    app.MapOpenApi().AllowAnonymous();
+    app.MapScalarApiReference().AllowAnonymous();
 }
 
 LearningEndpoints.Map(app);
 await app.RunAsync();
-
-static bool IsWrite(string method)
-{
-    return HttpMethods.IsPost(method) || HttpMethods.IsPut(method) || HttpMethods.IsPatch(method);
-}
 
 static bool IsMigrate(string[] args)
 {
@@ -95,24 +81,12 @@ static void AddLearning(WebApplicationBuilder builder)
     });
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<LearningExceptionHandler>();
-    builder.Services.AddSingleton(new LearningWriteGate(WritesEnabled(builder)));
-    builder.Services.AddScoped<WritesEnabledFilter>();
     builder.Services.AddScoped<IdempotencyFilter>();
+    LearningAuth.Add(builder);
     if (builder.Environment.IsDevelopment())
     {
         builder.Services.AddOpenApi();
     }
-}
-
-static bool WritesEnabled(WebApplicationBuilder builder)
-{
-    bool? configured = builder.Configuration.GetValue<bool?>("Learning:WritesEnabled");
-    if (configured is bool value)
-    {
-        return value;
-    }
-
-    return builder.Environment.IsDevelopment();
 }
 
 static bool MigrateOnStartup(IConfiguration configuration)

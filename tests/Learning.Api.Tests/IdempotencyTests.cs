@@ -1,6 +1,10 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+
+using JJDevHub.Auth;
+using JJDevHub.Testing;
 
 using Shouldly;
 
@@ -123,6 +127,7 @@ namespace Learning.Api.Tests
         {
             var request = new HttpRequestMessage(HttpMethod.Post, path);
             request.Headers.TryAddWithoutValidation("Idempotency-Key", key);
+            request.Headers.Authorization = Owner();
             request.Content = new StringContent(json, Encoding.UTF8, "application/json");
             return request;
         }
@@ -131,8 +136,14 @@ namespace Learning.Api.Tests
         {
             var request = new HttpRequestMessage(HttpMethod.Post, "/courses");
             request.Headers.TryAddWithoutValidation("Idempotency-Key", key);
+            request.Headers.Authorization = Owner();
             request.Content = new StringContent(json, Encoding.UTF8, "application/json");
             return request;
+        }
+
+        private static AuthenticationHeaderValue Owner()
+        {
+            return new AuthenticationHeaderValue("Bearer", JwksStub.Shared.Issue(AuthRules.Owner, "owner"));
         }
 
         private static string? Header(HttpResponseMessage response, string name)

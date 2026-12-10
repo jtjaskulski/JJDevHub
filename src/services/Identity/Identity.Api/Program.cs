@@ -1,4 +1,5 @@
 using Identity.Api;
+using Identity.Api.Auth;
 using Identity.Api.Endpoints;
 using Identity.Application;
 using Identity.Infrastructure.OpenIddict;
@@ -35,16 +36,13 @@ app.UseAuthorization();
 app.MapDefaultEndpoints();
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
-    app.MapScalarApiReference();
+    app.MapOpenApi().AllowAnonymous();
+    app.MapScalarApiReference().AllowAnonymous();
 }
 
 LoginEndpoints.Map(app);
 AuthorizeEndpoints.Map(app);
-if (WritesEnabled(app.Configuration, app.Environment))
-{
-    InviteEndpoints.Map(app);
-}
+InviteEndpoints.Map(app);
 
 await app.RunAsync();
 
@@ -112,6 +110,7 @@ static void AddIdentity(WebApplicationBuilder builder, bool server)
     {
         LoginEndpoints.Add(builder.Services);
         builder.Services.AddIdentityOpenIddict(builder.Environment, builder.Configuration);
+        IdentityAuth.Add(builder);
     }
 
     builder.Services.AddProblemDetails();
@@ -121,17 +120,6 @@ static void AddIdentity(WebApplicationBuilder builder, bool server)
     {
         builder.Services.AddOpenApi();
     }
-}
-
-static bool WritesEnabled(IConfiguration configuration, IHostEnvironment environment)
-{
-    bool? configured = configuration.GetValue<bool?>("Identity:WritesEnabled");
-    if (configured is bool value)
-    {
-        return value;
-    }
-
-    return environment.IsDevelopment();
 }
 
 static bool MigrateOnStartup(IConfiguration configuration)

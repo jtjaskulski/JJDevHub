@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\services\Identity\Identity.Api\Identity.Api.csproj" />
+    <ProjectReference Include="..\..\src\shared\JJDevHub.Auth\JJDevHub.Auth.csproj" />
+    <ProjectReference Include="..\JJDevHub.Testing\JJDevHub.Testing.csproj" />
     <ProjectReference Include="..\..\src\services\Identity\Identity.Application\Identity.Application.csproj" />
     <ProjectReference Include="..\..\src\services\Identity\Identity.Domain\Identity.Domain.csproj" />
     <ProjectReference Include="..\..\src\shared\JJDevHub.Shared.Kernel\JJDevHub.Shared.Kernel.csproj" />

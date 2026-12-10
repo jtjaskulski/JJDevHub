@@ -31,7 +31,7 @@ namespace Identity.Infrastructure.OpenIddict
                 })
                 .AddServer(options =>
                 {
-                    ConfigureServer(options, ephemeral, signing, encryption);
+                    ConfigureServer(options, ephemeral, signing, encryption, configuration);
                 });
             services.AddHostedService<OpenIddictClientSeed>();
             return services;
@@ -41,8 +41,15 @@ namespace Identity.Infrastructure.OpenIddict
             OpenIddictServerBuilder options,
             bool ephemeral,
             SecurityKey? signing,
-            SecurityKey? encryption)
+            SecurityKey? encryption,
+            IConfiguration configuration)
         {
+            string? issuer = configuration["Auth:Issuer"];
+            if (!string.IsNullOrWhiteSpace(issuer))
+            {
+                options.SetIssuer(new Uri(issuer));
+            }
+
             options.SetAuthorizationEndpointUris("connect/authorize");
             options.SetTokenEndpointUris("connect/token");
             options.SetJsonWebKeySetEndpointUris(".well-known/jwks.json");

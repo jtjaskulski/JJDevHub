@@ -6,10 +6,18 @@ using Learning.Domain;
 
 namespace Learning.Application.UseCases.Handlers
 {
-    public sealed class ReviseCourseHandler(ICourseRepository courses, IUnitOfWork unitOfWork)
+    public sealed class ReviseCourseHandler(
+        ICourseRepository courses,
+        IUnitOfWork unitOfWork,
+        ICurrentActor actor)
     {
         public async Task<Result<int>> HandleAsync(ReviseCourseCommand command, CancellationToken cancellationToken)
         {
+            if (!actor.IsOwner)
+            {
+                return Result<int>.Fail(ResultErrorKind.Forbidden, "learning.owner.required");
+            }
+
             Course? course = await courses.GetBySlugAsync(command.Slug, cancellationToken);
             if (course is null)
             {

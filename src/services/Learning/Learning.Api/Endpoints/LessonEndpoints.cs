@@ -1,5 +1,7 @@
+using JJDevHub.Auth;
 using JJDevHub.Shared.Kernel;
 
+using Learning.Api.Auth;
 using Learning.Application.Ports;
 using Learning.Application.ReadModels;
 using Learning.Application.UseCases;
@@ -24,14 +26,15 @@ namespace Learning.Api.Endpoints
             writes.MapPut("/lessons/{slug}", ReviseAsync);
         }
 
-        public static void MapCompletion(RouteGroupBuilder writes)
+        public static void MapCompletion(IEndpointRouteBuilder endpoints)
         {
-            writes.MapPost("/lessons/{slug}/completion", CompleteAsync);
+            endpoints.MapPost("/lessons/{slug}/completion", CompleteAsync)
+                .RequireAuthorization(AuthRules.Student);
         }
 
         public static void MapRead(IEndpointRouteBuilder endpoints)
         {
-            endpoints.MapGet("/lessons/{slug}", ReadAsync);
+            endpoints.MapGet("/lessons/{slug}", ReadAsync).AllowAnonymous();
         }
 
         private static async Task<IResult> PublishAsync(
@@ -112,13 +115,12 @@ namespace Learning.Api.Endpoints
 
         private static async Task<IResult> CompleteAsync(
             string slug,
-            CompleteLessonRequest request,
             CompleteLessonHandler handler,
             HttpContext httpContext,
             CancellationToken cancellationToken)
         {
             Result<LessonCompletion> completed = await handler.HandleAsync(
-                new CompleteLessonCommand(slug, request.StudentId),
+                new CompleteLessonCommand(slug),
                 cancellationToken);
             if (!completed.IsSuccess)
             {
@@ -137,12 +139,13 @@ namespace Learning.Api.Endpoints
         private static async Task<IResult> ReadAsync(
             string slug,
             [FromServices] IReadQueries read,
+            ICurrentActor actor,
             HttpContext httpContext,
             CancellationToken cancellationToken)
         {
             (LessonDetail Detail, int Version)? lesson = await read.FindLessonAsync(
                 slug,
-                VisibilityScope.Public,
+                ActorScope.Of(actor),
                 RequestLanguage.Read(httpContext.Request.Headers.AcceptLanguage.ToString()),
                 cancellationToken);
             if (lesson is null)

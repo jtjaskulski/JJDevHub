@@ -18,7 +18,6 @@ namespace Identity.Api.Tests
             builder.UseSetting(WebHostDefaults.EnvironmentKey, "Development");
             builder.UseSetting("ConnectionStrings:identity-write", _connectionString);
             builder.UseSetting("Identity:MigrateOnStartup", "true");
-            builder.UseSetting("Identity:WritesEnabled", "true");
             builder.UseSetting("Identity:SeedClients", "true");
             builder.UseSetting("Identity:EphemeralKeys", "true");
             builder.ConfigureAppConfiguration((_, configuration) =>
@@ -27,7 +26,6 @@ namespace Identity.Api.Tests
                 {
                     ["ConnectionStrings:identity-write"] = _connectionString,
                     ["Identity:MigrateOnStartup"] = "true",
-                    ["Identity:WritesEnabled"] = "true",
                     ["Identity:SeedClients"] = "true",
                     ["Identity:EphemeralKeys"] = "true",
                 });

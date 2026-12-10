@@ -8,12 +8,12 @@ namespace Learning.Api.Tests
     public sealed class WritesDisabledTests
     {
         [Fact]
-        public async Task Post_when_writes_disabled_returns_404()
+        public async Task Post_without_token_returns_401()
         {
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
             var courses = new MemoryCourseRepository();
             var unitOfWork = new MemoryUnitOfWork();
-            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork, false);
+            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork);
             using HttpClient client = factory.CreateClient();
             using var request = new HttpRequestMessage(HttpMethod.Post, "/courses");
             request.Headers.TryAddWithoutValidation("Idempotency-Key", "disabled-1");
@@ -25,7 +25,7 @@ namespace Learning.Api.Tests
             using HttpResponseMessage response = await client.SendAsync(request, cancellationToken);
             string body = await response.Content.ReadAsStringAsync(cancellationToken);
 
-            response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+            response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
             body.ShouldBe("");
             courses.Count.ShouldBe(0);
             unitOfWork.Saves.ShouldBe(0);

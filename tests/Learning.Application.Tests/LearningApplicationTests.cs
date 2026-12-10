@@ -32,7 +32,7 @@ namespace Learning.Application.Tests
                 unitOfWork,
                 Clock(),
                 outbox,
-                new FixedCorrelationId());
+                new FixedCorrelationId(), CatalogActor.Owner);
 
             Result<Guid> published = await handler.HandleAsync(
                 new PublishCourseCommand("basics", "dotnet", "Podstawy", "Basics", "public"),
@@ -58,7 +58,7 @@ namespace Learning.Application.Tests
                 unitOfWork,
                 Clock(),
                 outbox,
-                new FixedCorrelationId());
+                new FixedCorrelationId(), CatalogActor.Owner);
 
             Result<Guid> published = await handler.HandleAsync(
                 new PublishTechnologyCommand("dotnet", "languages", "C#", "C#"),
@@ -85,7 +85,7 @@ namespace Learning.Application.Tests
                 unitOfWork,
                 Clock(),
                 outbox,
-                new FixedCorrelationId());
+                new FixedCorrelationId(), CatalogActor.Owner);
 
             Result<Guid> published = await handler.HandleAsync(
                 new PublishTechnologyCommand("dot net", "languages", "C#", "C#"),
@@ -111,7 +111,7 @@ namespace Learning.Application.Tests
                 unitOfWork,
                 Clock(),
                 outbox,
-                new FixedCorrelationId());
+                new FixedCorrelationId(), CatalogActor.Owner);
 
             Result<Guid> published = await handler.HandleAsync(
                 new PublishLessonCommand("intro", "basics", "Wstęp", "Intro", "# Tytuł", "# Title", "public", 0, null),
@@ -130,7 +130,7 @@ namespace Learning.Application.Tests
             var lessons = new MemoryLessonRepository();
             var unitOfWork = new RecordingUnitOfWork();
             var outbox = new RecordingOutbox();
-            var handler = new ReviseLessonHandler(lessons, unitOfWork, outbox, Clock(), new FixedCorrelationId());
+            var handler = new ReviseLessonHandler(lessons, unitOfWork, outbox, Clock(), new FixedCorrelationId(), CatalogActor.Owner);
 
             Result<int> revised = await handler.HandleAsync(
                 new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "public", 0, null),
@@ -151,7 +151,7 @@ namespace Learning.Application.Tests
             var outbox = new RecordingOutbox();
             Lesson lesson = PublishedLesson();
             await lessons.AddAsync(lesson, CancellationToken.None);
-            var handler = new ReviseLessonHandler(lessons, unitOfWork, outbox, Clock(), new FixedCorrelationId());
+            var handler = new ReviseLessonHandler(lessons, unitOfWork, outbox, Clock(), new FixedCorrelationId(), CatalogActor.Owner);
 
             Result<int> revised = await handler.HandleAsync(
                 new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "private", 4, "inny"),
@@ -176,7 +176,7 @@ namespace Learning.Application.Tests
             var unitOfWork = new RecordingUnitOfWork();
             Lesson lesson = PublishedLesson();
             await lessons.AddAsync(lesson, CancellationToken.None);
-            var handler = new ReviseLessonHandler(lessons, unitOfWork, new RecordingOutbox(), Clock(), new FixedCorrelationId());
+            var handler = new ReviseLessonHandler(lessons, unitOfWork, new RecordingOutbox(), Clock(), new FixedCorrelationId(), CatalogActor.Owner);
 
             Result<int> revised = await handler.HandleAsync(
                 new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "public", 0, null),
@@ -198,7 +198,7 @@ namespace Learning.Application.Tests
             var unitOfWork = new RecordingUnitOfWork();
             Lesson lesson = PublishedLesson();
             await lessons.AddAsync(lesson, CancellationToken.None);
-            var handler = new ReviseLessonHandler(lessons, unitOfWork, new RecordingOutbox(), Clock(), new FixedCorrelationId());
+            var handler = new ReviseLessonHandler(lessons, unitOfWork, new RecordingOutbox(), Clock(), new FixedCorrelationId(), CatalogActor.Owner);
 
             Result<int> revised = await handler.HandleAsync(
                 new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "students", 3, null),
@@ -217,10 +217,10 @@ namespace Learning.Application.Tests
             var progress = new MemoryStudentProgressStore();
             var lessons = new MemoryLessonRepository();
             var unitOfWork = new RecordingUnitOfWork();
-            var handler = new CompleteLessonHandler(progress, lessons, unitOfWork, Clock());
+            var handler = new CompleteLessonHandler(progress, lessons, unitOfWork, Clock(), CatalogActor.Student("   "));
 
             Result<LessonCompletion> completed = await handler.HandleAsync(
-                new CompleteLessonCommand("intro", "   "),
+                new CompleteLessonCommand("intro"),
                 CancellationToken.None);
 
             completed.IsSuccess.ShouldBeFalse();
@@ -235,10 +235,10 @@ namespace Learning.Application.Tests
             var progress = new MemoryStudentProgressStore();
             var lessons = new MemoryLessonRepository();
             var unitOfWork = new RecordingUnitOfWork();
-            var handler = new CompleteLessonHandler(progress, lessons, unitOfWork, Clock());
+            var handler = new CompleteLessonHandler(progress, lessons, unitOfWork, Clock(), CatalogActor.Student("student"));
 
             Result<LessonCompletion> completed = await handler.HandleAsync(
-                new CompleteLessonCommand("intro", "student"),
+                new CompleteLessonCommand("intro"),
                 CancellationToken.None);
 
             completed.IsSuccess.ShouldBeFalse();
@@ -255,8 +255,8 @@ namespace Learning.Application.Tests
             var unitOfWork = new RecordingUnitOfWork();
             FakeTimeProvider clock = Clock();
             await lessons.AddAsync(PublishedLesson(), CancellationToken.None);
-            var handler = new CompleteLessonHandler(progress, lessons, unitOfWork, clock);
-            var command = new CompleteLessonCommand("intro", "student");
+            var handler = new CompleteLessonHandler(progress, lessons, unitOfWork, clock, CatalogActor.Student("student"));
+            var command = new CompleteLessonCommand("intro");
 
             Result<LessonCompletion> first = await handler.HandleAsync(command, CancellationToken.None);
             clock.Advance(TimeSpan.FromHours(2));
@@ -282,10 +282,10 @@ namespace Learning.Application.Tests
             var progress = new RaceProgressStore(StudentProgress.Complete("student", SlugOf("intro"), At));
             var unitOfWork = new ThrowingUnitOfWork();
             await lessons.AddAsync(PublishedLesson(), CancellationToken.None);
-            var handler = new CompleteLessonHandler(progress, lessons, unitOfWork, Clock());
+            var handler = new CompleteLessonHandler(progress, lessons, unitOfWork, Clock(), CatalogActor.Student("student"));
 
             Result<LessonCompletion> completed = await handler.HandleAsync(
-                new CompleteLessonCommand("intro", "student"),
+                new CompleteLessonCommand("intro"),
                 CancellationToken.None);
 
             completed.IsSuccess.ShouldBeTrue();
@@ -301,10 +301,10 @@ namespace Learning.Application.Tests
             var unitOfWork = new RecordingUnitOfWork();
             var clock = new FakeTimeProvider(At.AddTicks(7));
             await lessons.AddAsync(PublishedLesson(), CancellationToken.None);
-            var handler = new CompleteLessonHandler(progress, lessons, unitOfWork, clock);
+            var handler = new CompleteLessonHandler(progress, lessons, unitOfWork, clock, CatalogActor.Student("student"));
 
             Result<LessonCompletion> completed = await handler.HandleAsync(
-                new CompleteLessonCommand("intro", "student"),
+                new CompleteLessonCommand("intro"),
                 CancellationToken.None);
             StudentProgress? stored = await progress.GetAsync("student", "intro", CancellationToken.None);
 
@@ -312,6 +312,56 @@ namespace Learning.Application.Tests
             completed.Value.CompletedAt.ShouldBe(At);
             stored.ShouldNotBeNull();
             stored.CompletedAt.ShouldBe(At);
+        }
+
+        [Fact]
+        public async Task Publish_course_as_student_returns_owner_required()
+        {
+            var technologies = new MemoryTechnologyRepository();
+            var courses = new MemoryCourseRepository();
+            var unitOfWork = new RecordingUnitOfWork();
+            var handler = new PublishCourseHandler(
+                courses,
+                technologies,
+                unitOfWork,
+                Clock(),
+                new RecordingOutbox(),
+                new FixedCorrelationId(),
+                CatalogActor.Student("student"));
+
+            Result<Guid> published = await handler.HandleAsync(
+                new PublishCourseCommand("basics", "dotnet", "Podstawy", "Basics", "public"),
+                CancellationToken.None);
+
+            published.IsSuccess.ShouldBeFalse();
+            published.Error.Kind.ShouldBe(ResultErrorKind.Forbidden);
+            published.Error.Code.ShouldBe("learning.owner.required");
+            unitOfWork.Saves.ShouldBe(0);
+        }
+
+        [Fact]
+        public async Task Complete_stores_the_actor_subject()
+        {
+            var lessons = new MemoryLessonRepository();
+            var progress = new MemoryStudentProgressStore();
+            var unitOfWork = new RecordingUnitOfWork();
+            await lessons.AddAsync(PublishedLesson(), CancellationToken.None);
+            var handler = new CompleteLessonHandler(
+                progress,
+                lessons,
+                unitOfWork,
+                Clock(),
+                CatalogActor.Student("ada"));
+
+            Result<LessonCompletion> completed = await handler.HandleAsync(
+                new CompleteLessonCommand("intro"),
+                CancellationToken.None);
+            StudentProgress? stored = await progress.GetAsync("ada", "intro", CancellationToken.None);
+
+            completed.IsSuccess.ShouldBeTrue();
+            stored.ShouldNotBeNull();
+            stored.StudentId.ShouldBe("ada");
+            unitOfWork.Saves.ShouldBe(1);
         }
 
         [Fact]
@@ -325,6 +375,7 @@ namespace Learning.Application.Tests
             services.AddSingleton<IStudentProgressStore>(new MemoryStudentProgressStore());
             services.AddSingleton<IUnitOfWork>(new RecordingUnitOfWork());
             services.AddSingleton<IOutbox>(new RecordingOutbox());
+            services.AddSingleton<ICurrentActor>(CatalogActor.Owner);
             services.AddLearningApplication();
 
             using ServiceProvider provider = services.BuildServiceProvider();

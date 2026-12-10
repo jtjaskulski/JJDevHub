@@ -1,3 +1,5 @@
+using JJDevHub.Testing;
+
 using Learning.Application.Ports;
 
 using Microsoft.AspNetCore.Hosting;
@@ -17,7 +19,6 @@ namespace Learning.Api.Tests
         private readonly string? _readConnection;
         private readonly string _environment;
         private readonly bool _migrate;
-        private readonly bool? _writesEnabled;
         private readonly MemoryCourseRepository? _courses;
         private readonly MemoryUnitOfWork? _unitOfWork;
 
@@ -26,7 +27,6 @@ namespace Learning.Api.Tests
             string? readConnection,
             string environment,
             bool migrate,
-            bool? writesEnabled,
             MemoryCourseRepository? courses,
             MemoryUnitOfWork? unitOfWork)
         {
@@ -34,7 +34,6 @@ namespace Learning.Api.Tests
             _readConnection = readConnection;
             _environment = environment;
             _migrate = migrate;
-            _writesEnabled = writesEnabled;
             _courses = courses;
             _unitOfWork = unitOfWork;
         }
@@ -43,30 +42,27 @@ namespace Learning.Api.Tests
 
         public static LearningApplicationFactory InMemory(
             MemoryCourseRepository courses,
-            MemoryUnitOfWork unitOfWork,
-            bool writesEnabled)
+            MemoryUnitOfWork unitOfWork)
         {
-            string environment = writesEnabled ? "Development" : "Production";
-            return InMemory(courses, unitOfWork, writesEnabled, environment);
+            return InMemory(courses, unitOfWork, "Development");
         }
 
         public static LearningApplicationFactory InMemory(
             MemoryCourseRepository courses,
             MemoryUnitOfWork unitOfWork,
-            bool writesEnabled,
             string environment)
         {
-            return new LearningApplicationFactory(DummyConnection, null, environment, false, writesEnabled, courses, unitOfWork);
+            return new LearningApplicationFactory(DummyConnection, null, environment, false, courses, unitOfWork);
         }
 
         public static LearningApplicationFactory Production()
         {
-            return new LearningApplicationFactory(DummyConnection, null, "Production", false, false, null, null);
+            return new LearningApplicationFactory(DummyConnection, null, "Production", false, null, null);
         }
 
         public static LearningApplicationFactory Postgres(string connectionString, string readConnection)
         {
-            return new LearningApplicationFactory(connectionString, readConnection, "Development", true, true, null, null);
+            return new LearningApplicationFactory(connectionString, readConnection, "Development", true, null, null);
         }
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -81,10 +77,7 @@ namespace Learning.Api.Tests
             }
 
             builder.UseSetting("Learning:MigrateOnStartup", _migrate ? "true" : "false");
-            if (_writesEnabled is bool enabled)
-            {
-                builder.UseSetting("Learning:WritesEnabled", enabled ? "true" : "false");
-            }
+            builder.UseSetting("Auth:Authority", JwksStub.Shared.Authority);
 
             if (_courses is null || _unitOfWork is null)
             {

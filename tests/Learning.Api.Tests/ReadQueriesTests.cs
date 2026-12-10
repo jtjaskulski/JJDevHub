@@ -1,6 +1,10 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+
+using JJDevHub.Auth;
+using JJDevHub.Testing;
 
 using Learning.Contracts;
 using Learning.Contracts.Catalog;
@@ -278,6 +282,79 @@ namespace Learning.Api.Tests
             TypeOf(missingBody).ShouldBe("learning.course.missing");
         }
 
+        [Fact]
+        [Trait("Category", "Integration")]
+        public async Task Student_reads_students_lesson_from_the_document()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            const string slug = "lekcja-roli-student";
+            await ApplyLessonAsync(
+                new LessonPublishedV1(slug, "kurs-odczytu", "Dla studentow", "For students", "students", 1, At),
+                "students",
+                At,
+                cancellationToken);
+            using HttpClient client = postgres.CreateClient();
+
+            using HttpResponseMessage response = await client.SendAsync(GetAs("/lessons/" + slug, AuthRules.Student), cancellationToken);
+            string body = await response.Content.ReadAsStringAsync(cancellationToken);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+            body.ShouldContain("Dla studentow");
+        }
+
+        [Fact]
+        [Trait("Category", "Integration")]
+        public async Task Owner_reads_private_lesson_from_the_document()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            const string slug = "lekcja-roli-wlasciciel";
+            await ApplyLessonAsync(
+                new LessonPublishedV1(slug, "kurs-odczytu", "Prywatna rola", "Private role", "private", 1, At),
+                "private",
+                At,
+                cancellationToken);
+            using HttpClient client = postgres.CreateClient();
+
+            using HttpResponseMessage student = await client.SendAsync(GetAs("/lessons/" + slug, AuthRules.Student), cancellationToken);
+            using HttpResponseMessage owner = await client.SendAsync(GetAs("/lessons/" + slug, AuthRules.Owner), cancellationToken);
+            string studentBody = await student.Content.ReadAsStringAsync(cancellationToken);
+            string ownerBody = await owner.Content.ReadAsStringAsync(cancellationToken);
+
+            student.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+            TypeOf(studentBody).ShouldBe("learning.lesson.not_found");
+            owner.StatusCode.ShouldBe(HttpStatusCode.OK);
+            ownerBody.ShouldContain("Prywatna rola");
+        }
+
+        [Fact]
+        [Trait("Category", "Integration")]
+        public async Task Owner_lists_private_course_and_student_does_not()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            await InsertCourseAsync("rola-public", "public", "Publiczny", "Public", cancellationToken);
+            await InsertCourseAsync("rola-students", "students", "Studencki", "Students", cancellationToken);
+            await InsertCourseAsync("rola-private", "private", "Prywatny", "Private", cancellationToken);
+            using HttpClient client = postgres.CreateClient();
+
+            using HttpResponseMessage guest = await client.SendAsync(Get("/courses"), cancellationToken);
+            using HttpResponseMessage student = await client.SendAsync(GetAs("/courses", AuthRules.Student), cancellationToken);
+            using HttpResponseMessage owner = await client.SendAsync(GetAs("/courses", AuthRules.Owner), cancellationToken);
+            string guestBody = await guest.Content.ReadAsStringAsync(cancellationToken);
+            string studentBody = await student.Content.ReadAsStringAsync(cancellationToken);
+            string ownerBody = await owner.Content.ReadAsStringAsync(cancellationToken);
+
+            guest.StatusCode.ShouldBe(HttpStatusCode.OK);
+            guestBody.ShouldContain("rola-public");
+            guestBody.ShouldNotContain("rola-students");
+            guestBody.ShouldNotContain("rola-private");
+            student.StatusCode.ShouldBe(HttpStatusCode.OK);
+            studentBody.ShouldContain("rola-public");
+            studentBody.ShouldContain("rola-students");
+            studentBody.ShouldNotContain("rola-private");
+            owner.StatusCode.ShouldBe(HttpStatusCode.OK);
+            ownerBody.ShouldContain("rola-private");
+        }
+
         private async Task ApplyLessonAsync(
             LessonPublishedV1 lesson,
             string visibility,
@@ -357,10 +434,18 @@ namespace Learning.Api.Tests
             return request;
         }
 
+        private static HttpRequestMessage GetAs(string path, string role)
+        {
+            HttpRequestMessage request = Get(path);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", JwksStub.Shared.Issue(role, role));
+            return request;
+        }
+
         private static HttpRequestMessage Post(string path, string json, string key)
         {
             var request = new HttpRequestMessage(HttpMethod.Post, path);
             request.Headers.TryAddWithoutValidation("Idempotency-Key", key);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", JwksStub.Shared.Issue(AuthRules.Owner, "owner"));
             request.Content = new StringContent(json, Encoding.UTF8, "application/json");
             return request;
         }

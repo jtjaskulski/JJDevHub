@@ -169,6 +169,15 @@ namespace Learning.Api.Tests
             return builder.ConnectionString;
         }
 
+        private sealed class OwnerActor : ICurrentActor
+        {
+            public string Name => "owner";
+
+            public bool IsOwner => true;
+
+            public bool IsStudent => false;
+        }
+
         private static async Task SeedAsync(LearningApplicationFactory factory)
         {
             await using AsyncServiceScope scope = factory.Services.CreateAsyncScope();
@@ -188,7 +197,15 @@ namespace Learning.Api.Tests
 
             await services.GetRequiredService<ICategoryRepository>().AddAsync(category.Value, CancellationToken.None);
             await services.GetRequiredService<IUnitOfWork>().SaveChangesAsync(CancellationToken.None);
-            Result<Guid> technology = await services.GetRequiredService<PublishTechnologyHandler>().HandleAsync(
+            var handler = new PublishTechnologyHandler(
+                services.GetRequiredService<ITechnologyRepository>(),
+                services.GetRequiredService<ICategoryRepository>(),
+                services.GetRequiredService<IUnitOfWork>(),
+                services.GetRequiredService<TimeProvider>(),
+                services.GetRequiredService<IOutbox>(),
+                services.GetRequiredService<ICorrelationId>(),
+                new OwnerActor());
+            Result<Guid> technology = await handler.HandleAsync(
                 new PublishTechnologyCommand("dotnet", "languages", "C#", "C#"),
                 CancellationToken.None);
             if (!technology.IsSuccess)

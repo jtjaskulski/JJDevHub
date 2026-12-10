@@ -19,6 +19,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\gateway\JJDevHub.Gateway\JJDevHub.Gateway.csproj" />
+    <ProjectReference Include="..\..\src\shared\JJDevHub.Auth\JJDevHub.Auth.csproj" />
+    <ProjectReference Include="..\JJDevHub.Testing\JJDevHub.Testing.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -48,12 +48,12 @@ namespace Learning.Api.Tests
             CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (scope != VisibilityScope.Public || !_lessons.TryGetValue(slug, out StoredLesson? lesson))
+            if (!_lessons.TryGetValue(slug, out StoredLesson? lesson))
             {
                 return Task.FromResult<(LessonDetail Detail, int Version)?>(null);
             }
 
-            if (lesson.Visibility != "public")
+            if (!VisibilityScopeValues.Of(scope).Contains(lesson.Visibility))
             {
                 return Task.FromResult<(LessonDetail Detail, int Version)?>(null);
             }
