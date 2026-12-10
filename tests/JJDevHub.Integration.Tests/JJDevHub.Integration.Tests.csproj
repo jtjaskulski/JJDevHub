@@ -7,8 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Confluent.Kafka" />
     <PackageReference Include="Npgsql" />
     <PackageReference Include="Shouldly" />
+    <PackageReference Include="Testcontainers.Kafka" />
     <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
@@ -19,6 +21,7 @@
 
   <ItemGroup>
     <None Include="..\..\deploy\postgres\001_databases.sql" Link="001_databases.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\deploy\kafka\create-topics.sh" Link="create-topics.sh" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

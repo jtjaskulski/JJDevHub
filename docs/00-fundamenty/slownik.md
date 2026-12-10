@@ -151,6 +151,7 @@ Broker ma jedną nazwę zasobu: `kafka`. `auto.create.topics.enable` jest wyłą
 | `cv.sections` | identyfikator sekcji | fakty sekcji CV, bez kompaktowania |
 | `contact.integration` | identyfikator zapytania | dwa fakty push |
 | `audit.events` | identyfikator encji | skrót wpisu audytu, jedna partycja |
+| `learning.catalog.dlq` | slug | wiadomość katalogu, której konsument nie umie przetworzyć, jedna partycja, retencja zwykła |
 
 Nazwy faktów, które są stałe od numeru, który je wprowadza:
 

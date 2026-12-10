@@ -1,3 +1,5 @@
+using System.Globalization;
+
 using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Docker;
 using Aspire.Hosting.Docker.Resources.ComposeNodes;
@@ -32,6 +34,15 @@ int grpcPort = RequiredPort(builder.Configuration, "Telemetry:GrpcPort");
 int httpPort = RequiredPort(builder.Configuration, "Telemetry:HttpPort");
 int grafanaPort = RequiredPort(builder.Configuration, "Telemetry:GrafanaPort");
 string telemetryHost = Required(builder.Configuration, "Telemetry:Host");
+string kafkaName = Required(builder.Configuration, "Kafka:Name");
+string kafkaInitName = Required(builder.Configuration, "Kafka:InitName");
+string kafkaImage = Required(builder.Configuration, "Kafka:Image");
+string kafkaTag = Required(builder.Configuration, "Kafka:Tag");
+int kafkaPort = RequiredPort(builder.Configuration, "Kafka:Port");
+string kafkaClusterId = Required(builder.Configuration, "Kafka:ClusterId");
+string kafkaScript = Path.Combine(repositoryRoot, "deploy", "kafka", "create-topics.sh");
+string kafkaPortText = kafkaPort.ToString(CultureInfo.InvariantCulture);
+string kafkaBootstrap = kafkaName + ":" + kafkaPortText;
 List<IConfigurationSection> telemetryMounts = [];
 foreach (IConfigurationSection mount in builder.Configuration.GetSection("Telemetry:Mounts").GetChildren())
 {
@@ -65,6 +76,36 @@ foreach (string databaseName in DatabaseNames())
 }
 
 postgres.PublishAsDockerComposeService((_, service) => BindPostgres(service));
+
+IResourceBuilder<ContainerResource> kafka = builder.AddContainer(kafkaName, kafkaImage, kafkaTag)
+    .WithContainerName(kafkaName)
+    .WithEnvironment("KAFKA_NODE_ID", "1")
+    .WithEnvironment("KAFKA_PROCESS_ROLES", "broker,controller")
+    .WithEnvironment("KAFKA_LISTENERS", "PLAINTEXT://:" + kafkaPortText + ",CONTROLLER://:9093")
+    .WithEnvironment("KAFKA_ADVERTISED_LISTENERS", "PLAINTEXT://" + kafkaBootstrap)
+    .WithEnvironment("KAFKA_LISTENER_SECURITY_PROTOCOL_MAP", "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT")
+    .WithEnvironment("KAFKA_INTER_BROKER_LISTENER_NAME", "PLAINTEXT")
+    .WithEnvironment("KAFKA_CONTROLLER_LISTENER_NAMES", "CONTROLLER")
+    .WithEnvironment("KAFKA_CONTROLLER_QUORUM_VOTERS", "1@" + kafkaName + ":9093")
+    .WithEnvironment("KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR", "1")
+    .WithEnvironment("KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR", "1")
+    .WithEnvironment("KAFKA_TRANSACTION_STATE_LOG_MIN_ISR", "1")
+    .WithEnvironment("KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS", "0")
+    .WithEnvironment("KAFKA_NUM_PARTITIONS", "1")
+    .WithEnvironment("KAFKA_AUTO_CREATE_TOPICS_ENABLE", "false")
+    .WithEnvironment("KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR", "1")
+    .WithEnvironment("KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR", "1")
+    .WithEnvironment("CLUSTER_ID", kafkaClusterId)
+    .WithEndpoint(port: kafkaPort, targetPort: kafkaPort, name: "broker", isProxied: false);
+kafka.PublishAsDockerComposeService((_, service) => BindKafka(service));
+
+builder.AddContainer(kafkaInitName, kafkaImage, kafkaTag)
+    .WithEntrypoint("/bin/bash")
+    .WithArgs("/opt/kafka/create-topics.sh")
+    .WithBindMount(kafkaScript, "/opt/kafka/create-topics.sh", isReadOnly: true)
+    .WithEnvironment("BOOTSTRAP_SERVER", kafkaBootstrap)
+    .WaitFor(kafka)
+    .PublishAsDockerComposeService((_, service) => BindKafkaInit(service));
 
 IResourceBuilder<IResourceWithConnectionString> learningWrite = builder.AddConnectionString(
     "learning-write",
@@ -203,6 +244,58 @@ void BindTelemetryOnLoopback(Service service)
     foreach (IConfigurationSection mount in telemetryMounts)
     {
         MountReadOnly(service, Required(mount, "Source"), Required(mount, "Target"));
+    }
+}
+
+void BindKafka(Service service)
+{
+    service.Hostname = kafkaName;
+    service.ContainerName = kafkaName;
+    service.Ports = [];
+    service.Healthcheck = new Healthcheck
+    {
+        Test =
+        [
+            "CMD",
+            "/opt/kafka/bin/kafka-broker-api-versions.sh",
+            "--bootstrap-server",
+            "localhost:" + kafkaPortText,
+        ],
+        Interval = "10s",
+        Timeout = "10s",
+        Retries = 12,
+        StartPeriod = "40s",
+    };
+}
+
+void BindKafkaInit(Service service)
+{
+    service.Ports = [];
+    service.Restart = "no";
+    service.Entrypoint = ["/bin/bash"];
+    service.Command = ["/opt/kafka/create-topics.sh"];
+    service.DependsOn[kafkaName] = new ServiceDependency { Condition = "service_healthy" };
+    if (service.Volumes is null)
+    {
+        return;
+    }
+
+    foreach (Volume volume in service.Volumes)
+    {
+        if (volume.Target is null)
+        {
+            continue;
+        }
+
+        if (!volume.Target.Equals("/opt/kafka/create-topics.sh", StringComparison.Ordinal))
+        {
+            continue;
+        }
+
+        volume.Type = "bind";
+        volume.Source = "../deploy/kafka/create-topics.sh";
+        volume.Target = "/opt/kafka/create-topics.sh";
+        volume.ReadOnly = true;
     }
 }
 
