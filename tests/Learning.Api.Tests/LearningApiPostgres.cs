@@ -22,6 +22,8 @@ namespace Learning.Api.Tests
 
         public string WriteConnection { get; private set; } = "";
 
+        public string ReadConnection { get; private set; } = "";
+
         public HttpClient CreateClient()
         {
             if (_factory is null)
@@ -32,6 +34,19 @@ namespace Learning.Api.Tests
             return _factory.CreateClient();
         }
 
+        public SqlLog Sql
+        {
+            get
+            {
+                if (_factory is null)
+                {
+                    throw new InvalidOperationException("Brak hosta.");
+                }
+
+                return _factory.Sql;
+            }
+        }
+
         public async ValueTask InitializeAsync()
         {
             string learningWritePassword = RandomNumberGenerator.GetHexString(32);
@@ -39,7 +54,8 @@ namespace Learning.Api.Tests
             _container = Build(learningWritePassword, learningReadPassword);
             await _container.StartAsync();
             WriteConnection = ConnectionString(_container, "learning_write", "learning_write_owner", learningWritePassword);
-            _factory = LearningApplicationFactory.Postgres(WriteConnection);
+            ReadConnection = ConnectionString(_container, "learning_read", "learning_read_owner", learningReadPassword);
+            _factory = LearningApplicationFactory.Postgres(WriteConnection, ReadConnection);
             await SeedAsync(_factory);
         }
 
@@ -66,6 +82,21 @@ namespace Learning.Api.Tests
             if (scalar is not long count)
             {
                 throw new InvalidOperationException("Brak liczby kursów.");
+            }
+
+            return count;
+        }
+
+        public async Task<long> CountLessonsAsync(string slug, CancellationToken cancellationToken)
+        {
+            await using var connection = new NpgsqlConnection(WriteConnection);
+            await connection.OpenAsync(cancellationToken);
+            await using var command = new NpgsqlCommand("SELECT COUNT(*) FROM lessons WHERE slug = @slug", connection);
+            command.Parameters.AddWithValue("slug", slug);
+            object? scalar = await command.ExecuteScalarAsync(cancellationToken);
+            if (scalar is not long count)
+            {
+                throw new InvalidOperationException("Brak liczby lekcji.");
             }
 
             return count;

@@ -20,6 +20,9 @@ namespace Learning.Infrastructure.Read
                 updated_at timestamptz NOT NULL,
                 PRIMARY KEY (kind, slug)
             );
+
+            ALTER TABLE catalog_document
+                ADD COLUMN IF NOT EXISTS version integer NOT NULL DEFAULT 1;
             """;
 
         public static async Task ApplyAsync(string connectionString, CancellationToken cancellationToken)

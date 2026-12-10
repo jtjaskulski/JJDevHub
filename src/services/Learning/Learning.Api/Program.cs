@@ -3,6 +3,7 @@ using Learning.Api.Endpoints;
 using Learning.Application;
 using Learning.Application.Ports;
 using Learning.Infrastructure.Persistence;
+using Learning.Infrastructure.Read;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -24,6 +25,8 @@ if (app.Environment.IsDevelopment() && MigrateOnStartup(app.Configuration))
 {
     await MigrateAsync(app, CancellationToken.None);
 }
+
+await ApplyReadSchemaAsync(app, CancellationToken.None);
 
 app.UseExceptionHandler();
 app.MapDefaultEndpoints();
@@ -77,6 +80,11 @@ static void AddLearning(WebApplicationBuilder builder)
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddScoped<ICorrelationId, HttpCorrelationId>();
     builder.Services.AddLearningPersistence(connectionString);
+    string? readConnection = builder.Configuration.GetConnectionString("learning-read");
+    if (!string.IsNullOrWhiteSpace(readConnection))
+    {
+        builder.Services.AddLearningRead(readConnection);
+    }
     builder.Services.ConfigureHttpJsonOptions(options =>
     {
         options.SerializerOptions.RespectRequiredConstructorParameters = true;
@@ -88,18 +96,12 @@ static void AddLearning(WebApplicationBuilder builder)
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<LearningExceptionHandler>();
     builder.Services.AddSingleton(new LearningWriteGate(WritesEnabled(builder)));
-    builder.Services.AddSingleton(new LearningExposeAll(ExposeAll(builder)));
     builder.Services.AddScoped<WritesEnabledFilter>();
     builder.Services.AddScoped<IdempotencyFilter>();
     if (builder.Environment.IsDevelopment())
     {
         builder.Services.AddOpenApi();
     }
-}
-
-static bool ExposeAll(WebApplicationBuilder builder)
-{
-    return builder.Configuration.GetValue("Learning:ExposeAll", false);
 }
 
 static bool WritesEnabled(WebApplicationBuilder builder)
@@ -116,6 +118,17 @@ static bool WritesEnabled(WebApplicationBuilder builder)
 static bool MigrateOnStartup(IConfiguration configuration)
 {
     return configuration.GetValue("Learning:MigrateOnStartup", true);
+}
+
+static async Task ApplyReadSchemaAsync(WebApplication app, CancellationToken cancellationToken)
+{
+    string? read = app.Configuration.GetConnectionString("learning-read");
+    if (string.IsNullOrWhiteSpace(read))
+    {
+        return;
+    }
+
+    await ReadSchema.ApplyAsync(read, cancellationToken);
 }
 
 static async Task MigrateAsync(WebApplication app, CancellationToken cancellationToken)

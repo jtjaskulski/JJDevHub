@@ -8,12 +8,13 @@ namespace Learning.Infrastructure.Read
     {
         private const string UpsertSql =
             """
-            INSERT INTO catalog_document (kind, slug, payload, visibility, updated_at)
-            VALUES (@kind, @slug, @payload, @visibility, @updated_at)
+            INSERT INTO catalog_document (kind, slug, payload, visibility, updated_at, version)
+            VALUES (@kind, @slug, @payload, @visibility, @updated_at, 1)
             ON CONFLICT (kind, slug) DO UPDATE
             SET payload = EXCLUDED.payload,
                 visibility = EXCLUDED.visibility,
-                updated_at = EXCLUDED.updated_at
+                updated_at = EXCLUDED.updated_at,
+                version = catalog_document.version + 1
             WHERE @force OR catalog_document.updated_at <= EXCLUDED.updated_at
             """;
 

@@ -2,6 +2,7 @@ using JJDevHub.Shared.Kernel;
 
 using Learning.Application;
 using Learning.Application.Ports;
+using Learning.Application.ReadModels;
 using Learning.Domain;
 
 using Microsoft.AspNetCore.Hosting;
@@ -33,6 +34,8 @@ namespace Learning.Api.Tests
 
         private readonly IdempotencyStore _idempotency = new();
 
+        private readonly MemoryReadQueries _read = new();
+
         public LearningApiFactory(bool exposeAll = false, bool writesEnabled = true)
         {
             _exposeAll = exposeAll;
@@ -43,6 +46,7 @@ namespace Learning.Api.Tests
 
         public Task AddLessonAsync(Lesson lesson, CancellationToken cancellationToken)
         {
+            _read.Add(lesson);
             return _lessons.AddAsync(lesson, cancellationToken);
         }
 
@@ -112,6 +116,8 @@ namespace Learning.Api.Tests
                 services.AddSingleton<IUnitOfWork>(_unitOfWork);
                 services.RemoveAll<IIdempotencyStore>();
                 services.AddSingleton<IIdempotencyStore>(_idempotency);
+                services.RemoveAll<IReadQueries>();
+                services.AddSingleton<IReadQueries>(_read);
                 services.RemoveAll<TimeProvider>();
                 services.AddSingleton<TimeProvider>(Clock);
             });

@@ -1,9 +1,12 @@
 using JJDevHub.Shared.Kernel;
 
 using Learning.Application.Ports;
+using Learning.Application.ReadModels;
 using Learning.Application.UseCases.Commands;
 using Learning.Application.UseCases.Handlers;
 using Learning.Domain;
+
+using Microsoft.AspNetCore.Mvc;
 
 namespace Learning.Api.Endpoints
 {
@@ -21,7 +24,7 @@ namespace Learning.Api.Endpoints
 
         public static void MapRead(IEndpointRouteBuilder endpoints)
         {
-            // Do usunięcia w numerze odczytu.
+            endpoints.MapGet("/courses", ListAsync);
             endpoints.MapGet("/courses/{slug}", ReadAsync);
         }
 
@@ -82,41 +85,35 @@ namespace Learning.Api.Endpoints
             return new Revised(EntityTag.Format(revised.Value));
         }
 
-        private static async Task<IResult> ReadAsync(
-            string slug,
-            ICourseRepository courses,
+        private static async Task<IResult> ListAsync(
+            [FromServices] IReadQueries read,
             HttpContext httpContext,
             CancellationToken cancellationToken)
         {
-            Course? course = await courses.GetBySlugAsync(slug, cancellationToken);
+            IReadOnlyList<CourseListItem> courses = await read.ListCoursesAsync(
+                VisibilityScope.Public,
+                RequestLanguage.Read(httpContext.Request.Headers.AcceptLanguage.ToString()),
+                cancellationToken);
+            return Results.Ok(courses);
+        }
+
+        private static async Task<IResult> ReadAsync(
+            string slug,
+            [FromServices] IReadQueries read,
+            HttpContext httpContext,
+            CancellationToken cancellationToken)
+        {
+            (CourseDetail Detail, int Version)? course = await read.FindCourseAsync(
+                slug,
+                VisibilityScope.Public,
+                RequestLanguage.Read(httpContext.Request.Headers.AcceptLanguage.ToString()),
+                cancellationToken);
             if (course is null)
             {
                 return ProblemResults.From(httpContext, new ResultError(ResultErrorKind.NotFound, "learning.course.missing"));
             }
 
-            return new ReadResult(
-                new CourseView(
-                    course.Slug.Value,
-                    course.TechnologySlug.Value,
-                    course.Name.Polish,
-                    course.Name.English,
-                    VisibilityName(course.Visibility)),
-                EntityTag.Format(course.Version));
-        }
-
-        private static string VisibilityName(Visibility visibility)
-        {
-            switch (visibility)
-            {
-                case Visibility.Public:
-                    return "public";
-                case Visibility.Students:
-                    return "students";
-                case Visibility.Private:
-                    return "private";
-                default:
-                    throw new InvalidOperationException("learning.visibility.unknown");
-            }
+            return new ReadResult(course.Value.Detail, EntityTag.Format(course.Value.Version));
         }
 
         private sealed class Revised : IResult
@@ -138,10 +135,10 @@ namespace Learning.Api.Endpoints
 
         private sealed class ReadResult : IResult
         {
-            private readonly CourseView _view;
+            private readonly CourseDetail _view;
             private readonly string _etag;
 
-            public ReadResult(CourseView view, string etag)
+            public ReadResult(CourseDetail view, string etag)
             {
                 _view = view;
                 _etag = etag;
