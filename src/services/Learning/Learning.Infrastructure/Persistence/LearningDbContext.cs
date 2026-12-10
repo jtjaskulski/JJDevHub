@@ -17,9 +17,13 @@ namespace Learning.Infrastructure.Persistence
 
         public DbSet<StudentProgress> StudentProgress => Set<StudentProgress>();
 
+        public DbSet<Enrollment> Enrollments => Set<Enrollment>();
+
         public DbSet<IdempotencyKey> IdempotencyKeys => Set<IdempotencyKey>();
 
         public DbSet<OutboxRow> OutboxMessages => Set<OutboxRow>();
+
+        public DbSet<InboxRow> InboxMessages => Set<InboxRow>();
 
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
         {

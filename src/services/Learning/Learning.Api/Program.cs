@@ -3,6 +3,7 @@ using Learning.Api.Auth;
 using Learning.Api.Endpoints;
 using Learning.Application;
 using Learning.Application.Ports;
+using Learning.Infrastructure.Messaging;
 using Learning.Infrastructure.Persistence;
 using Learning.Infrastructure.Read;
 
@@ -82,6 +83,13 @@ static void AddLearning(WebApplicationBuilder builder)
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<LearningExceptionHandler>();
     builder.Services.AddScoped<IdempotencyFilter>();
+    string? bootstrap = builder.Configuration["Kafka:BootstrapServers"];
+    if (!string.IsNullOrWhiteSpace(bootstrap))
+    {
+        builder.Services.AddSingleton(KafkaConsumerFactory.Create(bootstrap, EnrollmentConsumer.GroupName));
+        builder.Services.AddHostedService<EnrollmentConsumer>();
+    }
+
     LearningAuth.Add(builder);
     if (builder.Environment.IsDevelopment())
     {

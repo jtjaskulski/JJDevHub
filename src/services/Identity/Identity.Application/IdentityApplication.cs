@@ -15,6 +15,9 @@ namespace Identity.Application
             services.AddScoped<SeedOwnerHandler>();
             services.AddScoped<IssueInviteHandler>();
             services.AddScoped<AuthenticateAccountHandler>();
+            services.AddScoped<RegisterStudentHandler>();
+            services.AddScoped<CompleteRegistrationHandler>();
+            services.AddScoped<GetRegistrationHandler>();
             return services;
         }
     }

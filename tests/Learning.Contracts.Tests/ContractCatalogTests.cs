@@ -4,6 +4,7 @@ using JJDevHub.Shared.Kernel;
 
 using Learning.Contracts;
 using Learning.Contracts.Catalog;
+using Learning.Contracts.Enrollment;
 using Learning.Contracts.Integration;
 
 using Shouldly;
@@ -29,6 +30,10 @@ namespace Learning.Contracts.Tests
             EventName.SchemaVersion<LessonRevisedV1>().ShouldBe(1);
             EventName.For<IntegrationStateV1>().ShouldBe("learning.integration-state.v1");
             EventName.SchemaVersion<IntegrationStateV1>().ShouldBe(1);
+            EventName.For<EnrollmentConfirmedV1>().ShouldBe("learning.enrollment-confirmed.v1");
+            EventName.SchemaVersion<EnrollmentConfirmedV1>().ShouldBe(1);
+            EventName.For<EnrollmentRejectedV1>().ShouldBe("learning.enrollment-rejected.v1");
+            EventName.SchemaVersion<EnrollmentRejectedV1>().ShouldBe(1);
             MessageHeaders.SchemaVersion.ShouldBe("schema-version");
         }
 
@@ -82,6 +87,8 @@ namespace Learning.Contracts.Tests
             names.ShouldBe(
             [
                 "CoursePublishedV1",
+                "EnrollmentConfirmedV1",
+                "EnrollmentRejectedV1",
                 "IntegrationStateV1",
                 "LessonPublishedV1",
                 "LessonPublishedV2",
@@ -94,6 +101,9 @@ namespace Learning.Contracts.Tests
             ContractJson.Serialize(new LessonPublishedV2("where", "csharp", "Where", "Where", "public", 1, At, "extra")).ShouldContain("\"level\":\"extra\"");
             ContractJson.Serialize(new LessonRevisedV1("where", "Where", "Where", "a", "b", "private", 2, At)).ShouldContain("\"bodyPl\":\"a\"");
             ContractJson.Serialize(new IntegrationStateV1(IntegrationStateV1.CourseKind, "csharp", "C#", "C#", true, At)).ShouldContain("\"deleted\":true");
+            ContractJson.Serialize(new EnrollmentConfirmedV1(Guid.Empty, "student", At)).ShouldContain("\"subject\":\"student\"");
+            EventName.For<EnrollmentConfirmedV1>().ShouldBe("learning.enrollment-confirmed.v1");
+            EventName.For<EnrollmentRejectedV1>().ShouldBe("learning.enrollment-rejected.v1");
         }
 
         [Fact]
@@ -123,13 +133,14 @@ namespace Learning.Contracts.Tests
         }
 
         [Fact]
-        public void Kafka_topics_are_only_catalog_and_integration()
+        public void Kafka_topics_include_enrollment()
         {
             FieldInfo[] fields = typeof(KafkaTopics).GetFields(BindingFlags.Public | BindingFlags.Static);
             string[] names = fields.Select(field => field.Name).Order(StringComparer.Ordinal).ToArray();
 
-            names.ShouldBe(["Catalog", "Integration"]);
+            names.ShouldBe(["Catalog", "Enrollment", "Integration"]);
             KafkaTopics.Catalog.ShouldBe("learning.catalog");
+            KafkaTopics.Enrollment.ShouldBe("learning.enrollment");
             KafkaTopics.Integration.ShouldBe("learning.integration");
             EventName.For<LessonPublishedV1>().ShouldNotBe(KafkaTopics.Integration);
             EventName.For<IntegrationStateV1>().ShouldBe("learning.integration-state.v1");

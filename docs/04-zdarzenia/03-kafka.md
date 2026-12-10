@@ -22,7 +22,7 @@ Obraz jest przypięty do `4.4.0`. Nie ma `:latest`.
 
 Kontener jednorazowy `kafka-init` używa `kafka-topics.sh --create --if-not-exists`. Problem, który zamyka, to temat tworzony przy pierwszym `Produce`, zależnie od tego, który proces wstanie pierwszy. Odpada auto-create. Koszt: nowy topic to zmiana skryptu i numeru, nie niespodzianka w logu.
 
-Na starcie są: `learning.catalog` (3 partycje), `learning.integration` (3 partycje, `cleanup.policy=compact`), a po jednej partycji i ze zwykłą retencją: `news.articles`, `identity.registration`, `learning.enrollment`, `cv.sections`, `contact.integration`, `audit.events` oraz `learning.catalog.dlq`. Topiki usług, których jeszcze nie ma, powstają teraz, tak jak powstały puste bazy. Retencja domyślna poza tematami kompaktowanymi. DLQ nie jest kompaktowany. `learning.enrollment` i `cv.sections` są w słowniku, więc powstają w tym numerze razem z resztą.
+Na starcie są: `learning.catalog` (3 partycje), `learning.integration` (3 partycje, `cleanup.policy=compact`), `learning.enrollment` (3 partycje, zwykła retencja), a po jednej partycji i ze zwykłą retencją: `news.articles`, `identity.registration`, `cv.sections`, `contact.integration`, `audit.events` oraz `learning.catalog.dlq`. Topiki usług, których jeszcze nie ma, powstają teraz, tak jak powstały puste bazy. Retencja domyślna poza tematami kompaktowanymi. DLQ nie jest kompaktowany. `learning.enrollment` i `cv.sections` są w słowniku, więc powstają w tym numerze razem z resztą.
 
 Klucz kompaktowania to slug, ustawiany przez producenta później. Sam temat ma politykę `compact`. Bez klucza kompaktowanie nie ma czego trzymać. Relay poda klucz. Ten numer o tym przypomina w zasadach i nie udaje, że kompaktowanie działa bez klucza.
 
@@ -78,7 +78,7 @@ Admin client pobiera metadata `learning.catalog` i oczekuje trzech partycji. Pr�
 | `learning.catalog.dlq` | 1 | delete |
 | `news.articles` | 1 | delete |
 | `identity.registration` | 1 | delete |
-| `learning.enrollment` | 1 | delete |
+| `learning.enrollment` | 3 | delete |
 | `cv.sections` | 1 | delete |
 | `contact.integration` | 1 | delete |
 | `audit.events` | 1 | delete |

@@ -14,6 +14,8 @@
     <Project Path="src/services/Identity/Identity.Domain/Identity.Domain.csproj" />
     <Project Path="src/services/Identity/Identity.Api/Identity.Api.csproj" />
     <Project Path="src/services/Identity/Identity.Infrastructure/Identity.Infrastructure.csproj" />
+    <Project Path="src/services/Identity/Identity.Contracts/Identity.Contracts.csproj" />
+    <Project Path="src/services/Identity/Identity.Relay/Identity.Relay.csproj" />
   </Folder>
   <Folder Name="/src/services/Learning/">
     <Project Path="src/services/Learning/Learning.Application/Learning.Application.csproj" />

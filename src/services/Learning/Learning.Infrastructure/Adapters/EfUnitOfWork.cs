@@ -1,6 +1,7 @@
 using Learning.Application;
 using Learning.Application.Ports;
 using Learning.Infrastructure.Persistence;
+using Learning.Infrastructure.Persistence.Configurations;
 
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
@@ -62,6 +63,12 @@ namespace Learning.Infrastructure.Adapters
             if (postgres.ConstraintName == "ix_student_progress_student_id_lesson_slug")
             {
                 translated = new UniqueProgressException();
+                return true;
+            }
+
+            if (postgres.ConstraintName == EnrollmentConfiguration.SubjectIndex)
+            {
+                translated = new UniqueSubjectException();
                 return true;
             }
 

@@ -1,4 +1,5 @@
 using Identity.Domain;
+using Identity.Infrastructure.Persistence.Rows;
 
 using Microsoft.EntityFrameworkCore;
 
@@ -9,6 +10,12 @@ namespace Identity.Infrastructure.Persistence
         public DbSet<Account> Accounts => Set<Account>();
 
         public DbSet<Invite> Invites => Set<Invite>();
+
+        public DbSet<RegistrationSaga> RegistrationSagas => Set<RegistrationSaga>();
+
+        public DbSet<OutboxRow> OutboxMessages => Set<OutboxRow>();
+
+        public DbSet<InboxRow> InboxMessages => Set<InboxRow>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {

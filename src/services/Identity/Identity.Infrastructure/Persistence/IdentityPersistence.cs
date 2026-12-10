@@ -1,6 +1,7 @@
 using EFCore.NamingConventions;
 
 using Identity.Application.Ports;
+using Identity.Infrastructure;
 using Identity.Infrastructure.Adapters;
 using Identity.Infrastructure.Persistence.Interceptors;
 
@@ -30,6 +31,11 @@ namespace Identity.Infrastructure.Persistence
             });
             services.AddScoped<IAccountRepository, EfAccountRepository>();
             services.AddScoped<IInviteRepository, EfInviteRepository>();
+            services.AddScoped<IRegistrationRepository, EfRegistrationRepository>();
+            services.AddScoped<IOutbox, EfOutbox>();
+            services.AddScoped<IInbox, EfInbox>();
+            services.AddScoped<IWorkScope, EfWorkScope>();
+            services.AddScoped<RegistrationTimeout>();
             services.AddScoped<IUnitOfWork, EfUnitOfWork>();
             return services;
         }

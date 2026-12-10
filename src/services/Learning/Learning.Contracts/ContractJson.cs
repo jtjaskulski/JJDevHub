@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 
 using Learning.Contracts.Catalog;
+using Learning.Contracts.Enrollment;
 using Learning.Contracts.Integration;
 
 namespace Learning.Contracts
@@ -84,6 +85,16 @@ namespace Learning.Contracts
             if (type == typeof(IntegrationStateV1))
             {
                 return ContractJsonContext.Default.IntegrationStateV1;
+            }
+
+            if (type == typeof(EnrollmentConfirmedV1))
+            {
+                return ContractJsonContext.Default.EnrollmentConfirmedV1;
+            }
+
+            if (type == typeof(EnrollmentRejectedV1))
+            {
+                return ContractJsonContext.Default.EnrollmentRejectedV1;
             }
 
             return null;

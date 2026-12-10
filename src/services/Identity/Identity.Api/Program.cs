@@ -43,6 +43,7 @@ if (app.Environment.IsDevelopment())
 LoginEndpoints.Map(app);
 AuthorizeEndpoints.Map(app);
 InviteEndpoints.Map(app);
+RegistrationEndpoints.Map(app);
 
 await app.RunAsync();
 
