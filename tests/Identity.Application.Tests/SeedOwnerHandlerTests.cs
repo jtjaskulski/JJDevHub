@@ -109,7 +109,7 @@ namespace Identity.Application.Tests
             string log = string.Join('\n', harness.Logger.Lines);
             log.Contains(Password, StringComparison.Ordinal).ShouldBeFalse();
             log.Contains(stored.PasswordHash, StringComparison.Ordinal).ShouldBeFalse();
-            log.Contains(stored.Email, StringComparison.Ordinal).ShouldBeTrue();
+            log.Contains(stored.Email, StringComparison.Ordinal).ShouldBeFalse();
         }
 
         [Fact]

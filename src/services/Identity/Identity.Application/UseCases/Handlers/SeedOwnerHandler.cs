@@ -112,12 +112,12 @@ namespace Identity.Application.UseCases.Handlers
 
         private void LogExisting(Account account)
         {
-            logger.LogInformation("Konto właściciela jest. {AccountId} {Email}", account.Id, account.Email);
+            logger.LogInformation("Konto właściciela jest. {AccountId}", account.Id);
         }
 
         private void LogCreated(Account account)
         {
-            logger.LogInformation("Konto właściciela zapisane. {AccountId} {Email}", account.Id, account.Email);
+            logger.LogInformation("Konto właściciela zapisane. {AccountId}", account.Id);
         }
     }
 }
