@@ -34,5 +34,10 @@ namespace Identity.Infrastructure.Adapters
                 account => account.Email == normalized,
                 cancellationToken);
         }
+
+        public Task<Account?> FindByIdAsync(Guid id, CancellationToken cancellationToken)
+        {
+            return context.Accounts.SingleOrDefaultAsync(account => account.Id == id, cancellationToken);
+        }
     }
 }

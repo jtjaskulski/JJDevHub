@@ -36,6 +36,12 @@ string learningProjectorImage = Required(builder.Configuration, "Learning:Projec
 string learningProjectorProject = Required(builder.Configuration, "Learning:ProjectorProject");
 string learningProjectorAssembly = Required(builder.Configuration, "Learning:ProjectorAssembly");
 string learningProjectorBaseImage = Required(builder.Configuration, "Learning:ProjectorBaseImage");
+string identityName = Required(builder.Configuration, "Identity:Name");
+string identityImage = Required(builder.Configuration, "Identity:Image");
+string identityDockerfile = Required(builder.Configuration, "Identity:Dockerfile");
+string identityProject = Required(builder.Configuration, "Identity:Project");
+string identityAssembly = Required(builder.Configuration, "Identity:Assembly");
+string identityBaseImage = Required(builder.Configuration, "Identity:BaseImage");
 int gatewayPort = RequiredPort(builder.Configuration, "Gateway:Port");
 string gatewayHost = Required(builder.Configuration, "Gateway:Host");
 string telemetryName = Required(builder.Configuration, "Telemetry:Name");
@@ -82,11 +88,12 @@ IResourceBuilder<PostgresServerResource> postgres = builder.AddPostgres("postgre
     .WithInitFiles(Path.Combine(repositoryRoot, "deploy", "postgres"));
 IResourceBuilder<ParameterResource> learningWritePassword = DatabasePassword(builder, "learning_write");
 IResourceBuilder<ParameterResource> learningReadPassword = DatabasePassword(builder, "learning_read");
+IResourceBuilder<ParameterResource> identityWritePassword = DatabasePassword(builder, "identity_write");
 foreach (string databaseName in DatabaseNames())
 {
     postgres = postgres.WithEnvironment(
         PasswordEnvironment(databaseName),
-        PasswordFor(builder, databaseName, learningWritePassword, learningReadPassword));
+        PasswordFor(builder, databaseName, learningWritePassword, learningReadPassword, identityWritePassword));
 }
 
 postgres.PublishAsDockerComposeService((_, service) => BindPostgres(service));
@@ -130,6 +137,10 @@ IResourceBuilder<IResourceWithConnectionString> learningRead = builder.AddConnec
     "learning-read",
     ReferenceExpression.Create(
         $"Host={postgres.Resource.Host};Port={postgres.Resource.Port};Username=learning_read_owner;Password={learningReadPassword};Database=learning_read"));
+IResourceBuilder<IResourceWithConnectionString> identityWrite = builder.AddConnectionString(
+    "identity-write",
+    ReferenceExpression.Create(
+        $"Host={postgres.Resource.Host};Port={postgres.Resource.Port};Username=identity_write_owner;Password={identityWritePassword};Database=identity_write"));
 
 builder.AddProject<Projects.Learning_Api>(learningName)
     .WithReference(learningWrite)
@@ -169,6 +180,13 @@ builder.AddProject<Projects.Learning_Projector>(learningProjectorName)
     .WaitFor(kafka)
     .WaitForCompletion(kafkaInit)
     .PublishAsDockerFile(container => ConfigureProjectorImage(container));
+
+builder.AddProject<Projects.Identity_Api>(identityName)
+    .WithReference(identityWrite)
+    .WithEnvironment("SERVICE_VERSION", serviceVersion)
+    .WithEnvironment("OTEL_SERVICE_NAME", identityName)
+    .WaitFor(postgres)
+    .PublishAsDockerFile(container => ConfigureIdentityImage(container));
 
 builder.AddProject<Projects.JJDevHub_Gateway>(gatewayName)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
@@ -322,6 +340,41 @@ void BindProjectorOnCompose(DockerComposeServiceResource resource, Service servi
     service.DependsOn[kafkaInitName] = new ServiceDependency { Condition = "service_completed_successfully" };
 }
 
+void ConfigureIdentityImage(IResourceBuilder<ContainerResource> container)
+{
+    container.WithDockerfile(repositoryRoot, identityDockerfile);
+    container.WithBuildArg("PROJECT", identityProject);
+    container.WithBuildArg("ASSEMBLY", identityAssembly);
+    container.WithBuildArg("BASE_IMAGE", identityBaseImage);
+    container.PublishAsDockerComposeService((resource, service) =>
+        BindIdentityOnCompose(resource, service));
+}
+
+void BindIdentityOnCompose(DockerComposeServiceResource resource, Service service)
+{
+    service.Image = identityImage;
+    service.Build = new Build
+    {
+        Context = repositoryRoot,
+        Dockerfile = identityDockerfile,
+        Args = new Dictionary<string, string>
+        {
+            ["PROJECT"] = identityProject,
+            ["ASSEMBLY"] = identityAssembly,
+            ["BASE_IMAGE"] = identityBaseImage,
+        },
+    };
+    service.Entrypoint = ["dotnet", "/app/entrypoint.dll"];
+    service.Ports = [];
+    service.Environment["SERVICE_VERSION"] = serviceVersion.AsEnvironmentPlaceholder(resource);
+    service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = OtelEndpoint();
+    service.Environment["OTEL_EXPORTER_OTLP_PROTOCOL"] = "grpc";
+    service.DependsOn[telemetryName] = new ServiceDependency { Condition = "service_started" };
+    service.DependsOn["postgres"] = new ServiceDependency { Condition = "service_started" };
+    MountReadOnly(service, "/etc/jjdevhub/identity-signing.pem", "/etc/jjdevhub/identity-signing.pem");
+    MountReadOnly(service, "/etc/jjdevhub/identity-encryption.pem", "/etc/jjdevhub/identity-encryption.pem");
+}
+
 void ConfigureGatewayImage(IResourceBuilder<ContainerResource> container)
 {
     container.WithDockerfile(repositoryRoot, gatewayDockerfile);
@@ -471,7 +524,8 @@ static IResourceBuilder<ParameterResource> PasswordFor(
     IDistributedApplicationBuilder builder,
     string databaseName,
     IResourceBuilder<ParameterResource> learningWritePassword,
-    IResourceBuilder<ParameterResource> learningReadPassword)
+    IResourceBuilder<ParameterResource> learningReadPassword,
+    IResourceBuilder<ParameterResource> identityWritePassword)
 {
     if (databaseName == "learning_write")
     {
@@ -481,6 +535,11 @@ static IResourceBuilder<ParameterResource> PasswordFor(
     if (databaseName == "learning_read")
     {
         return learningReadPassword;
+    }
+
+    if (databaseName == "identity_write")
+    {
+        return identityWritePassword;
     }
 
     return DatabasePassword(builder, databaseName);

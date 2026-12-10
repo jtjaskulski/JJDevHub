@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
+  <PropertyGroup>
+    <UserSecretsId>c4e8a1d7-6b2f-4e9a-9c31-5f0d8a7b6e42</UserSecretsId>
+  </PropertyGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\..\service-defaults\JJDevHub.ServiceDefaults\JJDevHub.ServiceDefaults.csproj" />
     <ProjectReference Include="..\Identity.Application\Identity.Application.csproj" />
@@ -8,6 +12,8 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
+    <PackageReference Include="OpenIddict.AspNetCore" />
     <PackageReference Include="Scalar.AspNetCore" />
   </ItemGroup>
 

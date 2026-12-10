@@ -9,5 +9,7 @@ namespace Identity.Application.Ports
         Task<Account?> FindOwnerAsync(CancellationToken cancellationToken);
 
         Task<Account?> FindByEmailAsync(string email, CancellationToken cancellationToken);
+
+        Task<Account?> FindByIdAsync(Guid id, CancellationToken cancellationToken);
     }
 }
