@@ -60,7 +60,7 @@ namespace Learning.Api.Tests
 
             string title = Text(lesson.TitlePl, lesson.TitleEn, language);
             string html = LessonHtml.Render(Text(lesson.BodyPl, lesson.BodyEn, language));
-            var detail = new LessonDetail(lesson.Slug, lesson.CourseSlug, title, html, lesson.Order, lesson.Visibility);
+            var detail = new LessonDetail(lesson.Slug, lesson.CourseSlug, title, html, lesson.Order, lesson.Visibility, null);
             return Task.FromResult<(LessonDetail Detail, int Version)?>((detail, lesson.Version));
         }
 

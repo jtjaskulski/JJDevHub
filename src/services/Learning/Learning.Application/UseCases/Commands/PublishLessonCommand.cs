@@ -8,5 +8,6 @@ namespace Learning.Application.UseCases.Commands
         string BodyPl,
         string BodyEn,
         string Visibility,
-        int Order);
+        int Order,
+        string? Level);
 }

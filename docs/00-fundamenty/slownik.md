@@ -160,6 +160,7 @@ Nazwy faktów, które są stałe od numeru, który je wprowadza:
 | `learning.technology-published.v1` | Learning |
 | `learning.course-published.v1` | Learning |
 | `learning.lesson-published.v1` | Learning |
+| `learning.lesson-published.v2` | Learning |
 | `learning.lesson-revised.v1` | Learning |
 | `learning.integration-state.v1` | Learning, na temat kompaktowany |
 | `news.article-created.v1` | News |

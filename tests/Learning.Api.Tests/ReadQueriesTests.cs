@@ -47,6 +47,48 @@ namespace Learning.Api.Tests
 
         [Fact]
         [Trait("Category", "Integration")]
+        public async Task Get_lesson_without_level_returns_null()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            const string slug = "bez-poziomu";
+            await ApplyLessonAsync(
+                new LessonPublishedV1(slug, "kurs-odczytu", "Bez poziomu", "No level", "public", 1, At),
+                "public",
+                At,
+                cancellationToken);
+            using HttpClient client = postgres.CreateClient();
+
+            using HttpResponseMessage response = await client.SendAsync(Get("/lessons/" + slug), cancellationToken);
+            string body = await response.Content.ReadAsStringAsync(cancellationToken);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+            using JsonDocument document = JsonDocument.Parse(body);
+            document.RootElement.GetProperty("level").ValueKind.ShouldBe(JsonValueKind.Null);
+        }
+
+        [Fact]
+        [Trait("Category", "Integration")]
+        public async Task Get_lesson_returns_level_from_the_document()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            const string slug = "z-poziomem";
+            string payload = ContractJson.Serialize(new LessonPublishedV2(slug, "kurs-odczytu", "Z poziomem", "With level", "public", 3, At, "core"));
+            await ApplyAsync(
+                new CatalogRow(CatalogKinds.Lesson, slug, payload, "public", At, false),
+                cancellationToken);
+            using HttpClient client = postgres.CreateClient();
+
+            using HttpResponseMessage response = await client.SendAsync(Get("/lessons/" + slug), cancellationToken);
+            string body = await response.Content.ReadAsStringAsync(cancellationToken);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+            using JsonDocument document = JsonDocument.Parse(body);
+            document.RootElement.GetProperty("title").GetString().ShouldBe("Z poziomem");
+            document.RootElement.GetProperty("level").GetString().ShouldBe("core");
+        }
+
+        [Fact]
+        [Trait("Category", "Integration")]
         public async Task Published_lesson_html_is_empty_until_body_is_in_the_document()
         {
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;

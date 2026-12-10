@@ -101,7 +101,7 @@ namespace Learning.Infrastructure.Tests
 
             await using AsyncServiceScope second = provider.CreateAsyncScope();
             Result<Guid> taken = await second.ServiceProvider.GetRequiredService<PublishLessonHandler>().HandleAsync(
-                new PublishLessonCommand("next", "basics", "Dalej", "Next", "# Dalej", "# Next", "public", 0),
+                new PublishLessonCommand("next", "basics", "Dalej", "Next", "# Dalej", "# Next", "public", 0, null),
                 cancellationToken);
 
             taken.IsSuccess.ShouldBeFalse();
@@ -130,7 +130,7 @@ namespace Learning.Infrastructure.Tests
             }
 
             Result<Guid> lesson = await services.GetRequiredService<PublishLessonHandler>().HandleAsync(
-                new PublishLessonCommand("next", "advanced", "Dalej", "Next", "# Dalej", "# Next", "public", 0),
+                new PublishLessonCommand("next", "advanced", "Dalej", "Next", "# Dalej", "# Next", "public", 0, null),
                 cancellationToken);
 
             lesson.IsSuccess.ShouldBeTrue();

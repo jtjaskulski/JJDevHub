@@ -50,7 +50,8 @@ namespace Learning.Api.Endpoints
                     request.BodyPl,
                     request.BodyEn,
                     request.Visibility,
-                    request.Order),
+                    request.Order,
+                    request.Level),
                 cancellationToken);
             if (!published.IsSuccess)
             {

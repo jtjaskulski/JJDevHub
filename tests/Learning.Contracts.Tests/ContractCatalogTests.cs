@@ -15,7 +15,7 @@ namespace Learning.Contracts.Tests
         private static readonly DateTimeOffset At = new(2026, 12, 10, 3, 4, 5, TimeSpan.Zero);
 
         [Fact]
-        public void Every_record_name_matches_the_dictionary_and_schema_version_is_one()
+        public void Every_record_name_matches_the_dictionary()
         {
             EventName.For<TechnologyPublishedV1>().ShouldBe("learning.technology-published.v1");
             EventName.SchemaVersion<TechnologyPublishedV1>().ShouldBe(1);
@@ -23,6 +23,8 @@ namespace Learning.Contracts.Tests
             EventName.SchemaVersion<CoursePublishedV1>().ShouldBe(1);
             EventName.For<LessonPublishedV1>().ShouldBe("learning.lesson-published.v1");
             EventName.SchemaVersion<LessonPublishedV1>().ShouldBe(1);
+            EventName.For<LessonPublishedV2>().ShouldBe("learning.lesson-published.v2");
+            EventName.SchemaVersion<LessonPublishedV2>().ShouldBe(2);
             EventName.For<LessonRevisedV1>().ShouldBe("learning.lesson-revised.v1");
             EventName.SchemaVersion<LessonRevisedV1>().ShouldBe(1);
             EventName.For<IntegrationStateV1>().ShouldBe("learning.integration-state.v1");
@@ -36,6 +38,8 @@ namespace Learning.Contracts.Tests
             Roundtrip(new TechnologyPublishedV1("linq", "LINQ", "", "languages", At));
             Roundtrip(new CoursePublishedV1("csharp", "linq", "C#", "C sharp", "students", At));
             Roundtrip(new LessonPublishedV1("where", "csharp", "Where", "Where", "public", 4, At));
+            Roundtrip(new LessonPublishedV2("where", "csharp", "Where", "Where", "public", 4, At, "core"));
+            Roundtrip(new LessonPublishedV2("select", "csharp", "Select", "Select", "public", 5, At, null));
             Roundtrip(new LessonRevisedV1("where", "Where", "Where", "# where", "# where", "private", 5, At));
             Roundtrip(new IntegrationStateV1(IntegrationStateV1.TechnologyKind, "linq", "LINQ", "LINQ", false, At));
         }
@@ -51,6 +55,7 @@ namespace Learning.Contracts.Tests
             json.ShouldContain("\"visibility\":\"public\"");
             json.ShouldContain("\"order\":4");
             json.ShouldContain("\"occurredAt\":");
+            json.ShouldNotContain("\"level\"");
             json.ShouldNotContain("\"order\":\"4\"");
             json.Contains("\"Visibility\"", StringComparison.Ordinal).ShouldBeFalse();
         }
@@ -79,12 +84,14 @@ namespace Learning.Contracts.Tests
                 "CoursePublishedV1",
                 "IntegrationStateV1",
                 "LessonPublishedV1",
+                "LessonPublishedV2",
                 "LessonRevisedV1",
                 "TechnologyPublishedV1",
             ]);
             ContractJson.Serialize(new TechnologyPublishedV1("linq", "LINQ", "LINQ", "languages", At)).ShouldContain("\"slug\":\"linq\"");
             ContractJson.Serialize(new CoursePublishedV1("csharp", "linq", "C#", "C#", "public", At)).ShouldContain("\"technologySlug\":\"linq\"");
             ContractJson.Serialize(new LessonPublishedV1("where", "csharp", "Where", "Where", "public", 1, At)).ShouldContain("\"order\":1");
+            ContractJson.Serialize(new LessonPublishedV2("where", "csharp", "Where", "Where", "public", 1, At, "extra")).ShouldContain("\"level\":\"extra\"");
             ContractJson.Serialize(new LessonRevisedV1("where", "Where", "Where", "a", "b", "private", 2, At)).ShouldContain("\"bodyPl\":\"a\"");
             ContractJson.Serialize(new IntegrationStateV1(IntegrationStateV1.CourseKind, "csharp", "C#", "C#", true, At)).ShouldContain("\"deleted\":true");
         }

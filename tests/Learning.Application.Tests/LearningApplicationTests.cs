@@ -114,7 +114,7 @@ namespace Learning.Application.Tests
                 new FixedCorrelationId());
 
             Result<Guid> published = await handler.HandleAsync(
-                new PublishLessonCommand("intro", "basics", "Wstęp", "Intro", "# Tytuł", "# Title", "public", 0),
+                new PublishLessonCommand("intro", "basics", "Wstęp", "Intro", "# Tytuł", "# Title", "public", 0, null),
                 CancellationToken.None);
 
             published.IsSuccess.ShouldBeFalse();

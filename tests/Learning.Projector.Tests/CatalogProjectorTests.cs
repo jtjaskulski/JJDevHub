@@ -77,14 +77,14 @@ namespace Learning.Projector.Tests
 
         [Fact]
         [Trait("Category", "Integration")]
-        public async Task Schema_version_two_goes_to_dlq_once()
+        public async Task Schema_version_99_goes_to_dlq_once()
         {
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
             Guid messageId = Guid.CreateVersion7();
-            string payload = Lesson("version-two", At);
+            string payload = Lesson("version-ninety-nine", At);
             using Session session = Open();
             await SeekEndAsync(session.Kafka, cancellationToken);
-            await ProduceAsync(session.Producer, "version-two", payload, HeadersFor(messageId, EventName.For<LessonPublishedV1>(), 2), cancellationToken);
+            await ProduceAsync(session.Producer, "version-ninety-nine", payload, HeadersFor(messageId, EventName.For<LessonPublishedV1>(), 99), cancellationToken);
             ConsumeResult<string, string> result = (await TakeAsync(session.Kafka, 1, cancellationToken))[0];
 
             CatalogHandled handled = await session.Consumer.HandleAsync(result, cancellationToken);
@@ -92,8 +92,37 @@ namespace Learning.Projector.Tests
             handled.DeadLettered.ShouldBeTrue();
             handled.Registered.ShouldBeFalse();
             (await CountInboxAsync(messageId, cancellationToken)).ShouldBe(0);
-            (await CountDocumentsAsync("version-two", cancellationToken)).ShouldBe(0);
-            (await ReadDlqAsync(messageId, 1, cancellationToken)).Count.ShouldBe(1);
+            (await CountDocumentsAsync("version-ninety-nine", cancellationToken)).ShouldBe(0);
+            IReadOnlyList<ConsumeResult<string, string>> dlq = await ReadDlqAsync(messageId, 1, cancellationToken);
+            KafkaHeaderExtensions.Read(dlq[0].Message.Headers, KafkaDeadLetter.ErrorHeader).ShouldBe("zła schema-version");
+        }
+
+        [Fact]
+        [Trait("Category", "Integration")]
+        public async Task V1_and_v2_lessons_both_apply()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            Guid oldId = Guid.CreateVersion7();
+            Guid newId = Guid.CreateVersion7();
+            string oldPayload = Lesson("stara-lekcja", At);
+            string newPayload = ContractJson.Serialize(new LessonPublishedV2("nowa-lekcja", "basics", "Nowa", "New", "public", 1, At, "core"));
+            using Session session = Open();
+            await SeekEndAsync(session.Kafka, cancellationToken);
+            await ProduceAsync(session.Producer, "stara-lekcja", oldPayload, HeadersFor(oldId, EventName.For<LessonPublishedV1>(), 1), cancellationToken);
+            await ProduceAsync(session.Producer, "nowa-lekcja", newPayload, HeadersFor(newId, EventName.For<LessonPublishedV2>(), 2), cancellationToken);
+            List<ConsumeResult<string, string>> batch = await TakeAsync(session.Kafka, 2, cancellationToken);
+
+            CatalogHandled oldLesson = await session.Consumer.HandleAsync(ById(batch, oldId), cancellationToken);
+            CatalogHandled newLesson = await session.Consumer.HandleAsync(ById(batch, newId), cancellationToken);
+            StoredDocument oldDocument = await DocumentAsync("stara-lekcja", cancellationToken);
+            StoredDocument newDocument = await DocumentAsync("nowa-lekcja", cancellationToken);
+
+            oldLesson.Registered.ShouldBeTrue();
+            oldLesson.DeadLettered.ShouldBeFalse();
+            newLesson.Registered.ShouldBeTrue();
+            newLesson.DeadLettered.ShouldBeFalse();
+            ContractJson.Deserialize<LessonPublishedV2>(oldDocument.Payload).Level.ShouldBeNull();
+            ContractJson.Deserialize<LessonPublishedV2>(newDocument.Payload).Level.ShouldBe("core");
         }
 
         [Fact]

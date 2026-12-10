@@ -6,5 +6,6 @@ namespace Learning.Application.ReadModels
         string Title,
         string Html,
         int Order,
-        string Visibility);
+        string Visibility,
+        string? Level);
 }
