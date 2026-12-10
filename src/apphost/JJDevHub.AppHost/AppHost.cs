@@ -34,6 +34,7 @@ string learningRelayBaseImage = Required(builder.Configuration, "Learning:RelayB
 int gatewayPort = RequiredPort(builder.Configuration, "Gateway:Port");
 string gatewayHost = Required(builder.Configuration, "Gateway:Host");
 string telemetryName = Required(builder.Configuration, "Telemetry:Name");
+string telemetryScheme = Required(builder.Configuration, "Telemetry:Scheme");
 string telemetryImage = Required(builder.Configuration, "Telemetry:Image");
 string telemetryTag = Required(builder.Configuration, "Telemetry:Tag");
 int grpcPort = RequiredPort(builder.Configuration, "Telemetry:GrpcPort");
@@ -156,7 +157,7 @@ builder.AddProject<Projects.JJDevHub_Gateway>(gatewayName)
     .WithEnvironment("OTEL_SERVICE_NAME", gatewayName)
     .PublishAsDockerFile(container => ConfigureGatewayImage(container));
 
-builder.Build().Run();
+await builder.Build().RunAsync();
 
 string Required(IConfiguration configuration, string key)
 {
@@ -178,6 +179,15 @@ int RequiredPort(IConfiguration configuration, string key)
     }
 
     return port;
+}
+
+string OtelEndpoint()
+{
+    return telemetryScheme
+        + "://"
+        + telemetryName
+        + ":"
+        + grpcPort.ToString(CultureInfo.InvariantCulture);
 }
 
 void ConfigureLearningImage(IResourceBuilder<ContainerResource> container, bool migrate)
@@ -207,7 +217,7 @@ void BindLearningOnCompose(DockerComposeServiceResource resource, Service servic
     service.Entrypoint = ["dotnet", "/app/entrypoint.dll"];
     service.Ports = [];
     service.Environment["SERVICE_VERSION"] = serviceVersion.AsEnvironmentPlaceholder(resource);
-    service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = $"http://{telemetryName}:{grpcPort}";
+    service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = OtelEndpoint();
     service.Environment["OTEL_EXPORTER_OTLP_PROTOCOL"] = "grpc";
     service.DependsOn[telemetryName] = new ServiceDependency { Condition = "service_started" };
     service.DependsOn["postgres"] = new ServiceDependency { Condition = "service_started" };
@@ -247,7 +257,7 @@ void BindRelayOnCompose(DockerComposeServiceResource resource, Service service)
     service.Entrypoint = ["dotnet", "/app/entrypoint.dll"];
     service.Ports = [];
     service.Environment["SERVICE_VERSION"] = serviceVersion.AsEnvironmentPlaceholder(resource);
-    service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = $"http://{telemetryName}:{grpcPort}";
+    service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = OtelEndpoint();
     service.Environment["OTEL_EXPORTER_OTLP_PROTOCOL"] = "grpc";
     service.Environment["Kafka__BootstrapServers"] = kafkaBootstrap;
     service.Environment["Relay__PollIntervalMs"] = "500";
@@ -289,7 +299,7 @@ void BindGatewayOnLoopback(DockerComposeServiceResource resource, Service servic
     };
     service.Ports = [$"{gatewayHost}:{gatewayPort}:{gatewayPort}"];
     service.Environment["SERVICE_VERSION"] = serviceVersion.AsEnvironmentPlaceholder(resource);
-    service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = $"http://{telemetryName}:{grpcPort}";
+    service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = OtelEndpoint();
     service.Environment["OTEL_EXPORTER_OTLP_PROTOCOL"] = "grpc";
     service.DependsOn[telemetryName] = new ServiceDependency { Condition = "service_started" };
 }
