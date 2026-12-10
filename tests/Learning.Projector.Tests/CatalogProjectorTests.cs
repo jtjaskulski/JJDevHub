@@ -360,6 +360,7 @@ namespace Learning.Projector.Tests
                 new KafkaDeadLetter(producer),
                 kafka,
                 NullLogger<CatalogConsumer>.Instance,
+                TimeProvider.System,
                 maxAttempts);
             return new Session(kafka, producer, consumer);
         }

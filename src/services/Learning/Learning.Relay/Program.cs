@@ -1,6 +1,7 @@
 using Learning.Application.Ports;
 using Learning.Infrastructure.Adapters;
 using Learning.Infrastructure.Messaging;
+using Learning.Infrastructure.Telemetry;
 using Learning.Relay;
 
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -16,6 +17,7 @@ if (pollIntervalMs < 1)
     throw new InvalidOperationException("Zły Relay:PollIntervalMs.");
 }
 
+builder.AddLearningTelemetry();
 builder.Services.TryAddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IOutboxReader>(_ => new PostgresOutboxReader(connectionString));
 builder.Services.AddLearningRelayMessaging(bootstrap);
