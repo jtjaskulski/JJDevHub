@@ -39,10 +39,6 @@ RUN set -eu; \
     ln -s "${base}.runtimeconfig.json" /out/entrypoint.runtimeconfig.json; \
     ln -s "${base}.deps.json" /out/entrypoint.deps.json
 FROM ${BASE_IMAGE} AS final
-USER root
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends libc6 libc-bin \
-    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /out ./
 ENV ASPNETCORE_HTTP_PORTS=8080
