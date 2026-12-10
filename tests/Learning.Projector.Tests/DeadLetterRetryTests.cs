@@ -25,6 +25,7 @@ namespace Learning.Projector.Tests
                 deadLetter,
                 kafka,
                 NullLogger<CatalogConsumer>.Instance,
+                TimeProvider.System,
                 3);
             var result = new ConsumeResult<string, string>
             {

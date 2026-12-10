@@ -2,6 +2,7 @@ using Learning.Application.Ports;
 using Learning.Contracts;
 using Learning.Infrastructure.Persistence;
 using Learning.Infrastructure.Persistence.Rows;
+using Learning.Infrastructure.Telemetry;
 
 namespace Learning.Infrastructure.Adapters
 {
@@ -19,7 +20,7 @@ namespace Learning.Infrastructure.Adapters
                 message.SchemaVersion,
                 payload,
                 message.CorrelationId,
-                message.TraceParent,
+                LearningTelemetry.ResolveTraceParent(message.TraceParent),
                 message.OccurredAt));
             return Task.CompletedTask;
         }

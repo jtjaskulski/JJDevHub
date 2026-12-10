@@ -18,7 +18,13 @@ namespace Learning.Infrastructure.Messaging
             Add(headers, MessageHeaders.SchemaVersion, delivery.SchemaVersion.ToString(CultureInfo.InvariantCulture));
             AddIfPresent(headers, MessageHeaders.CorrelationId, delivery.CorrelationId);
             Add(headers, MessageHeaders.Producer, KafkaProducerFactory.Name);
-            AddIfPresent(headers, MessageHeaders.TraceParent, delivery.TraceParent);
+            var trace = new Dictionary<string, string>(StringComparer.Ordinal);
+            KafkaTracePropagation.Copy(delivery.TraceParent, trace);
+            foreach (KeyValuePair<string, string> pair in trace)
+            {
+                Add(headers, pair.Key, pair.Value);
+            }
+
             return headers;
         }
 
@@ -36,6 +42,28 @@ namespace Learning.Infrastructure.Messaging
             }
 
             return Encoding.UTF8.GetString(bytes);
+        }
+
+        public static Dictionary<string, string> ReadAll(Headers? headers)
+        {
+            var carrier = new Dictionary<string, string>(StringComparer.Ordinal);
+            if (headers is null)
+            {
+                return carrier;
+            }
+
+            foreach (IHeader header in headers)
+            {
+                byte[]? bytes = header.GetValueBytes();
+                if (bytes is null || bytes.Length == 0 || string.IsNullOrWhiteSpace(header.Key))
+                {
+                    continue;
+                }
+
+                carrier[header.Key] = Encoding.UTF8.GetString(bytes);
+            }
+
+            return carrier;
         }
 
         private static void AddIfPresent(Headers headers, string name, string? value)

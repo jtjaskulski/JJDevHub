@@ -50,6 +50,7 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 | `Aspire.Hosting.PostgreSQL` | 13.6.5 | MIT | bazy |
 | `Aspire.Hosting.Docker` | 13.6.5 | MIT | compose |
 | `Aspire.AppHost.Sdk` | 13.6.5 | MIT | szkielet |
+| `OpenTelemetry.Api` | 1.20.1 | Apache-2.0 | propagacja śladu w Learning |
 | `OpenTelemetry.Extensions.Hosting` | 1.20.1 | Apache-2.0 | szkielet |
 | `OpenTelemetry.Exporter.OpenTelemetryProtocol` | 1.20.1 | Apache-2.0 | szkielet |
 | `OpenTelemetry.Instrumentation.AspNetCore` | 1.20.1 | Apache-2.0 | szkielet |
