@@ -233,6 +233,7 @@ namespace Learning.Relay.Tests
             var publisher = new OutboxPublisher(
                 new PostgresOutboxReader(stack.Write),
                 new KafkaOutboxProducer(producer),
+                new PublishResilience(new RelayResilienceOptions(), clock),
                 clock,
                 NullLogger<OutboxPublisher>.Instance,
                 TimeSpan.FromMilliseconds(500));

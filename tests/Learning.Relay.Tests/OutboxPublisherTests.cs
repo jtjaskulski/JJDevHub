@@ -72,6 +72,7 @@ namespace Learning.Relay.Tests
             return new OutboxPublisher(
                 reader,
                 producer,
+                new PublishResilience(new RelayResilienceOptions(), clock),
                 clock,
                 NullLogger<OutboxPublisher>.Instance,
                 TimeSpan.FromMilliseconds(500));

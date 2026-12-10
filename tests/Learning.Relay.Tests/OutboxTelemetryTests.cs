@@ -110,10 +110,12 @@ namespace Learning.Relay.Tests
 
         private static OutboxPublisher Publisher(ScriptedOutbox reader, RecordingProducer producer)
         {
+            var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 3, 4, 5, TimeSpan.Zero));
             return new OutboxPublisher(
                 reader,
                 producer,
-                new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 3, 4, 5, TimeSpan.Zero)),
+                new PublishResilience(new RelayResilienceOptions(), time),
+                time,
                 NullLogger<OutboxPublisher>.Instance,
                 TimeSpan.FromMilliseconds(500));
         }
