@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using Identity.Application.Ports;
 using Identity.Domain;
 
+using JJDevHub.Audit;
 using JJDevHub.Testing;
 
 using Microsoft.AspNetCore.Hosting;
@@ -81,6 +82,8 @@ namespace Identity.Api.Tests
                 services.AddSingleton<IInviteRepository>(_invites);
                 services.RemoveAll<IUnitOfWork>();
                 services.AddSingleton<IUnitOfWork>(new MemoryUnitOfWork(_invites));
+                services.RemoveAll<IAuditLog>();
+                services.AddSingleton<IAuditLog>(new MemoryAudit());
             });
         }
 

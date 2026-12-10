@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\shared\JJDevHub.Auth\JJDevHub.Auth.csproj" />
+    <ProjectReference Include="..\..\src\shared\JJDevHub.Audit\JJDevHub.Audit.csproj" />
   </ItemGroup>
 
 </Project>

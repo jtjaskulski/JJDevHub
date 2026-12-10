@@ -2,6 +2,7 @@ using Identity.Application.Ports;
 using Identity.Application.UseCases.Commands;
 using Identity.Domain;
 
+using JJDevHub.Audit;
 using JJDevHub.Shared.Kernel;
 
 using Microsoft.AspNetCore.Identity;
@@ -14,7 +15,8 @@ namespace Identity.Application.UseCases.Handlers
         IUnitOfWork unitOfWork,
         PasswordHasher<Account> hasher,
         TimeProvider clock,
-        ILogger<SeedOwnerHandler> logger)
+        ILogger<SeedOwnerHandler> logger,
+        IAuditLog audit)
     {
         private const string SubjectHash = "subject";
 
@@ -58,6 +60,17 @@ namespace Identity.Application.UseCases.Handlers
 
             Account account = created.Value;
             await accounts.AddAsync(account, cancellationToken);
+            await audit.AppendAsync(
+                new AuditDraft(
+                    clock.GetUtcNow(),
+                    AuditActors.Seed,
+                    AuditDocuments.AccountCreatedAction,
+                    AuditDocuments.AccountType,
+                    account.Id,
+                    null,
+                    AuditDocuments.AccountCreated(account.Email, account.Role),
+                    Guid.CreateVersion7().ToString("N")),
+                cancellationToken);
             try
             {
                 await unitOfWork.SaveChangesAsync(cancellationToken);

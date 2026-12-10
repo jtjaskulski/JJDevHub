@@ -1,3 +1,4 @@
+using JJDevHub.Audit;
 using JJDevHub.Shared.Kernel;
 using JJDevHub.Testing;
 
@@ -128,6 +129,8 @@ namespace Learning.Api.Tests
                 services.AddSingleton<IReadQueries>(_read);
                 services.RemoveAll<TimeProvider>();
                 services.AddSingleton<TimeProvider>(Clock);
+                services.RemoveAll<IAuditLog>();
+                services.AddSingleton<IAuditLog>(new MemoryAudit());
             });
         }
 

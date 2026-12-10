@@ -1,4 +1,6 @@
+using JJDevHub.Audit;
 using JJDevHub.Shared.Kernel;
+using JJDevHub.Testing;
 
 using Learning.Application;
 using Learning.Application.Ports;
@@ -125,12 +127,40 @@ namespace Learning.Application.Tests
         }
 
         [Fact]
+        public async Task Revise_without_subject_returns_actor_missing()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            var lessons = new MemoryLessonRepository();
+            var unitOfWork = new RecordingUnitOfWork();
+            var outbox = new RecordingOutbox();
+            var audit = new RecordingAudit();
+            var handler = new ReviseLessonHandler(
+                lessons,
+                unitOfWork,
+                outbox,
+                Clock(),
+                new FixedCorrelationId(),
+                CatalogActor.OwnerWithoutName,
+                audit);
+
+            Result<int> revised = await handler.HandleAsync(
+                new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "public", 0, null),
+                cancellationToken);
+
+            revised.IsSuccess.ShouldBeFalse();
+            revised.Error.Kind.ShouldBe(ResultErrorKind.Invalid);
+            revised.Error.Code.ShouldBe("learning.actor.missing");
+            audit.Drafts.Count.ShouldBe(0);
+            unitOfWork.Saves.ShouldBe(0);
+        }
+
+        [Fact]
         public async Task Revise_unknown_lesson_returns_missing()
         {
             var lessons = new MemoryLessonRepository();
             var unitOfWork = new RecordingUnitOfWork();
             var outbox = new RecordingOutbox();
-            var handler = new ReviseLessonHandler(lessons, unitOfWork, outbox, Clock(), new FixedCorrelationId(), CatalogActor.Owner);
+            var handler = new ReviseLessonHandler(lessons, unitOfWork, outbox, Clock(), new FixedCorrelationId(), CatalogActor.Owner, new RecordingAudit());
 
             Result<int> revised = await handler.HandleAsync(
                 new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "public", 0, null),
@@ -151,7 +181,7 @@ namespace Learning.Application.Tests
             var outbox = new RecordingOutbox();
             Lesson lesson = PublishedLesson();
             await lessons.AddAsync(lesson, CancellationToken.None);
-            var handler = new ReviseLessonHandler(lessons, unitOfWork, outbox, Clock(), new FixedCorrelationId(), CatalogActor.Owner);
+            var handler = new ReviseLessonHandler(lessons, unitOfWork, outbox, Clock(), new FixedCorrelationId(), CatalogActor.Owner, new RecordingAudit());
 
             Result<int> revised = await handler.HandleAsync(
                 new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "private", 4, "inny"),
@@ -176,7 +206,7 @@ namespace Learning.Application.Tests
             var unitOfWork = new RecordingUnitOfWork();
             Lesson lesson = PublishedLesson();
             await lessons.AddAsync(lesson, CancellationToken.None);
-            var handler = new ReviseLessonHandler(lessons, unitOfWork, new RecordingOutbox(), Clock(), new FixedCorrelationId(), CatalogActor.Owner);
+            var handler = new ReviseLessonHandler(lessons, unitOfWork, new RecordingOutbox(), Clock(), new FixedCorrelationId(), CatalogActor.Owner, new RecordingAudit());
 
             Result<int> revised = await handler.HandleAsync(
                 new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "public", 0, null),
@@ -198,7 +228,7 @@ namespace Learning.Application.Tests
             var unitOfWork = new RecordingUnitOfWork();
             Lesson lesson = PublishedLesson();
             await lessons.AddAsync(lesson, CancellationToken.None);
-            var handler = new ReviseLessonHandler(lessons, unitOfWork, new RecordingOutbox(), Clock(), new FixedCorrelationId(), CatalogActor.Owner);
+            var handler = new ReviseLessonHandler(lessons, unitOfWork, new RecordingOutbox(), Clock(), new FixedCorrelationId(), CatalogActor.Owner, new RecordingAudit());
 
             Result<int> revised = await handler.HandleAsync(
                 new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "students", 3, null),
@@ -375,6 +405,7 @@ namespace Learning.Application.Tests
             services.AddSingleton<IStudentProgressStore>(new MemoryStudentProgressStore());
             services.AddSingleton<IUnitOfWork>(new RecordingUnitOfWork());
             services.AddSingleton<IOutbox>(new RecordingOutbox());
+            services.AddSingleton<IAuditLog>(new RecordingAudit());
             services.AddSingleton<ICurrentActor>(CatalogActor.Owner);
             services.AddLearningApplication();
 

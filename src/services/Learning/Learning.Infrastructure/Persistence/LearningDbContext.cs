@@ -1,3 +1,5 @@
+using JJDevHub.Audit;
+
 using Learning.Domain;
 using Learning.Infrastructure.Persistence.Rows;
 
@@ -20,6 +22,8 @@ namespace Learning.Infrastructure.Persistence
         public DbSet<IdempotencyKey> IdempotencyKeys => Set<IdempotencyKey>();
 
         public DbSet<OutboxRow> OutboxMessages => Set<OutboxRow>();
+
+        public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
 
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
         {

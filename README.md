@@ -66,6 +66,7 @@ Usługa z domeną ma projekty `Domain`, `Application`, `Infrastructure`, `Api`, 
 | Nazwa | Ścieżka |
 | --- | --- |
 | `JJDevHub.Shared.Kernel` | `src/shared/JJDevHub.Shared.Kernel` |
+| `JJDevHub.Audit` | `src/shared/JJDevHub.Audit` |
 | `JJDevHub.EventStore` | `src/shared/JJDevHub.EventStore` |
 | `JJDevHub.ServiceDefaults` | `src/service-defaults/JJDevHub.ServiceDefaults` |
 | `JJDevHub.AppHost` | `src/apphost/JJDevHub.AppHost` |

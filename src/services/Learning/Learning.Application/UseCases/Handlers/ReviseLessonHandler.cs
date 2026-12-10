@@ -1,3 +1,4 @@
+using JJDevHub.Audit;
 using JJDevHub.Shared.Kernel;
 
 using Learning.Application.Ports;
@@ -14,13 +15,20 @@ namespace Learning.Application.UseCases.Handlers
         IOutbox outbox,
         TimeProvider clock,
         ICorrelationId correlationId,
-        ICurrentActor actor)
+        ICurrentActor actor,
+        IAuditLog audit)
     {
         public async Task<Result<int>> HandleAsync(ReviseLessonCommand command, CancellationToken cancellationToken)
         {
             if (!actor.IsOwner)
             {
                 return Result<int>.Fail(ResultErrorKind.Forbidden, "learning.owner.required");
+            }
+
+            Result known = AuditActors.Require(actor.Name, "learning.actor.missing");
+            if (!known.IsSuccess)
+            {
+                return Result<int>.Fail(known.Error);
             }
 
             Lesson? lesson = await lessons.GetBySlugAsync(command.Slug, cancellationToken);
@@ -40,12 +48,24 @@ namespace Learning.Application.UseCases.Handlers
                 return Result<int>.Fail(ResultErrorKind.Conflict, "learning.version.conflict");
             }
 
+            string before = Document(lesson);
             Result revised = Apply(lesson, command);
             if (!revised.IsSuccess)
             {
                 return Result<int>.Fail(revised.Error);
             }
 
+            await audit.AppendAsync(
+                new AuditDraft(
+                    clock.GetUtcNow(),
+                    actor.Name,
+                    AuditDocuments.LessonRevisedAction,
+                    AuditDocuments.LessonType,
+                    lesson.Id,
+                    before,
+                    Document(lesson),
+                    correlationId.Current),
+                cancellationToken);
             await EnqueueAsync(lesson, cancellationToken);
             try
             {
@@ -61,6 +81,18 @@ namespace Learning.Application.UseCases.Handlers
             }
 
             return Result<int>.Ok(lesson.Version);
+        }
+
+        private static string Document(Lesson lesson)
+        {
+            return AuditDocuments.Lesson(
+                lesson.Slug.Value,
+                lesson.Name.Polish ?? "",
+                lesson.Name.English ?? "",
+                lesson.Body.Polish ?? "",
+                lesson.Body.English ?? "",
+                VisibilityParser.Format(lesson.Visibility),
+                lesson.Order);
         }
 
         private static Result<LocalizedText> BodyOf(string polish, string english)

@@ -39,6 +39,7 @@ if (app.Environment.IsDevelopment())
 }
 
 LearningEndpoints.Map(app);
+AuditEndpoints.Map(app);
 await app.RunAsync();
 
 static bool IsMigrate(string[] args)

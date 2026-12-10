@@ -18,6 +18,7 @@
     <ProjectReference Include="..\..\src\services\Learning\Learning.Contracts\Learning.Contracts.csproj" />
     <ProjectReference Include="..\..\src\services\Learning\Learning.Domain\Learning.Domain.csproj" />
     <ProjectReference Include="..\..\src\shared\JJDevHub.Shared.Kernel\JJDevHub.Shared.Kernel.csproj" />
+    <ProjectReference Include="..\JJDevHub.Testing\JJDevHub.Testing.csproj" />
   </ItemGroup>
 
   <ItemGroup>

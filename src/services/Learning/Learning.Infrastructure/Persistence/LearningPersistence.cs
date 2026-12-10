@@ -1,5 +1,7 @@
 using EFCore.NamingConventions;
 
+using JJDevHub.Audit;
+
 using Learning.Application.Ports;
 using Learning.Infrastructure.Adapters;
 using Learning.Infrastructure.Health;
@@ -24,6 +26,7 @@ namespace Learning.Infrastructure.Persistence
             }
 
             services.AddSingleton<VersionInterceptor>();
+            services.AddSingleton<AuditAppendOnlyInterceptor>();
             services.AddSingleton(serviceProvider =>
             {
                 ILogger<SlowCommandInterceptor>? logger = serviceProvider.GetService<ILogger<SlowCommandInterceptor>>();
@@ -35,6 +38,7 @@ namespace Learning.Infrastructure.Persistence
                     .UseSnakeCaseNamingConvention()
                     .AddInterceptors(
                         serviceProvider.GetRequiredService<VersionInterceptor>(),
+                        serviceProvider.GetRequiredService<AuditAppendOnlyInterceptor>(),
                         serviceProvider.GetRequiredService<SlowCommandInterceptor>());
             });
             services.AddScoped<ICategoryRepository, EfCategoryRepository>();
@@ -45,6 +49,7 @@ namespace Learning.Infrastructure.Persistence
             services.AddScoped<IUnitOfWork, EfUnitOfWork>();
             services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
             services.AddScoped<IOutbox, EfOutbox>();
+            services.AddScoped<IAuditLog, EfAuditLog>();
             LearningHealthChecks.AddWrite(services, connectionString);
             return services;
         }

@@ -1,6 +1,8 @@
 using System.Diagnostics;
 
+using JJDevHub.Audit;
 using JJDevHub.Shared.Kernel;
+using JJDevHub.Testing;
 
 using Learning.Application;
 using Learning.Application.Ports;
@@ -275,7 +277,7 @@ namespace Learning.Application.Tests
             var outbox = new RecordingOutbox();
             var unitOfWork = new SaveObservingUnitOfWork(outbox);
             await lessons.AddAsync(PublishedLesson(), CancellationToken.None);
-            var handler = new ReviseLessonHandler(lessons, unitOfWork, outbox, Clock(), new FixedCorrelationId(), CatalogActor.Owner);
+            var handler = new ReviseLessonHandler(lessons, unitOfWork, outbox, Clock(), new FixedCorrelationId(), CatalogActor.Owner, new RecordingAudit());
 
             Result<int> revised = await handler.HandleAsync(
                 new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "students", 3, null),
