@@ -4,17 +4,22 @@ namespace Learning.Relay.Tests
 {
     internal sealed class ScriptedOutbox : IOutboxReader
     {
-        public List<DateTimeOffset> Cutoffs { get; } = [];
+        public Queue<IReadOnlyList<OutboxDelivery>> Batches { get; } = new();
 
         public List<DateTimeOffset> PublishedAt { get; } = [];
 
+        public List<DateTimeOffset> Cutoffs { get; } = [];
+
         public List<string> Errors { get; } = [];
 
-        public Queue<IReadOnlyList<OutboxDelivery>> Batches { get; } = new();
+        public int LockCalls { get; private set; }
+
+        public int DeleteCalls { get; private set; }
 
         public Task DeletePublishedBeforeAsync(DateTimeOffset cutoff, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            DeleteCalls++;
             Cutoffs.Add(cutoff);
             return Task.CompletedTask;
         }
@@ -22,27 +27,29 @@ namespace Learning.Relay.Tests
         public Task<IOutboxBatch> LockUnpublishedAsync(CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            IReadOnlyList<OutboxDelivery> rows = Batches.Count == 0
-                ? []
-                : Batches.Dequeue();
-            return Task.FromResult<IOutboxBatch>(new Batch(rows, this));
+            LockCalls++;
+            IReadOnlyList<OutboxDelivery> rows = Batches.Count == 0 ? [] : Batches.Dequeue();
+            return Task.FromResult<IOutboxBatch>(new ScriptedBatch(rows, PublishedAt, Errors));
         }
 
-        private sealed class Batch(IReadOnlyList<OutboxDelivery> rows, ScriptedOutbox owner) : IOutboxBatch
+        private sealed class ScriptedBatch(
+            IReadOnlyList<OutboxDelivery> rows,
+            List<DateTimeOffset> publishedAt,
+            List<string> errors) : IOutboxBatch
         {
             public IReadOnlyList<OutboxDelivery> Rows { get; } = rows;
 
-            public Task MarkPublishedAsync(DateTimeOffset publishedAt, CancellationToken cancellationToken)
+            public Task MarkPublishedAsync(DateTimeOffset publishedAtValue, CancellationToken cancellationToken)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                owner.PublishedAt.Add(publishedAt);
+                publishedAt.Add(publishedAtValue);
                 return Task.CompletedTask;
             }
 
             public Task RecordFailureAsync(string error, CancellationToken cancellationToken)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                owner.Errors.Add(error);
+                errors.Add(error);
                 return Task.CompletedTask;
             }
 

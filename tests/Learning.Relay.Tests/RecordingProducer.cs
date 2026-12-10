@@ -5,27 +5,37 @@ namespace Learning.Relay.Tests
 {
     internal sealed class RecordingProducer : IOutboxProducer
     {
+        public string? FailKey { get; init; }
+
+        public bool AlwaysFail { get; init; }
+
+        public bool Cancel { get; init; }
+
+        public bool WaitForCancel { get; init; }
+
+        public int ProduceCalls { get; private set; }
+
         public List<string> Keys { get; } = [];
 
-        public string? FailKey { get; set; }
-
-        public bool Cancel { get; set; }
-
-        public Task ProduceAsync(OutboxDelivery delivery, CancellationToken cancellationToken)
+        public async Task ProduceAsync(OutboxDelivery delivery, CancellationToken cancellationToken)
         {
-            cancellationToken.ThrowIfCancellationRequested();
+            ProduceCalls++;
+            Keys.Add(delivery.Key);
             if (Cancel)
             {
-                throw new OperationCanceledException();
+                throw new OperationCanceledException(cancellationToken);
             }
 
-            Keys.Add(delivery.Key);
-            if (FailKey is not null && delivery.Key == FailKey)
+            if (WaitForCancel)
+            {
+                await Task.Delay(Timeout.Infinite, cancellationToken);
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            if (AlwaysFail || (FailKey is not null && delivery.Key == FailKey))
             {
                 throw new InvalidOperationException("broker nie przyjął");
             }
-
-            return Task.CompletedTask;
         }
     }
 }

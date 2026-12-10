@@ -60,6 +60,7 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 | `Microsoft.Extensions.Hosting` | 10.0.15 | MIT | relay |
 | `Microsoft.Extensions.DependencyInjection.Abstractions` | 10.0.15 | MIT | porty Learning |
 | `Microsoft.Extensions.Http.Resilience` | 10.11.0 | MIT | szkielet |
+| `Polly.Core` | 8.4.2 | BSD-3-Clause | obwód produce |
 | `Microsoft.Extensions.ServiceDiscovery` | 10.11.0 | MIT | szkielet |
 | `Yarp.ReverseProxy` | 2.3.0 | MIT | brama |
 | `Microsoft.Extensions.ServiceDiscovery.Yarp` | 10.11.0 | MIT | brama |
@@ -78,7 +79,6 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 | `OpenIddict.EntityFrameworkCore` | 7.8.0 | Apache-2.0 | tożsamość |
 | `Microsoft.AspNetCore.Authentication.JwtBearer` | 10.0.14 | MIT | usługi |
 | `AspNetCore.HealthChecks.NpgSql` | 9.0.0 | Apache-2.0 | probe |
-| `AspNetCore.HealthChecks.Kafka` | 9.0.0 | Apache-2.0 | probe |
 | `HotChocolate.AspNetCore` | 16.7.3 | MIT | GraphQL |
 | `HotChocolate.Data` | 16.7.3 | MIT | GraphQL |
 | `Microsoft.Extensions.AI` | 10.11.0 | MIT | asystent |
@@ -97,6 +97,8 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 | `PactNet` | 5.0.1 | MIT | kontrakt |
 | `Aspire.Hosting.Redis` | 13.6.5 | MIT | cache, faza klastra |
 | `Aspire.StackExchange.Redis` | z linii 13.6.5 | MIT | cache, faza klastra |
+
+Probe Kafki nie bierze paczki `AspNetCore.HealthChecks.Kafka`. Check tej paczki w wersji 9.0.0 publikuje wiadomość na topic, a broker nie tworzy topiców sam. Sprawdzenie w Learning czyta metadata bootstrap servers, timeout wynosi dwie sekundy i nie wysyła rekordu.
 
 `Microsoft.Extensions.ServiceDiscovery` stoi na `10.11.0`, tej samej poprawce co `Microsoft.Extensions.Http.Resilience`. Wyszukanie w dniu numeru szkieletu pokazuje też `11.0.0`; to już następna linia i ten numer jej nie bierze. Klient Redisa nadal czeka na numer cache i bierze wersję, jaką wskaże `dotnet package search` tego dnia, z linii 13.6.5. Nie wpisuje się jej z pamięci.
 

@@ -1,5 +1,6 @@
 using Learning.Application.Ports;
 using Learning.Infrastructure.Adapters;
+using Learning.Infrastructure.Health;
 using Learning.Infrastructure.Messaging;
 using Learning.Infrastructure.Telemetry;
 using Learning.Relay;
@@ -17,13 +18,21 @@ if (pollIntervalMs < 1)
     throw new InvalidOperationException("Zły Relay:PollIntervalMs.");
 }
 
+RelayResilienceOptions resilience = RelayResilienceOptions.Read(builder.Configuration);
 builder.AddLearningTelemetry();
 builder.Services.TryAddSingleton(TimeProvider.System);
+LearningHealthChecks.AddSelf(builder.Services);
+LearningHealthChecks.AddWrite(builder.Services, connectionString);
 builder.Services.AddSingleton<IOutboxReader>(_ => new PostgresOutboxReader(connectionString));
 builder.Services.AddLearningRelayMessaging(bootstrap);
+LearningHealthChecks.AddProbe(builder.Services, builder.Configuration);
+builder.Services.AddSingleton(serviceProvider => new PublishResilience(
+    resilience,
+    serviceProvider.GetRequiredService<TimeProvider>()));
 builder.Services.AddHostedService(serviceProvider => new OutboxPublisher(
     serviceProvider.GetRequiredService<IOutboxReader>(),
     serviceProvider.GetRequiredService<IOutboxProducer>(),
+    serviceProvider.GetRequiredService<PublishResilience>(),
     serviceProvider.GetRequiredService<TimeProvider>(),
     serviceProvider.GetRequiredService<ILogger<OutboxPublisher>>(),
     TimeSpan.FromMilliseconds(pollIntervalMs)));

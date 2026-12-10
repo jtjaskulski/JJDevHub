@@ -2,6 +2,7 @@ using EFCore.NamingConventions;
 
 using Learning.Application.Ports;
 using Learning.Infrastructure.Adapters;
+using Learning.Infrastructure.Health;
 using Learning.Infrastructure.Persistence.Interceptors;
 
 using Microsoft.EntityFrameworkCore;
@@ -44,6 +45,7 @@ namespace Learning.Infrastructure.Persistence
             services.AddScoped<IUnitOfWork, EfUnitOfWork>();
             services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
             services.AddScoped<IOutbox, EfOutbox>();
+            LearningHealthChecks.AddWrite(services, connectionString);
             return services;
         }
     }

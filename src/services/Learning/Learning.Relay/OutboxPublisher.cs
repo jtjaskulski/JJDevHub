@@ -12,6 +12,7 @@ namespace Learning.Relay
     public sealed partial class OutboxPublisher(
         IOutboxReader reader,
         IOutboxProducer producer,
+        PublishResilience resilience,
         TimeProvider clock,
         ILogger<OutboxPublisher> logger,
         TimeSpan pollInterval) : BackgroundService
@@ -20,6 +21,11 @@ namespace Learning.Relay
 
         public async Task<int> PublishOnceAsync(CancellationToken cancellationToken)
         {
+            if (resilience.BlocksBatch)
+            {
+                return 0;
+            }
+
             await reader.DeletePublishedBeforeAsync(clock.GetUtcNow() - Retention, cancellationToken);
             await using IOutboxBatch batch = await reader.LockUnpublishedAsync(cancellationToken);
             if (batch.Rows.Count == 0)
@@ -32,7 +38,9 @@ namespace Learning.Relay
                 foreach (OutboxDelivery delivery in batch.Rows)
                 {
                     using Activity? activity = StartProducer(delivery);
-                    await producer.ProduceAsync(delivery, cancellationToken);
+                    await resilience.ExecuteAsync(
+                        token => new ValueTask(producer.ProduceAsync(delivery, token)),
+                        cancellationToken);
                 }
 
                 DateTimeOffset publishedAt = clock.GetUtcNow();

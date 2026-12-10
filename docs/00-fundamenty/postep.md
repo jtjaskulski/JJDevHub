@@ -36,7 +36,7 @@ Wiersz dostaje datę, gdy sekcja `## Gotowe gdy` numeru jest spełniona i checki
 | [04-zdarzenia/06-odczyt-dapper](../04-zdarzenia/06-odczyt-dapper.md)                 | 10.12.2026 |                                        |
 | [04-zdarzenia/07-ewolucja-schematu](../04-zdarzenia/07-ewolucja-schematu.md)         | 10.12.2026 |                                        |
 | [04-zdarzenia/08-slady-i-metryki](../04-zdarzenia/08-slady-i-metryki.md)             | 10.12.2026 |                                        |
-| [04-zdarzenia/09-health-i-odpornosc](../04-zdarzenia/09-health-i-odpornosc.md)       |            |                                        |
+| [04-zdarzenia/09-health-i-odpornosc](../04-zdarzenia/09-health-i-odpornosc.md)       | 10.12.2026 |                                        |
 | [05-tozsamosc/01-konta-i-zaproszenia](../05-tozsamosc/01-konta-i-zaproszenia.md)     |            |                                        |
 | [05-tozsamosc/02-openiddict](../05-tozsamosc/02-openiddict.md)                       |            |                                        |
 | [05-tozsamosc/03-jwt-i-policies](../05-tozsamosc/03-jwt-i-policies.md)               |            |                                        |
