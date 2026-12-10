@@ -1,1 +1,3 @@
 gateway JJDevHub.Gateway JJDevHub.Gateway.dll
+learning Learning.Api Learning.Api.dll
+learning Learning.Relay Learning.Relay.dll

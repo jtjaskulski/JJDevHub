@@ -1,5 +1,3 @@
-using System.Reflection;
-
 using JJDevHub.Shared.Kernel;
 
 using Learning.Application;
@@ -10,7 +8,6 @@ using Learning.Contracts;
 using Learning.Contracts.Catalog;
 using Learning.Contracts.Integration;
 using Learning.Domain;
-using Learning.Infrastructure.Adapters;
 using Learning.Infrastructure.Persistence;
 using Learning.Infrastructure.Persistence.Rows;
 
@@ -280,7 +277,6 @@ namespace Learning.Infrastructure.Tests
         [Fact]
         public void Outbox_adapter_does_not_reference_kafka()
         {
-            string?[] names = typeof(EfOutbox).Assembly.GetReferencedAssemblies().Select(assembly => assembly.Name).ToArray();
             string source = File.ReadAllText(Path.Combine(
                 LearningPostgres.RepositoryRoot(),
                 "src",
@@ -290,7 +286,7 @@ namespace Learning.Infrastructure.Tests
                 "Adapters",
                 "EfOutbox.cs"));
 
-            names.ShouldNotContain("Confluent.Kafka");
+            source.ShouldNotContain("Confluent.Kafka");
             source.ShouldNotContain("Produce");
         }
 

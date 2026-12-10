@@ -25,9 +25,16 @@ string learningImage = Required(builder.Configuration, "Learning:Image");
 string learningDockerfile = Required(builder.Configuration, "Learning:Dockerfile");
 string learningProject = Required(builder.Configuration, "Learning:Project");
 string learningAssembly = Required(builder.Configuration, "Learning:Assembly");
+string learningBaseImage = Required(builder.Configuration, "Learning:BaseImage");
+string learningRelayName = Required(builder.Configuration, "Learning:RelayName");
+string learningRelayImage = Required(builder.Configuration, "Learning:RelayImage");
+string learningRelayProject = Required(builder.Configuration, "Learning:RelayProject");
+string learningRelayAssembly = Required(builder.Configuration, "Learning:RelayAssembly");
+string learningRelayBaseImage = Required(builder.Configuration, "Learning:RelayBaseImage");
 int gatewayPort = RequiredPort(builder.Configuration, "Gateway:Port");
 string gatewayHost = Required(builder.Configuration, "Gateway:Host");
 string telemetryName = Required(builder.Configuration, "Telemetry:Name");
+string telemetryScheme = Required(builder.Configuration, "Telemetry:Scheme");
 string telemetryImage = Required(builder.Configuration, "Telemetry:Image");
 string telemetryTag = Required(builder.Configuration, "Telemetry:Tag");
 int grpcPort = RequiredPort(builder.Configuration, "Telemetry:GrpcPort");
@@ -39,9 +46,11 @@ string kafkaInitName = Required(builder.Configuration, "Kafka:InitName");
 string kafkaImage = Required(builder.Configuration, "Kafka:Image");
 string kafkaTag = Required(builder.Configuration, "Kafka:Tag");
 int kafkaPort = RequiredPort(builder.Configuration, "Kafka:Port");
+int kafkaHostPort = RequiredPort(builder.Configuration, "Kafka:HostPort");
 string kafkaClusterId = Required(builder.Configuration, "Kafka:ClusterId");
 string kafkaScript = Path.Combine(repositoryRoot, "deploy", "kafka", "create-topics.sh");
 string kafkaPortText = kafkaPort.ToString(CultureInfo.InvariantCulture);
+string kafkaHostPortText = kafkaHostPort.ToString(CultureInfo.InvariantCulture);
 string kafkaBootstrap = kafkaName + ":" + kafkaPortText;
 List<IConfigurationSection> telemetryMounts = [];
 foreach (IConfigurationSection mount in builder.Configuration.GetSection("Telemetry:Mounts").GetChildren())
@@ -81,9 +90,9 @@ IResourceBuilder<ContainerResource> kafka = builder.AddContainer(kafkaName, kafk
     .WithContainerName(kafkaName)
     .WithEnvironment("KAFKA_NODE_ID", "1")
     .WithEnvironment("KAFKA_PROCESS_ROLES", "broker,controller")
-    .WithEnvironment("KAFKA_LISTENERS", "PLAINTEXT://:" + kafkaPortText + ",CONTROLLER://:9093")
-    .WithEnvironment("KAFKA_ADVERTISED_LISTENERS", "PLAINTEXT://" + kafkaBootstrap)
-    .WithEnvironment("KAFKA_LISTENER_SECURITY_PROTOCOL_MAP", "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT")
+    .WithEnvironment("KAFKA_LISTENERS", "PLAINTEXT://:" + kafkaPortText + ",HOST://:" + kafkaHostPortText + ",CONTROLLER://:9093")
+    .WithEnvironment("KAFKA_ADVERTISED_LISTENERS", "PLAINTEXT://" + kafkaBootstrap + ",HOST://localhost:" + kafkaHostPortText)
+    .WithEnvironment("KAFKA_LISTENER_SECURITY_PROTOCOL_MAP", "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,HOST:PLAINTEXT")
     .WithEnvironment("KAFKA_INTER_BROKER_LISTENER_NAME", "PLAINTEXT")
     .WithEnvironment("KAFKA_CONTROLLER_LISTENER_NAMES", "CONTROLLER")
     .WithEnvironment("KAFKA_CONTROLLER_QUORUM_VOTERS", "1@" + kafkaName + ":9093")
@@ -96,10 +105,11 @@ IResourceBuilder<ContainerResource> kafka = builder.AddContainer(kafkaName, kafk
     .WithEnvironment("KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR", "1")
     .WithEnvironment("KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR", "1")
     .WithEnvironment("CLUSTER_ID", kafkaClusterId)
-    .WithEndpoint(port: kafkaPort, targetPort: kafkaPort, name: "broker", isProxied: false);
+    .WithEndpoint(port: kafkaPort, targetPort: kafkaPort, name: "broker", isProxied: false)
+    .WithEndpoint(port: kafkaHostPort, targetPort: kafkaHostPort, name: "host", isProxied: false);
 kafka.PublishAsDockerComposeService((_, service) => BindKafka(service));
 
-builder.AddContainer(kafkaInitName, kafkaImage, kafkaTag)
+IResourceBuilder<ContainerResource> kafkaInit = builder.AddContainer(kafkaInitName, kafkaImage, kafkaTag)
     .WithEntrypoint("/bin/bash")
     .WithArgs("/opt/kafka/create-topics.sh")
     .WithBindMount(kafkaScript, "/opt/kafka/create-topics.sh", isReadOnly: true)
@@ -131,12 +141,23 @@ builder.AddProject<Projects.Learning_Api>(learningMigrateName)
     .WaitFor(postgres)
     .PublishAsDockerFile(container => ConfigureLearningImage(container, true));
 
+builder.AddProject<Projects.Learning_Relay>(learningRelayName)
+    .WithReference(learningWrite)
+    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
+    .WithEnvironment("Relay__PollIntervalMs", "500")
+    .WithEnvironment("SERVICE_VERSION", serviceVersion)
+    .WithEnvironment("OTEL_SERVICE_NAME", learningRelayName)
+    .WaitFor(postgres)
+    .WaitFor(kafka)
+    .WaitForCompletion(kafkaInit)
+    .PublishAsDockerFile(container => ConfigureRelayImage(container));
+
 builder.AddProject<Projects.JJDevHub_Gateway>(gatewayName)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
     .WithEnvironment("OTEL_SERVICE_NAME", gatewayName)
     .PublishAsDockerFile(container => ConfigureGatewayImage(container));
 
-builder.Build().Run();
+await builder.Build().RunAsync();
 
 string Required(IConfiguration configuration, string key)
 {
@@ -160,11 +181,21 @@ int RequiredPort(IConfiguration configuration, string key)
     return port;
 }
 
+string OtelEndpoint()
+{
+    return telemetryScheme
+        + "://"
+        + telemetryName
+        + ":"
+        + grpcPort.ToString(CultureInfo.InvariantCulture);
+}
+
 void ConfigureLearningImage(IResourceBuilder<ContainerResource> container, bool migrate)
 {
     container.WithDockerfile(repositoryRoot, learningDockerfile);
     container.WithBuildArg("PROJECT", learningProject);
     container.WithBuildArg("ASSEMBLY", learningAssembly);
+    container.WithBuildArg("BASE_IMAGE", learningBaseImage);
     container.PublishAsDockerComposeService((resource, service) =>
         BindLearningOnCompose(resource, service, migrate));
 }
@@ -180,12 +211,13 @@ void BindLearningOnCompose(DockerComposeServiceResource resource, Service servic
         {
             ["PROJECT"] = learningProject,
             ["ASSEMBLY"] = learningAssembly,
+            ["BASE_IMAGE"] = learningBaseImage,
         },
     };
     service.Entrypoint = ["dotnet", "/app/entrypoint.dll"];
     service.Ports = [];
     service.Environment["SERVICE_VERSION"] = serviceVersion.AsEnvironmentPlaceholder(resource);
-    service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = $"http://{telemetryName}:{grpcPort}";
+    service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = OtelEndpoint();
     service.Environment["OTEL_EXPORTER_OTLP_PROTOCOL"] = "grpc";
     service.DependsOn[telemetryName] = new ServiceDependency { Condition = "service_started" };
     service.DependsOn["postgres"] = new ServiceDependency { Condition = "service_started" };
@@ -196,6 +228,43 @@ void BindLearningOnCompose(DockerComposeServiceResource resource, Service servic
 
     service.Command = ["migrate"];
     service.Restart = "no";
+}
+
+void ConfigureRelayImage(IResourceBuilder<ContainerResource> container)
+{
+    container.WithDockerfile(repositoryRoot, learningDockerfile);
+    container.WithBuildArg("PROJECT", learningRelayProject);
+    container.WithBuildArg("ASSEMBLY", learningRelayAssembly);
+    container.WithBuildArg("BASE_IMAGE", learningRelayBaseImage);
+    container.PublishAsDockerComposeService((resource, service) =>
+        BindRelayOnCompose(resource, service));
+}
+
+void BindRelayOnCompose(DockerComposeServiceResource resource, Service service)
+{
+    service.Image = learningRelayImage;
+    service.Build = new Build
+    {
+        Context = repositoryRoot,
+        Dockerfile = learningDockerfile,
+        Args = new Dictionary<string, string>
+        {
+            ["PROJECT"] = learningRelayProject,
+            ["ASSEMBLY"] = learningRelayAssembly,
+            ["BASE_IMAGE"] = learningRelayBaseImage,
+        },
+    };
+    service.Entrypoint = ["dotnet", "/app/entrypoint.dll"];
+    service.Ports = [];
+    service.Environment["SERVICE_VERSION"] = serviceVersion.AsEnvironmentPlaceholder(resource);
+    service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = OtelEndpoint();
+    service.Environment["OTEL_EXPORTER_OTLP_PROTOCOL"] = "grpc";
+    service.Environment["Kafka__BootstrapServers"] = kafkaBootstrap;
+    service.Environment["Relay__PollIntervalMs"] = "500";
+    service.DependsOn[telemetryName] = new ServiceDependency { Condition = "service_started" };
+    service.DependsOn["postgres"] = new ServiceDependency { Condition = "service_started" };
+    service.DependsOn[kafkaName] = new ServiceDependency { Condition = "service_healthy" };
+    service.DependsOn[kafkaInitName] = new ServiceDependency { Condition = "service_completed_successfully" };
 }
 
 void ConfigureGatewayImage(IResourceBuilder<ContainerResource> container)
@@ -230,7 +299,7 @@ void BindGatewayOnLoopback(DockerComposeServiceResource resource, Service servic
     };
     service.Ports = [$"{gatewayHost}:{gatewayPort}:{gatewayPort}"];
     service.Environment["SERVICE_VERSION"] = serviceVersion.AsEnvironmentPlaceholder(resource);
-    service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = $"http://{telemetryName}:{grpcPort}";
+    service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = OtelEndpoint();
     service.Environment["OTEL_EXPORTER_OTLP_PROTOCOL"] = "grpc";
     service.DependsOn[telemetryName] = new ServiceDependency { Condition = "service_started" };
 }

@@ -1,0 +1,40 @@
+using System.Globalization;
+using System.Text;
+
+using Confluent.Kafka;
+
+using Learning.Application.Ports;
+using Learning.Contracts;
+
+namespace Learning.Infrastructure.Messaging
+{
+    public static class KafkaHeaderExtensions
+    {
+        public static Headers Create(OutboxDelivery delivery)
+        {
+            var headers = new Headers();
+            Add(headers, MessageHeaders.MessageId, delivery.MessageId.ToString("D"));
+            Add(headers, MessageHeaders.MessageType, delivery.Type);
+            Add(headers, MessageHeaders.SchemaVersion, delivery.SchemaVersion.ToString(CultureInfo.InvariantCulture));
+            AddIfPresent(headers, MessageHeaders.CorrelationId, delivery.CorrelationId);
+            Add(headers, MessageHeaders.Producer, KafkaProducerFactory.Name);
+            AddIfPresent(headers, MessageHeaders.TraceParent, delivery.TraceParent);
+            return headers;
+        }
+
+        private static void AddIfPresent(Headers headers, string name, string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return;
+            }
+
+            Add(headers, name, value);
+        }
+
+        private static void Add(Headers headers, string name, string value)
+        {
+            headers.Add(name, Encoding.UTF8.GetBytes(value));
+        }
+    }
+}
