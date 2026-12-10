@@ -54,12 +54,15 @@ expect_out() {
 
 expect_out 'component has no image yet' "$component_sh" web-v0.1.0 "$root"
 expect_out 'gateway JJDevHub.Gateway JJDevHub.Gateway.dll' "$component_sh" gateway-v0.1.0 "$root"
-expect_out $'learning Learning.Api Learning.Api.dll\nlearning Learning.Relay Learning.Relay.dll' "$component_sh" learning-v0.1.0 "$root"
+expect_out $'learning Learning.Api Learning.Api.dll\nlearning Learning.Relay Learning.Relay.dll\nlearning Learning.Projector Learning.Projector.dll' "$component_sh" learning-v0.1.0 "$root"
 if ! grep -qx 'api Learning.Api Learning.Api.dll mcr.microsoft.com/dotnet/aspnet:10.0.16 learning' "$root/deploy/components/learning.txt"; then
   fail "api nie jest na aspnet"
 fi
 if ! grep -qx 'relay Learning.Relay Learning.Relay.dll mcr.microsoft.com/dotnet/runtime:10.0.16 learning-relay' "$root/deploy/components/learning.txt"; then
   fail "relay nie jest na runtime"
+fi
+if ! grep -qx 'projector Learning.Projector Learning.Projector.dll mcr.microsoft.com/dotnet/runtime:10.0.16 learning-projector' "$root/deploy/components/learning.txt"; then
+  fail "projektor nie jest na runtime"
 fi
 run_script 1 "$component_sh" nope-v1.0.0 "$root"
 run_script 1 "$component_sh" gateway-v1 "$root"

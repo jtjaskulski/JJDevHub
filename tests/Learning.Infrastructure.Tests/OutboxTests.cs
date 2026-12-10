@@ -55,10 +55,18 @@ namespace Learning.Infrastructure.Tests
             catalog.Payload.ShouldNotContain("Learning.Domain");
             catalog.Payload.ShouldNotContain("Version");
             integration.Payload.ShouldNotContain("Learning.Domain");
-            ContractJson.Deserialize<CoursePublishedV1>(catalog.Payload)
-                .ShouldBe(new CoursePublishedV1("basics", "dotnet", "Podstawy", "Basics", "public"));
-            ContractJson.Deserialize<IntegrationStateV1>(integration.Payload)
-                .ShouldBe(new IntegrationStateV1(IntegrationStateV1.CourseKind, "basics", "Podstawy", "Basics", false));
+            CoursePublishedV1 courseEvent = ContractJson.Deserialize<CoursePublishedV1>(catalog.Payload);
+            IntegrationStateV1 integrationEvent = ContractJson.Deserialize<IntegrationStateV1>(integration.Payload);
+            courseEvent.ShouldBe(new CoursePublishedV1("basics", "dotnet", "Podstawy", "Basics", "public", courseEvent.OccurredAt));
+            integrationEvent.ShouldBe(new IntegrationStateV1(
+                IntegrationStateV1.CourseKind,
+                "basics",
+                "Podstawy",
+                "Basics",
+                false,
+                integrationEvent.OccurredAt));
+            AssertSameInstant(courseEvent.OccurredAt, catalog.OccurredAt);
+            AssertSameInstant(integrationEvent.OccurredAt, integration.OccurredAt);
         }
 
         [Fact]
@@ -136,8 +144,9 @@ namespace Learning.Infrastructure.Tests
             AssertPending(revision[0], "intro", EventName.For<LessonRevisedV1>());
             revision[0].Topic.ShouldBe(KafkaTopics.Catalog);
             rows.ShouldNotContain(row => row.Topic == KafkaTopics.Integration);
-            ContractJson.Deserialize<LessonRevisedV1>(revision[0].Payload)
-                .ShouldBe(new LessonRevisedV1("intro", "Nowa", "New", "# Nowe", "# New", "public", 0));
+            LessonRevisedV1 revisedEvent = ContractJson.Deserialize<LessonRevisedV1>(revision[0].Payload);
+            revisedEvent.ShouldBe(new LessonRevisedV1("intro", "Nowa", "New", "# Nowe", "# New", "public", 0, revisedEvent.OccurredAt));
+            AssertSameInstant(revisedEvent.OccurredAt, revision[0].OccurredAt);
         }
 
         [Fact]
@@ -159,8 +168,15 @@ namespace Learning.Infrastructure.Tests
             OutboxRow integration = rows.Single(row => row.Topic == KafkaTopics.Integration);
             AssertPending(catalog, "dotnet", EventName.For<TechnologyPublishedV1>());
             AssertPending(integration, "dotnet", EventName.For<IntegrationStateV1>());
-            ContractJson.Deserialize<IntegrationStateV1>(integration.Payload)
-                .ShouldBe(new IntegrationStateV1(IntegrationStateV1.TechnologyKind, "dotnet", "C#", "C#", false));
+            IntegrationStateV1 integrationEvent = ContractJson.Deserialize<IntegrationStateV1>(integration.Payload);
+            integrationEvent.ShouldBe(new IntegrationStateV1(
+                IntegrationStateV1.TechnologyKind,
+                "dotnet",
+                "C#",
+                "C#",
+                false,
+                integrationEvent.OccurredAt));
+            AssertSameInstant(integrationEvent.OccurredAt, integration.OccurredAt);
         }
 
         [Fact]
@@ -179,8 +195,9 @@ namespace Learning.Infrastructure.Tests
             rows.Count.ShouldBe(1);
             AssertPending(rows[0], "intro", EventName.For<LessonPublishedV1>());
             rows[0].Topic.ShouldBe(KafkaTopics.Catalog);
-            ContractJson.Deserialize<LessonPublishedV1>(rows[0].Payload)
-                .ShouldBe(new LessonPublishedV1("intro", "basics", "Wstęp", "Intro", "public", 0));
+            LessonPublishedV1 publishedEvent = ContractJson.Deserialize<LessonPublishedV1>(rows[0].Payload);
+            publishedEvent.ShouldBe(new LessonPublishedV1("intro", "basics", "Wstęp", "Intro", "public", 0, publishedEvent.OccurredAt));
+            AssertSameInstant(publishedEvent.OccurredAt, rows[0].OccurredAt);
         }
 
         [Fact]
@@ -224,6 +241,7 @@ namespace Learning.Infrastructure.Tests
             await using ServiceProvider provider = LearningPostgres.Provider(postgres.Write);
 
             await using AsyncServiceScope scope = provider.CreateAsyncScope();
+            DateTimeOffset occurredAt = DateTimeOffset.UtcNow;
             await scope.ServiceProvider.GetRequiredService<IOutbox>().EnqueueAsync(
                 new OutboxMessage(
                     Guid.CreateVersion7(),
@@ -231,10 +249,10 @@ namespace Learning.Infrastructure.Tests
                     "basics",
                     EventName.For<CoursePublishedV1>(),
                     1,
-                    new CoursePublishedV1("basics", "dotnet", "Podstawy", "Basics", "public"),
+                    new CoursePublishedV1("basics", "dotnet", "Podstawy", "Basics", "public", occurredAt),
                     FixedCorrelationId.Value,
                     null,
-                    DateTimeOffset.UtcNow),
+                    occurredAt),
                 cancellationToken);
 
             await using AsyncServiceScope read = provider.CreateAsyncScope();
@@ -328,6 +346,13 @@ namespace Learning.Infrastructure.Tests
             row.CorrelationId.ShouldBe(FixedCorrelationId.Value);
             row.MessageId.ShouldNotBe(Guid.Empty);
             row.OccurredAt.Offset.ShouldBe(TimeSpan.Zero);
+        }
+
+        private static void AssertSameInstant(DateTimeOffset payload, DateTimeOffset row)
+        {
+            long gap = Math.Abs((payload - row).Ticks);
+            gap.ShouldBeLessThanOrEqualTo(TimeSpan.TicksPerMillisecond);
+            payload.ShouldNotBe(default);
         }
 
         private static ServiceProvider RollbackProvider(string connectionString)

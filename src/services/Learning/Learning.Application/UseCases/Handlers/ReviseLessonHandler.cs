@@ -133,7 +133,8 @@ namespace Learning.Application.UseCases.Handlers
                     lesson.Body.Polish ?? "",
                     lesson.Body.English ?? "",
                     VisibilityParser.Format(lesson.Visibility),
-                    lesson.Order),
+                    lesson.Order,
+                    occurredAt),
                 occurredAt,
                 cancellationToken);
         }

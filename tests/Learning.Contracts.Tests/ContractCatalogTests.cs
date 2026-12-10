@@ -12,6 +12,8 @@ namespace Learning.Contracts.Tests
 {
     public sealed class ContractCatalogTests
     {
+        private static readonly DateTimeOffset At = new(2026, 12, 10, 3, 4, 5, TimeSpan.Zero);
+
         [Fact]
         public void Every_record_name_matches_the_dictionary_and_schema_version_is_one()
         {
@@ -31,23 +33,24 @@ namespace Learning.Contracts.Tests
         [Fact]
         public void Every_record_roundtrips_with_camel_case_and_without_clr_name()
         {
-            Roundtrip(new TechnologyPublishedV1("linq", "LINQ", "", "languages"));
-            Roundtrip(new CoursePublishedV1("csharp", "linq", "C#", "C sharp", "students"));
-            Roundtrip(new LessonPublishedV1("where", "csharp", "Where", "Where", "public", 4));
-            Roundtrip(new LessonRevisedV1("where", "Where", "Where", "# where", "# where", "private", 5));
-            Roundtrip(new IntegrationStateV1(IntegrationStateV1.TechnologyKind, "linq", "LINQ", "LINQ", false));
+            Roundtrip(new TechnologyPublishedV1("linq", "LINQ", "", "languages", At));
+            Roundtrip(new CoursePublishedV1("csharp", "linq", "C#", "C sharp", "students", At));
+            Roundtrip(new LessonPublishedV1("where", "csharp", "Where", "Where", "public", 4, At));
+            Roundtrip(new LessonRevisedV1("where", "Where", "Where", "# where", "# where", "private", 5, At));
+            Roundtrip(new IntegrationStateV1(IntegrationStateV1.TechnologyKind, "linq", "LINQ", "LINQ", false, At));
         }
 
         [Fact]
         public void Lesson_json_writes_visibility_and_order_as_wire_values()
         {
-            var lesson = new LessonPublishedV1("linq", "csharp", "LINQ", "LINQ", "public", 4);
+            var lesson = new LessonPublishedV1("linq", "csharp", "LINQ", "LINQ", "public", 4, At);
 
             string json = ContractJson.Serialize(lesson);
 
             json.ShouldContain("\"courseSlug\":\"csharp\"");
             json.ShouldContain("\"visibility\":\"public\"");
             json.ShouldContain("\"order\":4");
+            json.ShouldContain("\"occurredAt\":");
             json.ShouldNotContain("\"order\":\"4\"");
             json.Contains("\"Visibility\"", StringComparison.Ordinal).ShouldBeFalse();
         }
@@ -63,6 +66,7 @@ namespace Learning.Contracts.Tests
             restored.CourseSlug.ShouldBe("csharp");
             restored.Order.ShouldBe(4);
             restored.Visibility.ShouldBe("public");
+            restored.OccurredAt.ShouldBe(default);
         }
 
         [Fact]
@@ -78,11 +82,11 @@ namespace Learning.Contracts.Tests
                 "LessonRevisedV1",
                 "TechnologyPublishedV1",
             ]);
-            ContractJson.Serialize(new TechnologyPublishedV1("linq", "LINQ", "LINQ", "languages")).ShouldContain("\"slug\":\"linq\"");
-            ContractJson.Serialize(new CoursePublishedV1("csharp", "linq", "C#", "C#", "public")).ShouldContain("\"technologySlug\":\"linq\"");
-            ContractJson.Serialize(new LessonPublishedV1("where", "csharp", "Where", "Where", "public", 1)).ShouldContain("\"order\":1");
-            ContractJson.Serialize(new LessonRevisedV1("where", "Where", "Where", "a", "b", "private", 2)).ShouldContain("\"bodyPl\":\"a\"");
-            ContractJson.Serialize(new IntegrationStateV1(IntegrationStateV1.CourseKind, "csharp", "C#", "C#", true)).ShouldContain("\"deleted\":true");
+            ContractJson.Serialize(new TechnologyPublishedV1("linq", "LINQ", "LINQ", "languages", At)).ShouldContain("\"slug\":\"linq\"");
+            ContractJson.Serialize(new CoursePublishedV1("csharp", "linq", "C#", "C#", "public", At)).ShouldContain("\"technologySlug\":\"linq\"");
+            ContractJson.Serialize(new LessonPublishedV1("where", "csharp", "Where", "Where", "public", 1, At)).ShouldContain("\"order\":1");
+            ContractJson.Serialize(new LessonRevisedV1("where", "Where", "Where", "a", "b", "private", 2, At)).ShouldContain("\"bodyPl\":\"a\"");
+            ContractJson.Serialize(new IntegrationStateV1(IntegrationStateV1.CourseKind, "csharp", "C#", "C#", true, At)).ShouldContain("\"deleted\":true");
         }
 
         [Fact]
@@ -94,7 +98,7 @@ namespace Learning.Contracts.Tests
         [Fact]
         public void Object_overload_roundtrips_a_runtime_contract()
         {
-            var lesson = new LessonPublishedV1("linq", "csharp", "LINQ", "LINQ", "public", 4);
+            var lesson = new LessonPublishedV1("linq", "csharp", "LINQ", "LINQ", "public", 4, At);
 
             string json = ContractJson.Serialize((object)lesson);
             LessonPublishedV1 restored = ContractJson.Deserialize<LessonPublishedV1>(json);
@@ -151,8 +155,8 @@ namespace Learning.Contracts.Tests
         [Fact]
         public void Integration_state_has_no_lesson_fields()
         {
-            var technology = new IntegrationStateV1(IntegrationStateV1.TechnologyKind, "linq", "LINQ", "LINQ", false);
-            var course = new IntegrationStateV1(IntegrationStateV1.CourseKind, "csharp", "C#", "C#", true);
+            var technology = new IntegrationStateV1(IntegrationStateV1.TechnologyKind, "linq", "LINQ", "LINQ", false, At);
+            var course = new IntegrationStateV1(IntegrationStateV1.CourseKind, "csharp", "C#", "C#", true, At);
 
             string technologyJson = ContractJson.Serialize(technology);
             string courseJson = ContractJson.Serialize(course);

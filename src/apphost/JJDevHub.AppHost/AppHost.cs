@@ -31,6 +31,11 @@ string learningRelayImage = Required(builder.Configuration, "Learning:RelayImage
 string learningRelayProject = Required(builder.Configuration, "Learning:RelayProject");
 string learningRelayAssembly = Required(builder.Configuration, "Learning:RelayAssembly");
 string learningRelayBaseImage = Required(builder.Configuration, "Learning:RelayBaseImage");
+string learningProjectorName = Required(builder.Configuration, "Learning:ProjectorName");
+string learningProjectorImage = Required(builder.Configuration, "Learning:ProjectorImage");
+string learningProjectorProject = Required(builder.Configuration, "Learning:ProjectorProject");
+string learningProjectorAssembly = Required(builder.Configuration, "Learning:ProjectorAssembly");
+string learningProjectorBaseImage = Required(builder.Configuration, "Learning:ProjectorBaseImage");
 int gatewayPort = RequiredPort(builder.Configuration, "Gateway:Port");
 string gatewayHost = Required(builder.Configuration, "Gateway:Host");
 string telemetryName = Required(builder.Configuration, "Telemetry:Name");
@@ -152,6 +157,17 @@ builder.AddProject<Projects.Learning_Relay>(learningRelayName)
     .WaitForCompletion(kafkaInit)
     .PublishAsDockerFile(container => ConfigureRelayImage(container));
 
+builder.AddProject<Projects.Learning_Projector>(learningProjectorName)
+    .WithReference(learningRead)
+    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
+    .WithEnvironment("Projector__MaxAttempts", "5")
+    .WithEnvironment("SERVICE_VERSION", serviceVersion)
+    .WithEnvironment("OTEL_SERVICE_NAME", learningProjectorName)
+    .WaitFor(postgres)
+    .WaitFor(kafka)
+    .WaitForCompletion(kafkaInit)
+    .PublishAsDockerFile(container => ConfigureProjectorImage(container));
+
 builder.AddProject<Projects.JJDevHub_Gateway>(gatewayName)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
     .WithEnvironment("OTEL_SERVICE_NAME", gatewayName)
@@ -261,6 +277,43 @@ void BindRelayOnCompose(DockerComposeServiceResource resource, Service service)
     service.Environment["OTEL_EXPORTER_OTLP_PROTOCOL"] = "grpc";
     service.Environment["Kafka__BootstrapServers"] = kafkaBootstrap;
     service.Environment["Relay__PollIntervalMs"] = "500";
+    service.DependsOn[telemetryName] = new ServiceDependency { Condition = "service_started" };
+    service.DependsOn["postgres"] = new ServiceDependency { Condition = "service_started" };
+    service.DependsOn[kafkaName] = new ServiceDependency { Condition = "service_healthy" };
+    service.DependsOn[kafkaInitName] = new ServiceDependency { Condition = "service_completed_successfully" };
+}
+
+void ConfigureProjectorImage(IResourceBuilder<ContainerResource> container)
+{
+    container.WithDockerfile(repositoryRoot, learningDockerfile);
+    container.WithBuildArg("PROJECT", learningProjectorProject);
+    container.WithBuildArg("ASSEMBLY", learningProjectorAssembly);
+    container.WithBuildArg("BASE_IMAGE", learningProjectorBaseImage);
+    container.PublishAsDockerComposeService((resource, service) =>
+        BindProjectorOnCompose(resource, service));
+}
+
+void BindProjectorOnCompose(DockerComposeServiceResource resource, Service service)
+{
+    service.Image = learningProjectorImage;
+    service.Build = new Build
+    {
+        Context = repositoryRoot,
+        Dockerfile = learningDockerfile,
+        Args = new Dictionary<string, string>
+        {
+            ["PROJECT"] = learningProjectorProject,
+            ["ASSEMBLY"] = learningProjectorAssembly,
+            ["BASE_IMAGE"] = learningProjectorBaseImage,
+        },
+    };
+    service.Entrypoint = ["dotnet", "/app/entrypoint.dll"];
+    service.Ports = [];
+    service.Environment["SERVICE_VERSION"] = serviceVersion.AsEnvironmentPlaceholder(resource);
+    service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = OtelEndpoint();
+    service.Environment["OTEL_EXPORTER_OTLP_PROTOCOL"] = "grpc";
+    service.Environment["Kafka__BootstrapServers"] = kafkaBootstrap;
+    service.Environment["Projector__MaxAttempts"] = "5";
     service.DependsOn[telemetryName] = new ServiceDependency { Condition = "service_started" };
     service.DependsOn["postgres"] = new ServiceDependency { Condition = "service_started" };
     service.DependsOn[kafkaName] = new ServiceDependency { Condition = "service_healthy" };

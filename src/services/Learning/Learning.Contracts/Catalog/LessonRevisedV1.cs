@@ -10,5 +10,6 @@ namespace Learning.Contracts.Catalog
         string BodyPl,
         string BodyEn,
         string Visibility,
-        int Order);
+        int Order,
+        DateTimeOffset OccurredAt);
 }

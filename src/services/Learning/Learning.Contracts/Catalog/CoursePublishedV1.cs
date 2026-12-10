@@ -8,5 +8,6 @@ namespace Learning.Contracts.Catalog
         string TechnologySlug,
         string TitlePl,
         string TitleEn,
-        string Visibility);
+        string Visibility,
+        DateTimeOffset OccurredAt);
 }
