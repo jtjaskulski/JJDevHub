@@ -33,7 +33,7 @@ Wiersz dostaje datę, gdy sekcja `## Gotowe gdy` numeru jest spełniona i checki
 | [04-zdarzenia/03-kafka](../04-zdarzenia/03-kafka.md)                                 | 10.12.2026 |                                        |
 | [04-zdarzenia/04-relay](../04-zdarzenia/04-relay.md)                                 | 10.12.2026 |                                        |
 | [04-zdarzenia/05-projektor-i-inbox](../04-zdarzenia/05-projektor-i-inbox.md)         | 10.12.2026 |                                        |
-| [04-zdarzenia/06-odczyt-dapper](../04-zdarzenia/06-odczyt-dapper.md)                 |            |                                        |
+| [04-zdarzenia/06-odczyt-dapper](../04-zdarzenia/06-odczyt-dapper.md)                 | 10.12.2026 |                                        |
 | [04-zdarzenia/07-ewolucja-schematu](../04-zdarzenia/07-ewolucja-schematu.md)         |            |                                        |
 | [04-zdarzenia/08-slady-i-metryki](../04-zdarzenia/08-slady-i-metryki.md)             |            |                                        |
 | [04-zdarzenia/09-health-i-odpornosc](../04-zdarzenia/09-health-i-odpornosc.md)       |            |                                        |

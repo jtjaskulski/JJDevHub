@@ -1,10 +1,13 @@
 using JJDevHub.Shared.Kernel;
 
 using Learning.Application.Ports;
+using Learning.Application.ReadModels;
 using Learning.Application.UseCases;
 using Learning.Application.UseCases.Commands;
 using Learning.Application.UseCases.Handlers;
 using Learning.Domain;
+
+using Microsoft.AspNetCore.Mvc;
 
 namespace Learning.Api.Endpoints
 {
@@ -132,56 +135,21 @@ namespace Learning.Api.Endpoints
 
         private static async Task<IResult> ReadAsync(
             string slug,
-            ILessonRepository lessons,
-            LearningExposeAll exposeAll,
+            [FromServices] IReadQueries read,
             HttpContext httpContext,
             CancellationToken cancellationToken)
         {
-            Lesson? lesson = await lessons.GetBySlugAsync(slug, cancellationToken);
-            if (lesson is null || Hidden(lesson, exposeAll))
+            (LessonDetail Detail, int Version)? lesson = await read.FindLessonAsync(
+                slug,
+                VisibilityScope.Public,
+                RequestLanguage.Read(httpContext.Request.Headers.AcceptLanguage.ToString()),
+                cancellationToken);
+            if (lesson is null)
             {
                 return ProblemResults.From(httpContext, new ResultError(ResultErrorKind.NotFound, "learning.lesson.not_found"));
             }
 
-            return new ReadResult(View(lesson), EntityTag.Format(lesson.Version));
-        }
-
-        private static bool Hidden(Lesson lesson, LearningExposeAll exposeAll)
-        {
-            if (exposeAll.Enabled)
-            {
-                return false;
-            }
-
-            return lesson.Visibility != Visibility.Public;
-        }
-
-        private static LessonView View(Lesson lesson)
-        {
-            return new LessonView(
-                lesson.Slug.Value,
-                lesson.CourseSlug.Value,
-                lesson.Name.Polish,
-                lesson.Name.English,
-                lesson.Body.Polish,
-                lesson.Body.English,
-                lesson.Order,
-                VisibilityName(lesson.Visibility));
-        }
-
-        private static string VisibilityName(Visibility visibility)
-        {
-            switch (visibility)
-            {
-                case Visibility.Public:
-                    return "public";
-                case Visibility.Students:
-                    return "students";
-                case Visibility.Private:
-                    return "private";
-                default:
-                    throw new InvalidOperationException("learning.visibility.unknown");
-            }
+            return new ReadResult(lesson.Value.Detail, EntityTag.Format(lesson.Value.Version));
         }
 
         private sealed class Revised : IResult
@@ -203,10 +171,10 @@ namespace Learning.Api.Endpoints
 
         private sealed class ReadResult : IResult
         {
-            private readonly LessonView _view;
+            private readonly LessonDetail _view;
             private readonly string _etag;
 
-            public ReadResult(LessonView view, string etag)
+            public ReadResult(LessonDetail view, string etag)
             {
                 _view = view;
                 _etag = etag;

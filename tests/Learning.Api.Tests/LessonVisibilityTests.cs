@@ -67,7 +67,7 @@ namespace Learning.Api.Tests
         }
 
         [Fact]
-        public async Task Get_public_lesson_returns_markdown()
+        public async Task Get_public_lesson_returns_html()
         {
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
             await using var factory = new LearningApiFactory();
@@ -80,13 +80,15 @@ namespace Learning.Api.Tests
             string body = await response.Content.ReadAsStringAsync(cancellationToken);
 
             response.StatusCode.ShouldBe(HttpStatusCode.OK);
-            body.ShouldContain("```csharp");
-            body.ShouldNotContain("<pre");
-            body.ShouldNotContain("<p>");
             using JsonDocument document = JsonDocument.Parse(body);
-            document.RootElement.GetProperty("bodyPl").GetString().ShouldBe(PublicBody);
+            string html = document.RootElement.GetProperty("html").GetString() ?? "";
+            (html.Contains("<pre", StringComparison.Ordinal) || html.Contains("<code", StringComparison.Ordinal)).ShouldBeTrue();
+            html.ShouldContain("Console.WriteLine");
+            document.RootElement.TryGetProperty("bodyPl", out _).ShouldBeFalse();
+            document.RootElement.TryGetProperty("markdown", out _).ShouldBeFalse();
             document.RootElement.GetProperty("visibility").GetString().ShouldBe("public");
             document.RootElement.GetProperty("order").GetInt32().ShouldBe(1);
+            body.Contains("```", StringComparison.Ordinal).ShouldBeFalse();
         }
 
         [Fact]
@@ -107,12 +109,14 @@ namespace Learning.Api.Tests
 
             response.StatusCode.ShouldBe(HttpStatusCode.OK);
             using JsonDocument document = JsonDocument.Parse(body);
-            document.RootElement.GetProperty("bodyPl").GetString().ShouldBe(PublicBody);
+            string html = document.RootElement.GetProperty("html").GetString() ?? "";
+            html.ShouldContain("Console.WriteLine");
+            document.RootElement.TryGetProperty("bodyPl", out _).ShouldBeFalse();
             body.ShouldNotContain(PrivateBody);
         }
 
         [Fact]
-        public async Task Get_with_expose_all_returns_private_lesson()
+        public async Task Get_expose_all_keeps_private_lesson_hidden()
         {
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
             await using var factory = new LearningApiFactory(exposeAll: true);
@@ -124,8 +128,9 @@ namespace Learning.Api.Tests
             using HttpResponseMessage response = await client.GetAsync("/lessons/intro", cancellationToken);
             string body = await response.Content.ReadAsStringAsync(cancellationToken);
 
-            response.StatusCode.ShouldBe(HttpStatusCode.OK);
-            body.ShouldContain(PrivateBody);
+            response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+            TypeOf(body).ShouldBe("learning.lesson.not_found");
+            body.ShouldNotContain(PrivateBody);
         }
 
         private static string TypeOf(string body)

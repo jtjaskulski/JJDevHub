@@ -82,8 +82,8 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 | `HotChocolate.Data` | 16.7.3 | MIT | GraphQL |
 | `Microsoft.Extensions.AI` | 10.11.0 | MIT | asystent |
 | `Microsoft.Extensions.AI.OpenAI` | 10.11.0 | MIT | asystent |
-| `Markdig` | pin przy numerze notatki | BSD-2-Clause | Markdown |
-| `HtmlSanitizer` | pin przy numerze notatki | MIT | sanitacja |
+| `Markdig` | 1.6.0 | BSD-2-Clause | Markdown |
+| `HtmlSanitizer` | 11.0.88 | MIT | sanitacja |
 | `xunit.v3` | 4.0.2 | Apache-2.0 | testy |
 | `xunit.runner.visualstudio` | 4.0.1 | Apache-2.0 | testy |
 | `NSubstitute` | 6.2.0 | MIT | testy |
