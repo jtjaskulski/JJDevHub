@@ -1,0 +1,2 @@
+api Learning.Api Learning.Api.dll mcr.microsoft.com/dotnet/aspnet:10.0.16 learning
+relay Learning.Relay Learning.Relay.dll mcr.microsoft.com/dotnet/runtime:10.0.16 learning-relay
