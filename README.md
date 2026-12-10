@@ -110,7 +110,7 @@ Grupy konsumentów: `<usługa>-projector`, a dla Contact dodatkowo `contact-sse`
 
 OpenIddict wystawia token: authorization code z PKCE, klucz publiczny na JWKS. Brama i usługi walidują podpis. Claim roli nazywa się `role`. Wartość to `owner` albo `student`. Rekruter nie ma konta. Rejestracja studenta jest sagą w `identity_write`. Audyt zmiany właściciela jest append-only. Hash chain jest per encja.
 
-Do czasu Identity lokalny token bierze się z `dotnet user-jwts` i ma te same claimy. Wartość sekretu na laptopie jest w user secrets. Na maszynie, do numeru OpenBao, jest w `/etc/jjdevhub/compose.env`. Potem jest w OpenBao.
+Token w Development bierze się z Identity: authorization code z PKCE. Wartość sekretu na laptopie jest w user secrets. Na maszynie, do numeru OpenBao, jest w `/etc/jjdevhub/compose.env`. Potem jest w OpenBao.
 
 ## Klienci
 

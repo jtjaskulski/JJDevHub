@@ -18,6 +18,7 @@ namespace Identity.Infrastructure.Persistence
             var options = new DbContextOptionsBuilder<IdentityDbContext>()
                 .UseNpgsql(connectionString)
                 .UseSnakeCaseNamingConvention()
+                .UseOpenIddict()
                 .Options;
             return new IdentityDbContext(options);
         }

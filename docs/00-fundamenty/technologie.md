@@ -78,6 +78,7 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 | `Microsoft.Extensions.Identity.Core` | 10.0.16 | MIT | tożsamość |
 | `OpenIddict.AspNetCore` | 7.8.0 | Apache-2.0 | tożsamość |
 | `OpenIddict.EntityFrameworkCore` | 7.8.0 | Apache-2.0 | tożsamość |
+| `Microsoft.Bcl.Cryptography` | 10.0.16 | MIT | tożsamość |
 | `Microsoft.AspNetCore.Authentication.JwtBearer` | 10.0.14 | MIT | usługi |
 | `AspNetCore.HealthChecks.NpgSql` | 9.0.0 | Apache-2.0 | probe |
 | `HotChocolate.AspNetCore` | 16.7.3 | MIT | GraphQL |
@@ -98,6 +99,8 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 | `PactNet` | 5.0.1 | MIT | kontrakt |
 | `Aspire.Hosting.Redis` | 13.6.5 | MIT | cache, faza klastra |
 | `Aspire.StackExchange.Redis` | z linii 13.6.5 | MIT | cache, faza klastra |
+
+`Microsoft.Bcl.Cryptography` 10.0.16 jest bezpośrednią referencją Identity, bo OpenIddict wciąga 10.0.2, a ta wersja ma poradnik GHSA-jhxf-6qff-p2jg. Zostajemy na linii 10.0, nie na 11.
 
 Probe Kafki nie bierze paczki `AspNetCore.HealthChecks.Kafka`. Check tej paczki w wersji 9.0.0 publikuje wiadomość na topic, a broker nie tworzy topiców sam. Sprawdzenie w Learning czyta metadata bootstrap servers, timeout wynosi dwie sekundy i nie wysyła rekordu.
 

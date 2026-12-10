@@ -25,6 +25,7 @@ namespace Identity.Infrastructure.Persistence
             {
                 options.UseNpgsql(connectionString)
                     .UseSnakeCaseNamingConvention()
+                    .UseOpenIddict()
                     .AddInterceptors(serviceProvider.GetRequiredService<VersionInterceptor>());
             });
             services.AddScoped<IAccountRepository, EfAccountRepository>();

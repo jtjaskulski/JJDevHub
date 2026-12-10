@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+
 using Identity.Application.Ports;
 using Identity.Domain;
 
@@ -12,9 +14,17 @@ namespace Identity.Api.Tests
 {
     public sealed class IdentityApiFactory : WebApplicationFactory<Program>
     {
+        private const string DeadConnection = "Host=127.0.0.1;Port=1;Database=identity_write;Username=identity;Password=identity";
+
         private readonly bool _writesEnabled;
 
         private readonly string _environment;
+
+        private readonly bool _development;
+
+        private readonly string? _signingPath;
+
+        private readonly string? _encryptionPath;
 
         private readonly MemoryAccounts _accounts = new();
 
@@ -24,25 +34,45 @@ namespace Identity.Api.Tests
         {
             _writesEnabled = writesEnabled;
             _environment = environment;
-            Environment.SetEnvironmentVariable(
-                "ConnectionStrings__identity-write",
-                "Host=127.0.0.1;Port=1;Database=identity_write;Username=identity;Password=identity");
-            Environment.SetEnvironmentVariable("Identity__MigrateOnStartup", "false");
-            Environment.SetEnvironmentVariable("Identity__WritesEnabled", writesEnabled ? "true" : "false");
-            Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", environment);
+            _development = string.Equals(environment, "Development", StringComparison.Ordinal);
+            if (!_development)
+            {
+                _signingPath = WriteKey();
+                _encryptionPath = WriteKey();
+            }
         }
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseSetting(WebHostDefaults.EnvironmentKey, _environment);
+            builder.UseSetting("ConnectionStrings:identity-write", DeadConnection);
+            builder.UseSetting("Identity:MigrateOnStartup", "false");
+            builder.UseSetting("Identity:WritesEnabled", _writesEnabled ? "true" : "false");
+            builder.UseSetting("Identity:SeedClients", "false");
+            builder.UseSetting("Identity:EphemeralKeys", _development ? "true" : "false");
+            if (_signingPath is not null && _encryptionPath is not null)
+            {
+                builder.UseSetting("Identity:SigningKeyPath", _signingPath);
+                builder.UseSetting("Identity:EncryptionKeyPath", _encryptionPath);
+            }
+
             builder.ConfigureAppConfiguration((_, configuration) =>
             {
-                configuration.AddInMemoryCollection(new Dictionary<string, string?>
+                var settings = new Dictionary<string, string?>
                 {
-                    ["ConnectionStrings:identity-write"] = "Host=127.0.0.1;Port=1;Database=identity_write;Username=identity;Password=identity",
+                    ["ConnectionStrings:identity-write"] = DeadConnection,
                     ["Identity:MigrateOnStartup"] = "false",
                     ["Identity:WritesEnabled"] = _writesEnabled ? "true" : "false",
-                });
+                    ["Identity:SeedClients"] = "false",
+                    ["Identity:EphemeralKeys"] = _development ? "true" : "false",
+                };
+                if (_signingPath is not null && _encryptionPath is not null)
+                {
+                    settings["Identity:SigningKeyPath"] = _signingPath;
+                    settings["Identity:EncryptionKeyPath"] = _encryptionPath;
+                }
+
+                configuration.AddInMemoryCollection(settings);
             });
             builder.ConfigureTestServices(services =>
             {
@@ -53,6 +83,40 @@ namespace Identity.Api.Tests
                 services.RemoveAll<IUnitOfWork>();
                 services.AddSingleton<IUnitOfWork>(new MemoryUnitOfWork(_invites));
             });
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                Delete(_signingPath);
+                Delete(_encryptionPath);
+            }
+
+            base.Dispose(disposing);
+        }
+
+        private static string WriteKey()
+        {
+            string path = Path.Combine(Path.GetTempPath(), "jjdevhub-" + Guid.NewGuid().ToString("N") + ".pem");
+            using var rsa = RSA.Create(2048);
+            File.WriteAllText(path, rsa.ExportPkcs8PrivateKeyPem());
+            if (OperatingSystem.IsLinux())
+            {
+                File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite);
+            }
+
+            return path;
+        }
+
+        private static void Delete(string? path)
+        {
+            if (path is null || !File.Exists(path))
+            {
+                return;
+            }
+
+            File.Delete(path);
         }
 
         private sealed class MemoryAccounts : IAccountRepository
@@ -70,6 +134,12 @@ namespace Identity.Api.Tests
             }
 
             public Task<Account?> FindByEmailAsync(string email, CancellationToken cancellationToken)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                return Task.FromResult<Account?>(null);
+            }
+
+            public Task<Account?> FindByIdAsync(Guid id, CancellationToken cancellationToken)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 return Task.FromResult<Account?>(null);

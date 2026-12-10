@@ -1,6 +1,7 @@
 using Identity.Api;
 using Identity.Api.Endpoints;
 using Identity.Application;
+using Identity.Infrastructure.OpenIddict;
 using Identity.Infrastructure.Persistence;
 
 using Microsoft.EntityFrameworkCore;
@@ -21,7 +22,7 @@ if (IsMigrate(args))
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
-AddIdentity(builder);
+AddIdentity(builder, server: true);
 WebApplication app = builder.Build();
 if (app.Environment.IsDevelopment() && MigrateOnStartup(app.Configuration))
 {
@@ -29,6 +30,8 @@ if (app.Environment.IsDevelopment() && MigrateOnStartup(app.Configuration))
 }
 
 app.UseExceptionHandler();
+app.UseAuthentication();
+app.UseAuthorization();
 app.MapDefaultEndpoints();
 if (app.Environment.IsDevelopment())
 {
@@ -36,6 +39,8 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
+LoginEndpoints.Map(app);
+AuthorizeEndpoints.Map(app);
 if (WritesEnabled(app.Configuration, app.Environment))
 {
     InviteEndpoints.Map(app);
@@ -54,7 +59,7 @@ static async Task<int> SeedAsync(string[] args)
 
     WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
     builder.AddServiceDefaults();
-    AddIdentity(builder);
+    AddIdentity(builder, server: false);
     await using WebApplication host = builder.Build();
     await MigrateAsync(host, CancellationToken.None);
     ILogger logger = host.Services.GetRequiredService<ILoggerFactory>().CreateLogger("Identity.Api.SeedOwner");
@@ -65,7 +70,7 @@ static async Task MigrateCommandAsync(string[] args)
 {
     WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
     builder.AddServiceDefaults();
-    AddIdentity(builder);
+    AddIdentity(builder, server: false);
     await using WebApplication host = builder.Build();
     await MigrateAsync(host, CancellationToken.None);
 }
@@ -93,7 +98,7 @@ static bool HasArgument(string[] args, string name)
     return false;
 }
 
-static void AddIdentity(WebApplicationBuilder builder)
+static void AddIdentity(WebApplicationBuilder builder, bool server)
 {
     string? connectionString = builder.Configuration.GetConnectionString("identity-write");
     if (string.IsNullOrWhiteSpace(connectionString))
@@ -103,6 +108,12 @@ static void AddIdentity(WebApplicationBuilder builder)
 
     builder.Services.AddIdentityApplication();
     builder.Services.AddIdentityPersistence(connectionString);
+    if (server)
+    {
+        LoginEndpoints.Add(builder.Services);
+        builder.Services.AddIdentityOpenIddict(builder.Environment, builder.Configuration);
+    }
+
     builder.Services.AddProblemDetails();
     builder.Services.AddExceptionHandler<IdentityExceptionHandler>();
     builder.Services.AddSingleton<IOwnerEnvironment, ProcessOwnerEnvironment>();

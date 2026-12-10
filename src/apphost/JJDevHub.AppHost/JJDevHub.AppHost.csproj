@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\gateway\JJDevHub.Gateway\JJDevHub.Gateway.csproj" />
+    <ProjectReference Include="..\..\services\Identity\Identity.Api\Identity.Api.csproj" />
     <ProjectReference Include="..\..\services\Learning\Learning.Api\Learning.Api.csproj" />
     <ProjectReference Include="..\..\services\Learning\Learning.Relay\Learning.Relay.csproj" />
     <ProjectReference Include="..\..\services\Learning\Learning.Projector\Learning.Projector.csproj" />

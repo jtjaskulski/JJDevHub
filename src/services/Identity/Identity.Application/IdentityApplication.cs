@@ -14,6 +14,7 @@ namespace Identity.Application
             services.AddSingleton(new PasswordHasher<Account>());
             services.AddScoped<SeedOwnerHandler>();
             services.AddScoped<IssueInviteHandler>();
+            services.AddScoped<AuthenticateAccountHandler>();
             return services;
         }
     }

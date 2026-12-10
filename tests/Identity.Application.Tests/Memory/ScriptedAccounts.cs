@@ -61,6 +61,21 @@ namespace Identity.Application.Tests.Memory
             return Task.FromResult(found);
         }
 
+        public Task<Account?> FindByIdAsync(Guid id, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            Account? found = null;
+            foreach (Account account in _committed)
+            {
+                if (account.Id == id)
+                {
+                    found = account;
+                }
+            }
+
+            return Task.FromResult(found);
+        }
+
         public void Save()
         {
             if (SaveFailure is not null)
