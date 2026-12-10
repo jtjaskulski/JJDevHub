@@ -30,7 +30,7 @@ Wiersz dostaje datę, gdy sekcja `## Gotowe gdy` numeru jest spełniona i checki
 | [03-learning-zapis/07-ef-zaawansowany](../03-learning-zapis/07-ef-zaawansowany.md)   | 09.12.2026 | `learning-v0.1.0` po zamknięciu zapisu |
 | [04-zdarzenia/01-kontrakty](../04-zdarzenia/01-kontrakty.md)                         |            |                                        |
 | [04-zdarzenia/02-outbox](../04-zdarzenia/02-outbox.md)                               | 09.12.2026 |                                        |
-| [04-zdarzenia/03-kafka](../04-zdarzenia/03-kafka.md)                                 |            |                                        |
+| [04-zdarzenia/03-kafka](../04-zdarzenia/03-kafka.md)                                 | 10.12.2026 |                                        |
 | [04-zdarzenia/04-relay](../04-zdarzenia/04-relay.md)                                 |            |                                        |
 | [04-zdarzenia/05-projektor-i-inbox](../04-zdarzenia/05-projektor-i-inbox.md)         |            |                                        |
 | [04-zdarzenia/06-odczyt-dapper](../04-zdarzenia/06-odczyt-dapper.md)                 |            |                                        |

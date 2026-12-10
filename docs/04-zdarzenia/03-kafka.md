@@ -22,13 +22,13 @@ Obraz jest przypięty do `4.4.0`. Nie ma `:latest`.
 
 Kontener jednorazowy `kafka-init` używa `kafka-topics.sh --create --if-not-exists`. Problem, który zamyka, to temat tworzony przy pierwszym `Produce`, zależnie od tego, który proces wstanie pierwszy. Odpada auto-create. Koszt: nowy topic to zmiana skryptu i numeru, nie niespodzianka w logu.
 
-Na starcie są: `learning.catalog` (3 partycje), `learning.integration` (3 partycje, `cleanup.policy=compact`), `news.articles`, `identity.registration`, `contact.integration`, `audit.events` (1 partycja) oraz `learning.catalog.dlq` (1 partycja). Topiki usług, których jeszcze nie ma, powstają teraz, tak jak powstały puste bazy. Retencja domyślna poza tematami kompaktowanymi. DLQ nie jest kompaktowany.
+Na starcie są: `learning.catalog` (3 partycje), `learning.integration` (3 partycje, `cleanup.policy=compact`), a po jednej partycji i ze zwykłą retencją: `news.articles`, `identity.registration`, `learning.enrollment`, `cv.sections`, `contact.integration`, `audit.events` oraz `learning.catalog.dlq`. Topiki usług, których jeszcze nie ma, powstają teraz, tak jak powstały puste bazy. Retencja domyślna poza tematami kompaktowanymi. DLQ nie jest kompaktowany. `learning.enrollment` i `cv.sections` są w słowniku, więc powstają w tym numerze razem z resztą.
 
 Klucz kompaktowania to slug, ustawiany przez producenta później. Sam temat ma politykę `compact`. Bez klucza kompaktowanie nie ma czego trzymać. Relay poda klucz. Ten numer o tym przypomina w zasadach i nie udaje, że kompaktowanie działa bez klucza.
 
 ### AppHost
 
-`AddContainer("kafka", "apache/kafka", "4.4.0")` z zmiennymi KRaft: `KAFKA_NODE_ID`, `KAFKA_PROCESS_ROLES=broker,controller`, listenery `PLAINTEXT://kafka:9092` i controller. Drugi kontener `kafka-init` zależy od health brokera i kończy się sukcesem. Nazwy zmiennych biorą się z dokumentacji obrazu `apache/kafka` dla trybu KRaft, nie z obrazu Confluent. Jeśli nazwa zmiennej w `4.4.0` różni się od pamięci, wygrywa dokumentacja obrazu przypiętego w tym numerze, a specyfikacja jest poprawiana w tym samym scaleniu. Nie mieszamy `KAFKA_ADVERTISED_LISTENERS` ze składni Confluent, jeśli obraz Apache ma inną.
+`AddContainer("kafka", "apache/kafka", "4.4.0")` z zmiennymi KRaft: `KAFKA_NODE_ID`, `KAFKA_PROCESS_ROLES=broker,controller`, listener `PLAINTEXT://:9092`, advertised `PLAINTEXT://kafka:9092` i controller na `9093`. Obraz Apache tłumaczy kropkę we właściwości na podkreślenie i dokłada prefiks `KAFKA_`. `KAFKA_ADVERTISED_LISTENERS` jest nazwą z dokumentacji tego obrazu. Gdy podana jest choć jedna zmienna `KAFKA_*`, obraz nie dokłada domyślnych wartości jednego węzła. Dlatego obok listenerów są `KAFKA_AUTO_CREATE_TOPICS_ENABLE=false`, `KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR=1`, `KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR=1`, `KAFKA_TRANSACTION_STATE_LOG_MIN_ISR=1`, `KAFKA_SHARE_COORDINATOR_STATE_TOPIC_REPLICATION_FACTOR=1`, `KAFKA_SHARE_COORDINATOR_STATE_TOPIC_MIN_ISR=1` i `CLUSTER_ID` bez prefiksu `KAFKA_`. Drugi kontener `kafka-init` zależy od health brokera i kończy się sukcesem. Jeśli nazwa zmiennej w `4.4.0` różni się od tej listy, wygrywa dokumentacja obrazu przypiętego w tym numerze, a specyfikacja jest poprawiana w tym samym scaleniu.
 
 Port na hoście laptopa: `9092`. Na maszynie port nie jest publikowany na `0.0.0.0`. Zostaje w sieci compose. Tunel nie dostaje 9092.
 
@@ -76,7 +76,12 @@ Admin client pobiera metadata `learning.catalog` i oczekuje trzech partycji. Pr�
 | `learning.catalog` | 3 | delete, zwykła retencja |
 | `learning.integration` | 3 | compact |
 | `learning.catalog.dlq` | 1 | delete |
-| pozostałe z słownika | jak w słowniku | delete, dopóki ich numer nie powie inaczej |
+| `news.articles` | 1 | delete |
+| `identity.registration` | 1 | delete |
+| `learning.enrollment` | 1 | delete |
+| `cv.sections` | 1 | delete |
+| `contact.integration` | 1 | delete |
+| `audit.events` | 1 | delete |
 
 `audit.events` ma jedną partycję, bo porządek audytu per encja i tak trzyma klucz, a wolumen jest mały.
 
