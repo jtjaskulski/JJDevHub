@@ -2,9 +2,12 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\service-defaults\JJDevHub.ServiceDefaults\JJDevHub.ServiceDefaults.csproj" />
+    <ProjectReference Include="..\..\shared\JJDevHub.Auth\JJDevHub.Auth.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="Microsoft.Extensions.ServiceDiscovery.Yarp" />
     <PackageReference Include="Yarp.ReverseProxy" />
   </ItemGroup>

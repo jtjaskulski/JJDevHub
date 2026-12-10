@@ -15,7 +15,7 @@ namespace Learning.Infrastructure.Read
                    payload->>'titleEn' AS "TitleEn",
                    visibility AS "Visibility"
             FROM catalog_document
-            WHERE kind = 'course' AND visibility = @visibility
+            WHERE kind = 'course' AND visibility = ANY(@visibilities)
             ORDER BY slug;
             """;
 
@@ -28,7 +28,7 @@ namespace Learning.Infrastructure.Read
                    visibility AS "Visibility",
                    version AS "Version"
             FROM catalog_document
-            WHERE kind = 'course' AND slug = @slug AND visibility = @visibility;
+            WHERE kind = 'course' AND slug = @slug AND visibility = ANY(@visibilities);
             """;
 
         private const string LessonSql =
@@ -44,7 +44,7 @@ namespace Learning.Infrastructure.Read
                    version AS "Version",
                    payload->>'level' AS "Level"
             FROM catalog_document
-            WHERE kind = 'lesson' AND slug = @slug AND visibility = @visibility;
+            WHERE kind = 'lesson' AND slug = @slug AND visibility = ANY(@visibilities);
             """;
 
         public async Task<IReadOnlyList<CourseListItem>> ListCoursesAsync(
@@ -52,9 +52,9 @@ namespace Learning.Infrastructure.Read
             ContentLanguage language,
             CancellationToken cancellationToken)
         {
-            string visibility = VisibilityOf(scope);
+            string[] visibilities = VisibilityScopeValues.Of(scope);
             await using NpgsqlConnection connection = await dataSource.OpenConnectionAsync(cancellationToken);
-            var definition = new CommandDefinition(ListCoursesSql, new { visibility }, cancellationToken: cancellationToken);
+            var definition = new CommandDefinition(ListCoursesSql, new { visibilities }, cancellationToken: cancellationToken);
             IEnumerable<CourseRow> rows = await connection.QueryAsync<CourseRow>(definition);
             var items = new List<CourseListItem>();
             foreach (CourseRow row in rows)
@@ -116,21 +116,10 @@ namespace Learning.Infrastructure.Read
             CancellationToken cancellationToken)
             where T : class
         {
-            string visibility = VisibilityOf(scope);
+            string[] visibilities = VisibilityScopeValues.Of(scope);
             await using NpgsqlConnection connection = await dataSource.OpenConnectionAsync(cancellationToken);
-            var definition = new CommandDefinition(sql, new { slug, visibility }, cancellationToken: cancellationToken);
+            var definition = new CommandDefinition(sql, new { slug, visibilities }, cancellationToken: cancellationToken);
             return await connection.QuerySingleOrDefaultAsync<T>(definition);
-        }
-
-        private static string VisibilityOf(VisibilityScope scope)
-        {
-            switch (scope)
-            {
-                case VisibilityScope.Public:
-                    return "public";
-                default:
-                    throw new InvalidOperationException("learning.visibility.unknown");
-            }
         }
 
         private static string Text(string? polish, string? english, ContentLanguage language)

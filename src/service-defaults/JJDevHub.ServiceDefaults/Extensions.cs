@@ -61,11 +61,11 @@ public static class Extensions
             }
         });
 
-        app.MapHealthChecks(ReadyPath);
+        app.MapHealthChecks(ReadyPath).AllowAnonymous();
         app.MapHealthChecks(LivePath, new HealthCheckOptions
         {
             Predicate = static check => check.Tags.Contains("live"),
-        });
+        }).AllowAnonymous();
 
         return app;
     }

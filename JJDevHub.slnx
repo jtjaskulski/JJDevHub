@@ -26,6 +26,7 @@
   </Folder>
   <Folder Name="/src/shared/">
     <Project Path="src/shared/JJDevHub.Shared.Kernel/JJDevHub.Shared.Kernel.csproj" />
+    <Project Path="src/shared/JJDevHub.Auth/JJDevHub.Auth.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Identity.Api.Tests/Identity.Api.Tests.csproj" />
@@ -34,6 +35,7 @@
     <Project Path="tests/Identity.Infrastructure.Tests/Identity.Infrastructure.Tests.csproj" />
     <Project Path="tests/JJDevHub.Gateway.Tests/JJDevHub.Gateway.Tests.csproj" />
     <Project Path="tests/JJDevHub.Integration.Tests/JJDevHub.Integration.Tests.csproj" />
+    <Project Path="tests/JJDevHub.Testing/JJDevHub.Testing.csproj" />
     <Project Path="tests/JJDevHub.ServiceDefaults.Tests/JJDevHub.ServiceDefaults.Tests.csproj" />
     <Project Path="tests/JJDevHub.Shared.Kernel.Tests/JJDevHub.Shared.Kernel.Tests.csproj" />
     <Project Path="tests/Learning.Api.Tests/Learning.Api.Tests.csproj" />

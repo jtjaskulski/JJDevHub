@@ -100,7 +100,7 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 | `Aspire.Hosting.Redis` | 13.6.5 | MIT | cache, faza klastra |
 | `Aspire.StackExchange.Redis` | z linii 13.6.5 | MIT | cache, faza klastra |
 
-`Microsoft.Bcl.Cryptography` 10.0.16 jest bezpośrednią referencją Identity, bo OpenIddict wciąga 10.0.2, a ta wersja ma poradnik GHSA-jhxf-6qff-p2jg. Zostajemy na linii 10.0, nie na 11.
+`Microsoft.Bcl.Cryptography` 10.0.16 jest bezpośrednią referencją Identity, Learning, bramy i helpera testów JWT, bo OpenIddict i `JwtBearer` wciągają 10.0.2, a ta wersja ma poradnik GHSA-jhxf-6qff-p2jg. Zostajemy na linii 10.0, nie na 11.
 
 Probe Kafki nie bierze paczki `AspNetCore.HealthChecks.Kafka`. Check tej paczki w wersji 9.0.0 publikuje wiadomość na topic, a broker nie tworzy topiców sam. Sprawdzenie w Learning czyta metadata bootstrap servers, timeout wynosi dwie sekundy i nie wysyła rekordu.
 

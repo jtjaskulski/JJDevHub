@@ -10,29 +10,36 @@ namespace Learning.Application.UseCases.Handlers
         IStudentProgressStore progress,
         ILessonRepository lessons,
         IUnitOfWork unitOfWork,
-        TimeProvider clock)
+        TimeProvider clock,
+        ICurrentActor actor)
     {
         public async Task<Result<LessonCompletion>> HandleAsync(CompleteLessonCommand command, CancellationToken cancellationToken)
         {
-            if (string.IsNullOrWhiteSpace(command.StudentId))
+            if (string.IsNullOrWhiteSpace(actor.Name))
             {
                 return Result<LessonCompletion>.Fail(ResultErrorKind.Invalid, "learning.student.missing");
             }
 
+            if (!actor.IsStudent)
+            {
+                return Result<LessonCompletion>.Fail(ResultErrorKind.Forbidden, "learning.student.required");
+            }
+
+            string studentId = actor.Name;
             Lesson? lesson = await lessons.GetBySlugAsync(command.LessonSlug, cancellationToken);
             if (lesson is null)
             {
                 return Result<LessonCompletion>.Fail(ResultErrorKind.NotFound, "learning.lesson.missing");
             }
 
-            StudentProgress? existing = await progress.GetAsync(command.StudentId, lesson.Slug.Value, cancellationToken);
+            StudentProgress? existing = await progress.GetAsync(studentId, lesson.Slug.Value, cancellationToken);
             if (existing is not null)
             {
                 return await ReplayAsync(existing, cancellationToken);
             }
 
             StudentProgress created = StudentProgress.Complete(
-                command.StudentId,
+                studentId,
                 lesson.Slug,
                 Microseconds(clock.GetUtcNow()));
             await progress.AddAsync(created, cancellationToken);
@@ -42,7 +49,7 @@ namespace Learning.Application.UseCases.Handlers
             }
             catch (UniqueProgressException)
             {
-                return await ReadWinnerAsync(command.StudentId, lesson.Slug.Value, cancellationToken);
+                return await ReadWinnerAsync(studentId, lesson.Slug.Value, cancellationToken);
             }
 
             return Result<LessonCompletion>.Ok(new LessonCompletion(created.CompletedAt, true));

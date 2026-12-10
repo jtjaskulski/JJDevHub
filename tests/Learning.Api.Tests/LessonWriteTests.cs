@@ -1,6 +1,10 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+
+using JJDevHub.Auth;
+using JJDevHub.Testing;
 
 using Learning.Domain;
 
@@ -19,6 +23,7 @@ namespace Learning.Api.Tests
             await factory.AddLessonAsync(lesson, cancellationToken);
             using HttpClient client = factory.CreateClient();
             using var request = new HttpRequestMessage(HttpMethod.Put, "/lessons/intro");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", JwksStub.Shared.Issue(AuthRules.Owner, "owner"));
             request.Content = JsonContent.Create(new
             {
                 titlePl = "Nowa",
@@ -48,6 +53,7 @@ namespace Learning.Api.Tests
             await using var factory = new LearningApiFactory();
             using HttpClient client = factory.CreateClient();
             using var request = new HttpRequestMessage(HttpMethod.Post, "/lessons/intro/completion");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", JwksStub.Shared.Issue(AuthRules.Student, "   "));
             request.Content = JsonContent.Create(new { studentId = "   " });
 
             using HttpResponseMessage response = await client.SendAsync(request, cancellationToken);
@@ -81,15 +87,17 @@ namespace Learning.Api.Tests
         }
 
         [Fact]
-        public async Task Complete_when_writes_disabled_returns_404()
+        public async Task Complete_without_token_returns_401()
         {
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
-            await using var factory = new LearningApiFactory(writesEnabled: false);
+            await using var factory = new LearningApiFactory();
             using HttpClient client = factory.CreateClient();
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/lessons/intro/completion");
+            request.Content = JsonContent.Create(new { studentId = "student" });
 
-            using HttpResponseMessage response = await client.SendAsync(Completion(), cancellationToken);
+            using HttpResponseMessage response = await client.SendAsync(request, cancellationToken);
 
-            response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+            response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
         }
 
         [Fact]
@@ -100,6 +108,7 @@ namespace Learning.Api.Tests
             using HttpClient client = factory.CreateClient();
             using var request = new HttpRequestMessage(HttpMethod.Post, "/technologies");
             request.Headers.TryAddWithoutValidation("Idempotency-Key", "tech-1");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", JwksStub.Shared.Issue(AuthRules.Owner, "owner"));
             request.Content = JsonContent.Create(new
             {
                 slug = "dotnet",
@@ -118,6 +127,7 @@ namespace Learning.Api.Tests
         private static HttpRequestMessage Completion()
         {
             var request = new HttpRequestMessage(HttpMethod.Post, "/lessons/intro/completion");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", JwksStub.Shared.Issue(AuthRules.Student, "student"));
             request.Content = JsonContent.Create(new { studentId = "student" });
             return request;
         }

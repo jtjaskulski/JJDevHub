@@ -9,10 +9,16 @@ namespace Learning.Application.UseCases.Handlers
     public sealed class PublishCategoryHandler(
         ICategoryRepository categories,
         IUnitOfWork unitOfWork,
-        TimeProvider clock)
+        TimeProvider clock,
+        ICurrentActor actor)
     {
         public async Task<Result<Guid>> HandleAsync(PublishCategoryCommand command, CancellationToken cancellationToken)
         {
+            if (!actor.IsOwner)
+            {
+                return Result<Guid>.Fail(ResultErrorKind.Forbidden, "learning.owner.required");
+            }
+
             Result<Category> published = ToCategory(command);
             if (!published.IsSuccess)
             {

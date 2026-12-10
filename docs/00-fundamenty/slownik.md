@@ -71,6 +71,7 @@ Usługa z domeną ma projekty `Domain`, `Application`, `Infrastructure`, `Api`, 
 | Nazwa | Ścieżka |
 | --- | --- |
 | `JJDevHub.Shared.Kernel` | `src/shared/JJDevHub.Shared.Kernel` |
+| `JJDevHub.Auth` | `src/shared/JJDevHub.Auth`, nazwy polityk `owner` i `student` |
 | `JJDevHub.ServiceDefaults` | `src/service-defaults/JJDevHub.ServiceDefaults` |
 | `JJDevHub.AppHost` | `src/apphost/JJDevHub.AppHost` |
 | `JJDevHub.Gateway` | `src/gateway/JJDevHub.Gateway` |

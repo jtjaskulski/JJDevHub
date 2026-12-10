@@ -19,6 +19,8 @@
   <data name="learning.lesson.not_found" xml:space="preserve"><value>Lekcja nie istnieje.</value></data>
   <data name="learning.lesson.level_unknown" xml:space="preserve"><value>Poziom lekcji jest nieznany.</value></data>
   <data name="learning.student.missing" xml:space="preserve"><value>Brakuje studenta.</value></data>
+  <data name="learning.student.required" xml:space="preserve"><value>Ukończenie wymaga studenta.</value></data>
+  <data name="learning.owner.required" xml:space="preserve"><value>Zapis wymaga właściciela.</value></data>
   <data name="learning.version.conflict" xml:space="preserve"><value>Wersja się rozjechała.</value></data>
   <data name="learning.idempotency.required" xml:space="preserve"><value>Brakuje klucza idempotencji.</value></data>
   <data name="learning.idempotency.mismatch" xml:space="preserve"><value>Ciało nie pasuje do klucza idempotencji.</value></data>

@@ -1,5 +1,6 @@
 using JJDevHub.Shared.Kernel;
 
+using Learning.Api.Auth;
 using Learning.Application.Ports;
 using Learning.Application.ReadModels;
 using Learning.Application.UseCases.Commands;
@@ -24,8 +25,8 @@ namespace Learning.Api.Endpoints
 
         public static void MapRead(IEndpointRouteBuilder endpoints)
         {
-            endpoints.MapGet("/courses", ListAsync);
-            endpoints.MapGet("/courses/{slug}", ReadAsync);
+            endpoints.MapGet("/courses", ListAsync).AllowAnonymous();
+            endpoints.MapGet("/courses/{slug}", ReadAsync).AllowAnonymous();
         }
 
         private static async Task<IResult> PublishAsync(
@@ -87,11 +88,12 @@ namespace Learning.Api.Endpoints
 
         private static async Task<IResult> ListAsync(
             [FromServices] IReadQueries read,
+            ICurrentActor actor,
             HttpContext httpContext,
             CancellationToken cancellationToken)
         {
             IReadOnlyList<CourseListItem> courses = await read.ListCoursesAsync(
-                VisibilityScope.Public,
+                ActorScope.Of(actor),
                 RequestLanguage.Read(httpContext.Request.Headers.AcceptLanguage.ToString()),
                 cancellationToken);
             return Results.Ok(courses);
@@ -100,12 +102,13 @@ namespace Learning.Api.Endpoints
         private static async Task<IResult> ReadAsync(
             string slug,
             [FromServices] IReadQueries read,
+            ICurrentActor actor,
             HttpContext httpContext,
             CancellationToken cancellationToken)
         {
             (CourseDetail Detail, int Version)? course = await read.FindCourseAsync(
                 slug,
-                VisibilityScope.Public,
+                ActorScope.Of(actor),
                 RequestLanguage.Read(httpContext.Request.Headers.AcceptLanguage.ToString()),
                 cancellationToken);
             if (course is null)

@@ -1,4 +1,5 @@
 using JJDevHub.Shared.Kernel;
+using JJDevHub.Testing;
 
 using Learning.Application;
 using Learning.Application.Ports;
@@ -18,8 +19,6 @@ namespace Learning.Api.Tests
     {
         private readonly bool _exposeAll;
 
-        private readonly bool _writesEnabled;
-
         private readonly LessonRepository _lessons = new();
 
         private readonly ProgressStore _progress = new();
@@ -36,10 +35,19 @@ namespace Learning.Api.Tests
 
         private readonly MemoryReadQueries _read = new();
 
-        public LearningApiFactory(bool exposeAll = false, bool writesEnabled = true)
+        public LearningApiFactory(bool exposeAll = false)
         {
             _exposeAll = exposeAll;
-            _writesEnabled = writesEnabled;
+        }
+
+        public bool HasProgress(string studentId, string lessonSlug)
+        {
+            return _progress.Contains(studentId, lessonSlug);
+        }
+
+        public void AllowTechnology(string slug)
+        {
+            _technologies.Allow(slug);
         }
 
         public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 11, 27, 18, 0, 0, TimeSpan.Zero));
@@ -98,8 +106,8 @@ namespace Learning.Api.Tests
                 "ConnectionStrings:learning-write",
                 "Host=127.0.0.1;Port=1;Database=learning_write;Username=learning;Password=learning");
             builder.UseSetting("Learning:MigrateOnStartup", "false");
-            builder.UseSetting("Learning:WritesEnabled", _writesEnabled ? "true" : "false");
             builder.UseSetting("Learning:ExposeAll", _exposeAll ? "true" : "false");
+            builder.UseSetting("Auth:Authority", JwksStub.Shared.Authority);
             builder.ConfigureTestServices(services =>
             {
                 services.RemoveAll<ILessonRepository>();
@@ -159,6 +167,11 @@ namespace Learning.Api.Tests
                 _items.Add((progress.StudentId, progress.LessonSlug.Value), progress);
                 return Task.CompletedTask;
             }
+
+            public bool Contains(string studentId, string lessonSlug)
+            {
+                return _items.ContainsKey((studentId, lessonSlug));
+            }
         }
 
         private sealed class CategoryRepository : ICategoryRepository
@@ -178,16 +191,42 @@ namespace Learning.Api.Tests
 
         private sealed class TechnologyRepository : ITechnologyRepository
         {
+            private readonly HashSet<string> _allowed = [];
+
+            public void Allow(string slug)
+            {
+                _allowed.Add(slug);
+            }
+
             public Task AddAsync(Technology technology, CancellationToken cancellationToken)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                _allowed.Add(technology.Slug.Value);
                 return Task.CompletedTask;
             }
 
             public Task<Technology?> GetBySlugAsync(string slug, CancellationToken cancellationToken)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                return Task.FromResult<Technology?>(null);
+                if (!_allowed.Contains(slug))
+                {
+                    return Task.FromResult<Technology?>(null);
+                }
+
+                Result<Slug> technologySlug = Slug.Create(slug);
+                Result<Slug> categorySlug = Slug.Create("languages");
+                Result<LocalizedText> name = LocalizedText.Create("C#", "C#");
+                if (!technologySlug.IsSuccess || !categorySlug.IsSuccess || !name.IsSuccess)
+                {
+                    return Task.FromResult<Technology?>(null);
+                }
+
+                Result<Technology> published = Technology.Publish(
+                    technologySlug.Value,
+                    name.Value,
+                    categorySlug.Value,
+                    TimeProvider.System);
+                return Task.FromResult(published.IsSuccess ? published.Value : null);
             }
         }
 

@@ -1,7 +1,10 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 
+using JJDevHub.Auth;
 using JJDevHub.Shared.Kernel;
+using JJDevHub.Testing;
 
 using Learning.Domain;
 
@@ -19,7 +22,7 @@ namespace Learning.Api.Tests
             var courses = new MemoryCourseRepository();
             var unitOfWork = new MemoryUnitOfWork();
             await courses.AddAsync(course, cancellationToken);
-            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork, true);
+            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork);
             using HttpClient client = factory.CreateClient();
 
             using HttpResponseMessage response = await client.SendAsync(Revise("Nowe", "New", null), cancellationToken);
@@ -38,7 +41,7 @@ namespace Learning.Api.Tests
             var courses = new MemoryCourseRepository();
             var unitOfWork = new MemoryUnitOfWork();
             await courses.AddAsync(course, cancellationToken);
-            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork, true);
+            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork);
             using HttpClient client = factory.CreateClient();
 
             using HttpResponseMessage response = await client.SendAsync(Revise("Nowe", "New", "\"v9\""), cancellationToken);
@@ -71,6 +74,7 @@ namespace Learning.Api.Tests
         private static HttpRequestMessage Revise(string titlePl, string titleEn, string? ifMatch)
         {
             var request = new HttpRequestMessage(HttpMethod.Put, "/courses/basics");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", JwksStub.Shared.Issue(AuthRules.Owner, "owner"));
             request.Content = new StringContent(
                 "{\"titlePl\":\"" + titlePl + "\",\"titleEn\":\"" + titleEn + "\"}",
                 Encoding.UTF8,

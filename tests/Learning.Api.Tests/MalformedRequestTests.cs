@@ -1,6 +1,10 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+
+using JJDevHub.Auth;
+using JJDevHub.Testing;
 
 using Shouldly;
 
@@ -18,7 +22,7 @@ namespace Learning.Api.Tests
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
             var courses = new MemoryCourseRepository();
             var unitOfWork = new MemoryUnitOfWork();
-            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork, true);
+            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork);
             using HttpClient client = factory.CreateClient();
 
             using HttpResponseMessage generated = await client.SendAsync(Malformed(null), cancellationToken);
@@ -47,7 +51,7 @@ namespace Learning.Api.Tests
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
             var courses = new MemoryCourseRepository();
             var unitOfWork = new MemoryUnitOfWork();
-            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork, true, "Production");
+            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork, "Production");
             using HttpClient client = factory.CreateClient();
 
             using HttpResponseMessage response = await client.SendAsync(Malformed(null), cancellationToken);
@@ -67,7 +71,7 @@ namespace Learning.Api.Tests
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
             var courses = new MemoryCourseRepository();
             var unitOfWork = new MemoryUnitOfWork();
-            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork, true, "Production");
+            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork, "Production");
             using HttpClient client = factory.CreateClient();
 
             using HttpResponseMessage response = await client.SendAsync(Course(MissingTitleJson, "missing-title"), cancellationToken);
@@ -85,7 +89,7 @@ namespace Learning.Api.Tests
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
             var courses = new MemoryCourseRepository();
             var unitOfWork = new MemoryUnitOfWork();
-            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork, true, "Production");
+            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork, "Production");
             using HttpClient client = factory.CreateClient();
 
             using HttpResponseMessage response = await client.SendAsync(Course(NullTitleJson, "null-title"), cancellationToken);
@@ -96,27 +100,31 @@ namespace Learning.Api.Tests
         }
 
         [Fact]
-        public async Task Malformed_json_when_writes_disabled_returns_404()
+        public async Task Malformed_json_without_token_returns_401()
         {
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
             var courses = new MemoryCourseRepository();
             var unitOfWork = new MemoryUnitOfWork();
-            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork, false);
+            await using LearningApplicationFactory factory = LearningApplicationFactory.InMemory(courses, unitOfWork);
             using HttpClient client = factory.CreateClient();
 
-            using HttpResponseMessage response = await client.SendAsync(Malformed(null), cancellationToken);
+            using HttpResponseMessage response = await client.SendAsync(Malformed(null, owner: false), cancellationToken);
             string body = await response.Content.ReadAsStringAsync(cancellationToken);
 
-            response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+            response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
             body.ShouldBe("");
             courses.Count.ShouldBe(0);
             unitOfWork.Saves.ShouldBe(0);
         }
 
-        private static HttpRequestMessage Malformed(string? correlationId)
+        private static HttpRequestMessage Malformed(string? correlationId, bool owner = true)
         {
             var request = new HttpRequestMessage(HttpMethod.Post, "/courses");
             request.Headers.TryAddWithoutValidation("Idempotency-Key", "malformed-1");
+            if (owner)
+            {
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", JwksStub.Shared.Issue(AuthRules.Owner, "owner"));
+            }
             if (correlationId is not null)
             {
                 request.Headers.TryAddWithoutValidation("X-Correlation-Id", correlationId);
@@ -130,6 +138,7 @@ namespace Learning.Api.Tests
         {
             var request = new HttpRequestMessage(HttpMethod.Post, "/courses");
             request.Headers.TryAddWithoutValidation("Idempotency-Key", key);
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", JwksStub.Shared.Issue(AuthRules.Owner, "owner"));
             request.Content = new StringContent(json, Encoding.UTF8, "application/json");
             return request;
         }

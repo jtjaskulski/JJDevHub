@@ -31,7 +31,7 @@ namespace Learning.Application.Tests
             var unitOfWork = new SaveObservingUnitOfWork(outbox);
             var correlation = new StaticCorrelation("correlation-from-the-port");
             await technologies.AddAsync(PublishedTechnology(), CancellationToken.None);
-            var handler = new PublishCourseHandler(courses, technologies, unitOfWork, Clock(), outbox, correlation);
+            var handler = new PublishCourseHandler(courses, technologies, unitOfWork, Clock(), outbox, correlation, CatalogActor.Owner);
             using var activity = new Activity("learning-outbox");
             activity.Start();
 
@@ -75,7 +75,7 @@ namespace Learning.Application.Tests
                 unitOfWork,
                 Clock(),
                 outbox,
-                new FixedCorrelationId());
+                new FixedCorrelationId(), CatalogActor.Owner);
 
             Result<Guid> published = await handler.HandleAsync(
                 new PublishCourseCommand("bad slug", "dotnet", "Podstawy", "Basics", "public"),
@@ -102,7 +102,8 @@ namespace Learning.Application.Tests
                 unitOfWork,
                 Clock(),
                 outbox,
-                new StaticCorrelation("correlation-from-the-port"));
+                new StaticCorrelation("correlation-from-the-port"),
+                CatalogActor.Owner);
 
             Result<Guid> published = await handler.HandleAsync(
                 new PublishTechnologyCommand("dotnet", "languages", "C#", "C#"),
@@ -140,7 +141,7 @@ namespace Learning.Application.Tests
                 unitOfWork,
                 Clock(),
                 outbox,
-                new FixedCorrelationId());
+                new FixedCorrelationId(), CatalogActor.Owner);
 
             Result<Guid> published = await handler.HandleAsync(
                 new PublishLessonCommand("intro", "basics", "Wstęp", "Intro", "# Tytuł", "# Title", "public", 0, null),
@@ -174,7 +175,7 @@ namespace Learning.Application.Tests
                 unitOfWork,
                 Clock(),
                 outbox,
-                new FixedCorrelationId());
+                new FixedCorrelationId(), CatalogActor.Owner);
 
             Result<Guid> published = await handler.HandleAsync(
                 new PublishLessonCommand("rdzen", "basics", "Rdzeń", "Core", "# Rdzeń", "# Core", "public", 1, "core"),
@@ -201,7 +202,7 @@ namespace Learning.Application.Tests
                 unitOfWork,
                 Clock(),
                 outbox,
-                new FixedCorrelationId());
+                new FixedCorrelationId(), CatalogActor.Owner);
 
             Result<Guid> published = await handler.HandleAsync(
                 new PublishLessonCommand("wstep", "basics", "Wstęp", "Intro", "# Wstęp", "# Intro", "public", 4, "intro"),
@@ -227,7 +228,7 @@ namespace Learning.Application.Tests
                 unitOfWork,
                 Clock(),
                 outbox,
-                new FixedCorrelationId());
+                new FixedCorrelationId(), CatalogActor.Owner);
 
             Result<Guid> published = await handler.HandleAsync(
                 new PublishLessonCommand("petla", "basics", "Pętla", "Loop", "# Pętla", "# Loop", "public", 2, "   "),
@@ -253,7 +254,7 @@ namespace Learning.Application.Tests
                 unitOfWork,
                 Clock(),
                 outbox,
-                new FixedCorrelationId());
+                new FixedCorrelationId(), CatalogActor.Owner);
 
             Result<Guid> published = await handler.HandleAsync(
                 new PublishLessonCommand("rdzen", "basics", "Rdzeń", "Core", "# Rdzeń", "# Core", "public", 1, "Intro"),
@@ -274,7 +275,7 @@ namespace Learning.Application.Tests
             var outbox = new RecordingOutbox();
             var unitOfWork = new SaveObservingUnitOfWork(outbox);
             await lessons.AddAsync(PublishedLesson(), CancellationToken.None);
-            var handler = new ReviseLessonHandler(lessons, unitOfWork, outbox, Clock(), new FixedCorrelationId());
+            var handler = new ReviseLessonHandler(lessons, unitOfWork, outbox, Clock(), new FixedCorrelationId(), CatalogActor.Owner);
 
             Result<int> revised = await handler.HandleAsync(
                 new ReviseLessonCommand("intro", 1, "Nowa", "New", "# Nowe", "# New", "students", 3, null),

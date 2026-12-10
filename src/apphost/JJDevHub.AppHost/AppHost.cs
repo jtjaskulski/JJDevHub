@@ -142,7 +142,7 @@ IResourceBuilder<IResourceWithConnectionString> identityWrite = builder.AddConne
     ReferenceExpression.Create(
         $"Host={postgres.Resource.Host};Port={postgres.Resource.Port};Username=identity_write_owner;Password={identityWritePassword};Database=identity_write"));
 
-builder.AddProject<Projects.Learning_Api>(learningName)
+IResourceBuilder<ProjectResource> learningApi = builder.AddProject<Projects.Learning_Api>(learningName)
     .WithReference(learningWrite)
     .WithReference(learningRead)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
@@ -181,17 +181,22 @@ builder.AddProject<Projects.Learning_Projector>(learningProjectorName)
     .WaitForCompletion(kafkaInit)
     .PublishAsDockerFile(container => ConfigureProjectorImage(container));
 
-builder.AddProject<Projects.Identity_Api>(identityName)
+IResourceBuilder<ProjectResource> identityApi = builder.AddProject<Projects.Identity_Api>(identityName)
     .WithReference(identityWrite)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
     .WithEnvironment("OTEL_SERVICE_NAME", identityName)
     .WaitFor(postgres)
     .PublishAsDockerFile(container => ConfigureIdentityImage(container));
 
-builder.AddProject<Projects.JJDevHub_Gateway>(gatewayName)
+IResourceBuilder<ProjectResource> gatewayApi = builder.AddProject<Projects.JJDevHub_Gateway>(gatewayName)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
     .WithEnvironment("OTEL_SERVICE_NAME", gatewayName)
     .PublishAsDockerFile(container => ConfigureGatewayImage(container));
+
+learningApi.WithEnvironment("Auth__Authority", identityApi.GetEndpoint("http"));
+identityApi.WithEnvironment("Auth__Authority", identityApi.GetEndpoint("http"));
+identityApi.WithEnvironment("Auth__Issuer", identityApi.GetEndpoint("http"));
+gatewayApi.WithEnvironment("Auth__Authority", identityApi.GetEndpoint("http"));
 
 await builder.Build().RunAsync();
 
@@ -255,6 +260,7 @@ void BindLearningOnCompose(DockerComposeServiceResource resource, Service servic
     service.Environment["SERVICE_VERSION"] = serviceVersion.AsEnvironmentPlaceholder(resource);
     service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = OtelEndpoint();
     service.Environment["OTEL_EXPORTER_OTLP_PROTOCOL"] = "grpc";
+    service.Environment["Auth__Authority"] = "http://" + identityName;
     service.DependsOn[telemetryName] = new ServiceDependency { Condition = "service_started" };
     service.DependsOn["postgres"] = new ServiceDependency { Condition = "service_started" };
     if (!migrate)
@@ -369,6 +375,8 @@ void BindIdentityOnCompose(DockerComposeServiceResource resource, Service servic
     service.Environment["SERVICE_VERSION"] = serviceVersion.AsEnvironmentPlaceholder(resource);
     service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = OtelEndpoint();
     service.Environment["OTEL_EXPORTER_OTLP_PROTOCOL"] = "grpc";
+    service.Environment["Auth__Authority"] = "http://" + identityName;
+    service.Environment["Auth__Issuer"] = "http://" + identityName;
     service.DependsOn[telemetryName] = new ServiceDependency { Condition = "service_started" };
     service.DependsOn["postgres"] = new ServiceDependency { Condition = "service_started" };
     MountReadOnly(service, "/etc/jjdevhub/identity-signing.pem", "/etc/jjdevhub/identity-signing.pem");
@@ -409,6 +417,7 @@ void BindGatewayOnLoopback(DockerComposeServiceResource resource, Service servic
     service.Environment["SERVICE_VERSION"] = serviceVersion.AsEnvironmentPlaceholder(resource);
     service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = OtelEndpoint();
     service.Environment["OTEL_EXPORTER_OTLP_PROTOCOL"] = "grpc";
+    service.Environment["Auth__Authority"] = "http://" + identityName;
     service.DependsOn[telemetryName] = new ServiceDependency { Condition = "service_started" };
 }
 

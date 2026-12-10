@@ -15,10 +15,16 @@ namespace Learning.Application.UseCases.Handlers
         IUnitOfWork unitOfWork,
         TimeProvider clock,
         IOutbox outbox,
-        ICorrelationId correlationId)
+        ICorrelationId correlationId,
+        ICurrentActor actor)
     {
         public async Task<Result<Guid>> HandleAsync(PublishTechnologyCommand command, CancellationToken cancellationToken)
         {
+            if (!actor.IsOwner)
+            {
+                return Result<Guid>.Fail(ResultErrorKind.Forbidden, "learning.owner.required");
+            }
+
             Category? category = await categories.GetBySlugAsync(command.CategorySlug, cancellationToken);
             if (category is null)
             {
