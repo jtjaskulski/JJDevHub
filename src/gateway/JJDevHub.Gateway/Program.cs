@@ -1,10 +1,12 @@
 using JJDevHub.Gateway.Auth;
+using JJDevHub.Gateway.Security;
 using JJDevHub.Gateway.Versions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
 GatewayAuth.Add(builder);
+GatewayHardening.Add(builder);
 
 builder.Services
     .AddReverseProxy()
@@ -22,6 +24,7 @@ builder.Services
 
 var app = builder.Build();
 
+GatewayHardening.Use(app);
 app.MapDefaultEndpoints();
 GatewayAuth.Use(app);
 
