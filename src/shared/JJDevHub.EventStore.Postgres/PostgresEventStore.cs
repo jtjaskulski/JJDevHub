@@ -43,7 +43,82 @@ namespace JJDevHub.EventStore.Postgres
             ORDER BY position ASC
             """;
 
+        public Task<Result> Append(
+            StreamKey streamId,
+            int expectedVersion,
+            IReadOnlyList<NewEvent> events,
+            CancellationToken cancellationToken)
+        {
+            return AppendOwned(streamId, expectedVersion, events, cancellationToken);
+        }
+
         public async Task<Result> Append(
+            NpgsqlConnection connection,
+            NpgsqlTransaction transaction,
+            StreamKey streamId,
+            int expectedVersion,
+            IReadOnlyList<NewEvent> events,
+            CancellationToken cancellationToken)
+        {
+            Result? rejected = StreamGuard.Reject(streamId, events);
+            if (rejected is Result failure)
+            {
+                return failure;
+            }
+
+            try
+            {
+                return await WriteAsync(connection, transaction, streamId, expectedVersion, events, cancellationToken);
+            }
+            catch (PostgresException exception) when (IsVersionConflict(exception))
+            {
+                return StreamGuard.VersionConflict();
+            }
+        }
+
+        public Task<Result<IReadOnlyList<StreamEvent>>> Read(
+            StreamKey streamId,
+            CancellationToken cancellationToken)
+        {
+            return ReadOwned(streamId, cancellationToken);
+        }
+
+        public async Task<Result<IReadOnlyList<StreamEvent>>> Read(
+            NpgsqlConnection connection,
+            NpgsqlTransaction? transaction,
+            StreamKey streamId,
+            CancellationToken cancellationToken)
+        {
+            Result? rejected = StreamGuard.RejectKey(streamId);
+            if (rejected is Result failure)
+            {
+                return Result<IReadOnlyList<StreamEvent>>.Fail(failure.Error);
+            }
+
+            await using var command = new NpgsqlCommand(ReadSql, connection, transaction);
+            command.Parameters.Add(new NpgsqlParameter("stream_id", streamId.Value));
+            return Result<IReadOnlyList<StreamEvent>>.Ok(await ReadStreamAsync(command, cancellationToken));
+        }
+
+        public Task<Result<IReadOnlyList<StoredEvent>>> ReadAfter(
+            long position,
+            CancellationToken cancellationToken)
+        {
+            return ReadAfterOwned(position, cancellationToken);
+        }
+
+        public async Task<Result<IReadOnlyList<StoredEvent>>> ReadAfter(
+            NpgsqlConnection connection,
+            NpgsqlTransaction? transaction,
+            long position,
+            CancellationToken cancellationToken)
+        {
+            await using var command = new NpgsqlCommand(ReadAfterSql, connection, transaction);
+            command.Parameters.Add(new NpgsqlParameter("position", position));
+            return Result<IReadOnlyList<StoredEvent>>.Ok(await ReadStoredAsync(command, cancellationToken));
+        }
+
+        private async Task<Result> AppendOwned(
             StreamKey streamId,
             int expectedVersion,
             IReadOnlyList<NewEvent> events,
@@ -58,43 +133,33 @@ namespace JJDevHub.EventStore.Postgres
             await using var connection = new NpgsqlConnection(Required());
             await connection.OpenAsync(cancellationToken);
             await using NpgsqlTransaction transaction = await connection.BeginTransactionAsync(cancellationToken);
-            try
-            {
-                return await WriteAsync(connection, transaction, streamId, expectedVersion, events, cancellationToken);
-            }
-            catch (PostgresException exception) when (IsVersionConflict(exception))
+            Result written = await Append(connection, transaction, streamId, expectedVersion, events, cancellationToken);
+            if (!written.IsSuccess)
             {
                 await transaction.RollbackAsync(cancellationToken);
-                return StreamGuard.VersionConflict();
+                return written;
             }
+
+            await transaction.CommitAsync(cancellationToken);
+            return written;
         }
 
-        public async Task<Result<IReadOnlyList<StreamEvent>>> Read(
+        private async Task<Result<IReadOnlyList<StreamEvent>>> ReadOwned(
             StreamKey streamId,
             CancellationToken cancellationToken)
         {
-            Result? rejected = StreamGuard.RejectKey(streamId);
-            if (rejected is Result failure)
-            {
-                return Result<IReadOnlyList<StreamEvent>>.Fail(failure.Error);
-            }
-
             await using var connection = new NpgsqlConnection(Required());
             await connection.OpenAsync(cancellationToken);
-            await using var command = new NpgsqlCommand(ReadSql, connection);
-            command.Parameters.Add(new NpgsqlParameter("stream_id", streamId.Value));
-            return Result<IReadOnlyList<StreamEvent>>.Ok(await ReadStreamAsync(command, cancellationToken));
+            return await Read(connection, null, streamId, cancellationToken);
         }
 
-        public async Task<Result<IReadOnlyList<StoredEvent>>> ReadAfter(
+        private async Task<Result<IReadOnlyList<StoredEvent>>> ReadAfterOwned(
             long position,
             CancellationToken cancellationToken)
         {
             await using var connection = new NpgsqlConnection(Required());
             await connection.OpenAsync(cancellationToken);
-            await using var command = new NpgsqlCommand(ReadAfterSql, connection);
-            command.Parameters.Add(new NpgsqlParameter("position", position));
-            return Result<IReadOnlyList<StoredEvent>>.Ok(await ReadStoredAsync(command, cancellationToken));
+            return await ReadAfter(connection, null, position, cancellationToken);
         }
 
         private static async Task<Result> WriteAsync(
@@ -108,7 +173,6 @@ namespace JJDevHub.EventStore.Postgres
             int current = await CurrentVersionAsync(connection, transaction, streamId.Value, cancellationToken);
             if (current != expectedVersion)
             {
-                await transaction.RollbackAsync(cancellationToken);
                 return StreamGuard.VersionConflict();
             }
 
@@ -118,7 +182,6 @@ namespace JJDevHub.EventStore.Postgres
                 await InsertAsync(connection, transaction, streamId.Value, version, events[index], cancellationToken);
             }
 
-            await transaction.CommitAsync(cancellationToken);
             return Result.Ok();
         }
 

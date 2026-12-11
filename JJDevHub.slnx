@@ -27,7 +27,13 @@
     <Project Path="src/services/Learning/Learning.Contracts/Learning.Contracts.csproj" />
   </Folder>
   <Folder Name="/src/services/News/">
+    <Project Path="src/services/News/News.Application/News.Application.csproj" />
     <Project Path="src/services/News/News.Domain/News.Domain.csproj" />
+    <Project Path="src/services/News/News.Api/News.Api.csproj" />
+    <Project Path="src/services/News/News.Infrastructure/News.Infrastructure.csproj" />
+    <Project Path="src/services/News/News.Contracts/News.Contracts.csproj" />
+    <Project Path="src/services/News/News.Relay/News.Relay.csproj" />
+    <Project Path="src/services/News/News.Projector/News.Projector.csproj" />
   </Folder>
   <Folder Name="/src/shared/">
     <Project Path="src/shared/JJDevHub.Shared.Kernel/JJDevHub.Shared.Kernel.csproj" />
@@ -56,5 +62,9 @@
     <Project Path="tests/Learning.Domain.Tests/Learning.Domain.Tests.csproj" />
     <Project Path="tests/Learning.Contracts.Tests/Learning.Contracts.Tests.csproj" />
     <Project Path="tests/News.Domain.Tests/News.Domain.Tests.csproj" />
+    <Project Path="tests/News.Application.Tests/News.Application.Tests.csproj" />
+    <Project Path="tests/News.Api.Tests/News.Api.Tests.csproj" />
+    <Project Path="tests/News.Relay.Tests/News.Relay.Tests.csproj" />
+    <Project Path="tests/News.Projector.Tests/News.Projector.Tests.csproj" />
   </Folder>
 </Solution>

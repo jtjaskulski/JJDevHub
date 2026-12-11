@@ -148,6 +148,7 @@ Broker ma jedną nazwę zasobu: `kafka`. `auto.create.topics.enable` jest wyłą
 | `learning.catalog` | slug | fakty katalogu, retention zwykła |
 | `learning.integration` | slug | kompaktowany, ostatni stan technologii i kursu |
 | `news.articles` | slug | fakty notatki |
+| `news.articles.dlq` | slug | wiadomość notatki, której projektor nie umie złożyć, jedna partycja, retencja zwykła |
 | `identity.registration` | identyfikator sagi | prośba rejestracji, bez wyniku |
 | `learning.enrollment` | identyfikator sagi | potwierdzenie albo odmowa zapisu studenta |
 | `cv.sections` | identyfikator sekcji | fakty sekcji CV, bez kompaktowania |
@@ -174,7 +175,7 @@ Nazwy faktów, które są stałe od numeru, który je wprowadza:
 | `contact.student-inquiry-received.v1` | Contact |
 | `contact.recruiter-inquiry-received.v1` | Contact |
 
-Nagłówki wiadomości: `message-id`, `message-type`, `schema-version`, `correlation-id`, `traceparent`, `producer`.
+Nagłówki wiadomości: `message-id`, `message-type`, `schema-version`, `correlation-id`, `traceparent`, `producer`. Notatka dokłada `stream-version`, wersję strumienia po dopisaniu.
 
 Grupy konsumentów: `<usługa>-projector`, a dla Contact dodatkowo `contact-sse` i `contact-push`.
 
