@@ -7,6 +7,7 @@ using JJDevHub.Auth;
 using JJDevHub.EventStore;
 using JJDevHub.Testing;
 
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -102,11 +103,33 @@ namespace News.Api.Tests
         }
 
         [Fact]
-        public async Task Article_routes_have_no_get()
+        public async Task Put_without_token_is_unauthorized()
+        {
+            await using NewsApiFactory factory = new();
+            HttpClient client = factory.CreateClient();
+            using var request = new HttpRequestMessage(HttpMethod.Put, "/articles/notatka");
+            request.Content = JsonContent.Create(new
+            {
+                titlePl = "Inny",
+                titleEn = "Other",
+                bodyPl = "# Tresc",
+                bodyEn = "# Body",
+                visibility = "students",
+            });
+
+            using HttpResponseMessage response = await client.SendAsync(request, TestContext.Current.CancellationToken);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+            factory.Store.Reads.ShouldBe(0);
+        }
+
+        [Fact]
+        public async Task Article_get_is_anonymous_and_writes_require_owner()
         {
             await using NewsApiFactory factory = new();
             EndpointDataSource source = factory.Services.GetRequiredService<EndpointDataSource>();
-            int articles = 0;
+            int gets = 0;
+            int writes = 0;
             foreach (Endpoint endpoint in source.Endpoints)
             {
                 if (endpoint is not RouteEndpoint route || route.RoutePattern.RawText is not string raw)
@@ -119,24 +142,66 @@ namespace News.Api.Tests
                     continue;
                 }
 
-                articles++;
                 HttpMethodMetadata? methods = endpoint.Metadata.GetMetadata<HttpMethodMetadata>();
                 methods.ShouldNotBeNull();
-                methods.HttpMethods.ShouldNotContain("GET");
+                if (methods.HttpMethods.Contains("GET"))
+                {
+                    gets++;
+                    endpoint.Metadata.GetMetadata<IAllowAnonymous>().ShouldNotBeNull();
+                    endpoint.Metadata.GetOrderedMetadata<IAuthorizeData>().ShouldBeEmpty();
+                    continue;
+                }
+
+                writes++;
+                IAuthorizeData? authorize = endpoint.Metadata.GetMetadata<IAuthorizeData>();
+                authorize.ShouldNotBeNull();
+                authorize.Policy.ShouldBe(AuthRules.Owner);
             }
 
-            articles.ShouldBeGreaterThan(0);
+            gets.ShouldBe(2);
+            writes.ShouldBe(3);
         }
 
         [Fact]
-        public void Write_host_does_not_open_the_read_database()
+        public void Read_queries_do_not_open_the_write_database()
         {
             string root = Root();
-            string api = File.ReadAllText(Path.Combine(root, "src", "services", "News", "News.Api", "Program.cs"));
             string projector = File.ReadAllText(Path.Combine(root, "src", "services", "News", "News.Projector", "Program.cs"));
-
-            api.ShouldNotContain("news-read");
             projector.ShouldNotContain("news-write");
+
+            string endpoints = File.ReadAllText(Path.Combine(root, "src", "services", "News", "News.Api", "Endpoints", "ArticleEndpoints.cs"));
+            endpoints.ShouldNotContain("IEventStore");
+
+            string queries = File.ReadAllText(Path.Combine(root, "src", "services", "News", "News.Infrastructure", "Read", "DapperArticleQueries.cs"));
+            queries.ShouldContain("ANY(@visibilities)");
+            queries.ShouldContain("article_document");
+            queries.ShouldNotContain("IEventStore");
+            queries.ShouldNotContain("stream_events");
+            queries.ShouldNotContain("news_write");
+            queries.ShouldNotContain("learning_read");
+            int list = queries.IndexOf("private const string ListSql", StringComparison.Ordinal);
+            int detail = queries.IndexOf("private const string DetailSql", StringComparison.Ordinal);
+            list.ShouldBeGreaterThanOrEqualTo(0);
+            detail.ShouldBeGreaterThan(list);
+            string listSql = queries[list..detail];
+            listSql.ShouldNotContain("bodyPl");
+            listSql.ShouldNotContain("bodyEn");
+
+            string[] handlers = ["CreateArticleHandler.cs", "ReviseArticleHandler.cs", "PublishArticleHandler.cs"];
+            foreach (string handler in handlers)
+            {
+                string source = File.ReadAllText(Path.Combine(
+                    root,
+                    "src",
+                    "services",
+                    "News",
+                    "News.Application",
+                    "UseCases",
+                    "Handlers",
+                    handler));
+                source.ShouldNotContain("article_document");
+                source.ShouldNotContain("news-read");
+            }
         }
 
         private static string Root()
@@ -215,6 +280,8 @@ namespace News.Api.Tests
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
             builder.UseSetting("News:Memory", "true");
+            builder.UseSetting("ConnectionStrings:news-write", "");
+            builder.UseSetting("ConnectionStrings:news-read", "");
             builder.UseSetting("Auth:Authority", JwksStub.Shared.Authority);
             builder.ConfigureTestServices(services =>
             {

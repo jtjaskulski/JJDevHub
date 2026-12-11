@@ -7,12 +7,15 @@ using News.Application;
 using News.Application.Ports;
 using News.Infrastructure;
 using News.Infrastructure.Persistence;
+using News.Infrastructure.Read;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 bool memory = builder.Configuration.GetValue("News:Memory", false);
 string? configuredWrite = builder.Configuration.GetConnectionString("news-write");
+string? configuredRead = builder.Configuration.GetConnectionString("news-read");
 string? writeConnection = null;
+string? readConnection = null;
 NewsAuth.Add(builder);
 builder.Services.AddNewsApplication();
 builder.Services.AddHttpContextAccessor();
@@ -32,8 +35,20 @@ if (!memory)
         throw new InvalidOperationException("Brak connection stringa news-write.");
     }
 
+    if (string.IsNullOrWhiteSpace(configuredRead))
+    {
+        throw new InvalidOperationException("Brak connection stringa news-read.");
+    }
+
     writeConnection = configuredWrite;
+    readConnection = configuredRead;
     builder.Services.AddNewsWrite(writeConnection);
+    builder.Services.AddNewsRead(readConnection);
+}
+else if (!string.IsNullOrWhiteSpace(configuredRead))
+{
+    readConnection = configuredRead;
+    builder.Services.AddNewsRead(readConnection);
 }
 
 WebApplication app = builder.Build();
@@ -41,6 +56,11 @@ if (writeConnection is not null)
 {
     await EventStoreSchema.ApplyAsync(writeConnection, CancellationToken.None);
     await NewsWriteSchema.ApplyAsync(writeConnection, CancellationToken.None);
+}
+
+if (readConnection is not null)
+{
+    await NewsReadSchema.ApplyAsync(readConnection, CancellationToken.None);
 }
 
 app.UseExceptionHandler();

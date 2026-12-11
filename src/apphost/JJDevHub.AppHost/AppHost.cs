@@ -218,6 +218,7 @@ builder.AddProject<Projects.Identity_Relay>("identity-relay")
 
 IResourceBuilder<ProjectResource> newsApi = builder.AddProject<Projects.News_Api>(newsName)
     .WithReference(newsWrite)
+    .WithReference(newsRead)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
     .WithEnvironment("OTEL_SERVICE_NAME", newsName)
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)

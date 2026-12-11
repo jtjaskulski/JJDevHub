@@ -12,12 +12,15 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Npgsql" />
     <PackageReference Include="Shouldly" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\services\News\News.Api\News.Api.csproj" />
+    <ProjectReference Include="..\..\src\shared\JJDevHub.Content\JJDevHub.Content.csproj" />
     <ProjectReference Include="..\..\src\services\News\News.Application\News.Application.csproj" />
     <ProjectReference Include="..\..\src\shared\JJDevHub.Auth\JJDevHub.Auth.csproj" />
     <ProjectReference Include="..\JJDevHub.Testing\JJDevHub.Testing.csproj" />
@@ -29,6 +32,10 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\deploy\postgres\001_databases.sql" Link="001_databases.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

@@ -7,9 +7,11 @@
     <ProjectReference Include="..\..\..\shared\JJDevHub.EventStore.Postgres\JJDevHub.EventStore.Postgres.csproj" />
     <ProjectReference Include="..\..\..\shared\JJDevHub.Audit\JJDevHub.Audit.csproj" />
     <ProjectReference Include="..\..\..\shared\JJDevHub.Shared.Kernel\JJDevHub.Shared.Kernel.csproj" />
+    <ProjectReference Include="..\..\..\shared\JJDevHub.Content\JJDevHub.Content.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Dapper" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     <PackageReference Include="Npgsql" />
   </ItemGroup>
