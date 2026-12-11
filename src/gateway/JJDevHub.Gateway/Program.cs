@@ -1,8 +1,12 @@
+using JJDevHub.Gateway.Auth;
+using JJDevHub.Gateway.Security;
 using JJDevHub.Gateway.Versions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
+GatewayAuth.Add(builder);
+GatewayHardening.Add(builder);
 
 builder.Services
     .AddReverseProxy()
@@ -20,13 +24,15 @@ builder.Services
 
 var app = builder.Build();
 
+GatewayHardening.Use(app);
 app.MapDefaultEndpoints();
+GatewayAuth.Use(app);
 
 app.MapGet("/version", (IConfiguration configuration) =>
 {
     string version = configuration["SERVICE_VERSION"] ?? "";
     return Results.Text(version);
-});
+}).AllowAnonymous();
 
 app.MapGet("/versions", async (
     IHttpClientFactory httpClientFactory,
@@ -36,9 +42,9 @@ app.MapGet("/versions", async (
     HttpClient httpClient = httpClientFactory.CreateClient(VersionReport.HttpClientName);
     VersionReport report = await VersionReport.CollectAsync(httpClient, configuration, cancellationToken);
     return Results.Ok(report);
-});
+}).AllowAnonymous();
 
-app.MapReverseProxy();
+app.MapReverseProxy().AllowAnonymous();
 
 app.Run();
 

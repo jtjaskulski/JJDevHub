@@ -71,6 +71,8 @@ Usługa z domeną ma projekty `Domain`, `Application`, `Infrastructure`, `Api`, 
 | Nazwa | Ścieżka |
 | --- | --- |
 | `JJDevHub.Shared.Kernel` | `src/shared/JJDevHub.Shared.Kernel` |
+| `JJDevHub.Auth` | `src/shared/JJDevHub.Auth`, nazwy polityk `owner` i `student` |
+| `JJDevHub.Audit` | `src/shared/JJDevHub.Audit` |
 | `JJDevHub.ServiceDefaults` | `src/service-defaults/JJDevHub.ServiceDefaults` |
 | `JJDevHub.AppHost` | `src/apphost/JJDevHub.AppHost` |
 | `JJDevHub.Gateway` | `src/gateway/JJDevHub.Gateway` |
@@ -151,6 +153,7 @@ Broker ma jedną nazwę zasobu: `kafka`. `auto.create.topics.enable` jest wyłą
 | `cv.sections` | identyfikator sekcji | fakty sekcji CV, bez kompaktowania |
 | `contact.integration` | identyfikator zapytania | dwa fakty push |
 | `audit.events` | identyfikator encji | skrót wpisu audytu, jedna partycja |
+| `learning.catalog.dlq` | slug | wiadomość katalogu, której konsument nie umie przetworzyć, jedna partycja, retencja zwykła |
 
 Nazwy faktów, które są stałe od numeru, który je wprowadza:
 
@@ -159,6 +162,7 @@ Nazwy faktów, które są stałe od numeru, który je wprowadza:
 | `learning.technology-published.v1` | Learning |
 | `learning.course-published.v1` | Learning |
 | `learning.lesson-published.v1` | Learning |
+| `learning.lesson-published.v2` | Learning |
 | `learning.lesson-revised.v1` | Learning |
 | `learning.integration-state.v1` | Learning, na temat kompaktowany |
 | `news.article-created.v1` | News |

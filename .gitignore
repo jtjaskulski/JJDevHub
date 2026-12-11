@@ -488,6 +488,7 @@ $RECYCLE.BIN/
 
 # JJDevHub
 aspire-output/
+*.pem
 *.env
 .env.*
 !.env.example

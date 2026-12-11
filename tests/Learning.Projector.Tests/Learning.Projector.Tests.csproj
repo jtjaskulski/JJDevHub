@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Confluent.Kafka" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Npgsql" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="Testcontainers.Kafka" />
+    <PackageReference Include="Testcontainers.PostgreSql" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\services\Learning\Learning.Contracts\Learning.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\services\Learning\Learning.Infrastructure\Learning.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\services\Learning\Learning.Projector\Learning.Projector.csproj" />
+    <ProjectReference Include="..\..\src\shared\JJDevHub.Shared.Kernel\JJDevHub.Shared.Kernel.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\deploy\postgres\001_databases.sql" Link="001_databases.sql" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\deploy\kafka\create-topics.sh" Link="create-topics.sh" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

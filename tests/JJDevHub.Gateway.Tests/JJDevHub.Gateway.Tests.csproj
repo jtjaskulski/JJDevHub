@@ -12,12 +12,15 @@
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Yarp.ReverseProxy" />
     <PackageReference Include="Shouldly" />
     <PackageReference Include="xunit.v3" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\gateway\JJDevHub.Gateway\JJDevHub.Gateway.csproj" />
+    <ProjectReference Include="..\..\src\shared\JJDevHub.Auth\JJDevHub.Auth.csproj" />
+    <ProjectReference Include="..\JJDevHub.Testing\JJDevHub.Testing.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -6,6 +6,46 @@ usage() {
   exit 2
 }
 
+validate_images() {
+  local path=$1
+  local line role project assembly base service extra
+  local count=0
+  while IFS= read -r line || [[ -n $line ]]; do
+    line=${line%$'\r'}
+    [[ -z $line ]] && continue
+    read -r role project assembly base service extra <<<"$line"
+    if [[ -z ${role:-} || -z ${project:-} || -z ${assembly:-} || -z ${base:-} || -z ${service:-} || -n ${extra:-} ]]; then
+      echo "zła linia obrazu" >&2
+      exit 1
+    fi
+    if [[ ! $role =~ ^[a-z][a-z0-9-]*$ || ! $service =~ ^[a-z][a-z0-9-]*$ ]]; then
+      echo "zła nazwa obrazu" >&2
+      exit 1
+    fi
+    if [[ ! $project =~ ^[A-Za-z0-9.]+$ || ! $assembly =~ ^[A-Za-z0-9.]+\.dll$ ]]; then
+      echo "zła nazwa projektu" >&2
+      exit 1
+    fi
+    if [[ ! $base =~ ^mcr\.microsoft\.com/dotnet/(aspnet|runtime):[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+      echo "zły obraz bazowy" >&2
+      exit 1
+    fi
+    if [[ $role == api && $base != mcr.microsoft.com/dotnet/aspnet:* ]]; then
+      echo "api nie jest na aspnet" >&2
+      exit 1
+    fi
+    if [[ $role != api && $base != mcr.microsoft.com/dotnet/runtime:* ]]; then
+      echo "worker nie jest na runtime" >&2
+      exit 1
+    fi
+    count=$((count + 1))
+  done <"$path"
+  if [[ $count -eq 0 ]]; then
+    echo "pusta lista obrazów" >&2
+    exit 1
+  fi
+}
+
 if [[ $# -lt 1 || $# -gt 2 ]]; then
   usage
 fi
@@ -31,7 +71,7 @@ if [[ ! -f $file ]]; then
 fi
 
 declare -A seen=()
-match=""
+matches=()
 while IFS= read -r line || [[ -n $line ]]; do
   line=${line%$'\r'}
   [[ -z $line ]] && continue
@@ -48,19 +88,38 @@ while IFS= read -r line || [[ -n $line ]]; do
     echo "zła nazwa obrazu: ${name}" >&2
     exit 1
   fi
-  if [[ -n ${seen[$name]:-} ]]; then
+  id="${name} ${project}"
+  if [[ -n ${seen[$id]:-} ]]; then
     echo "powtórzony komponent: ${name}" >&2
     exit 1
   fi
-  seen[$name]=1
+  seen[$id]=1
   if [[ $name == "$component" ]]; then
-    match=$line
+    matches+=("$line")
   fi
 done <"$file"
 
-if [[ -z $match ]]; then
+images=$root/deploy/components/${component}.txt
+if [[ ${#matches[@]} -eq 0 ]]; then
+  if [[ -f $images ]]; then
+    echo "plik obrazów bez wpisu komponentu: ${component}" >&2
+    exit 1
+  fi
   printf '%s\n' "component has no image yet"
   exit 0
 fi
 
-printf '%s\n' "$match"
+if [[ -f $images ]]; then
+  validate_images "$images"
+  listed=$(printf '%s\n' "${matches[@]}" | awk '{ print $2 }' | LC_ALL=C sort | tr '\n' ' ' | sed 's/[[:space:]]*$//')
+  from_file=$(awk 'NF { print $2 }' "$images" | LC_ALL=C sort | tr '\n' ' ' | sed 's/[[:space:]]*$//')
+  if [[ $listed != "$from_file" ]]; then
+    echo "lista projektów nie zgadza się z ${images}" >&2
+    exit 1
+  fi
+elif [[ ${#matches[@]} -gt 1 ]]; then
+  echo "komponent ${component} ma wiele projektów bez pliku" >&2
+  exit 1
+fi
+
+printf '%s\n' "${matches[@]}"

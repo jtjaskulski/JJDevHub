@@ -9,8 +9,49 @@
   <Folder Name="/src/service-defaults/">
     <Project Path="src/service-defaults/JJDevHub.ServiceDefaults/JJDevHub.ServiceDefaults.csproj" />
   </Folder>
+  <Folder Name="/src/services/Identity/">
+    <Project Path="src/services/Identity/Identity.Application/Identity.Application.csproj" />
+    <Project Path="src/services/Identity/Identity.Domain/Identity.Domain.csproj" />
+    <Project Path="src/services/Identity/Identity.Api/Identity.Api.csproj" />
+    <Project Path="src/services/Identity/Identity.Infrastructure/Identity.Infrastructure.csproj" />
+    <Project Path="src/services/Identity/Identity.Contracts/Identity.Contracts.csproj" />
+    <Project Path="src/services/Identity/Identity.Relay/Identity.Relay.csproj" />
+  </Folder>
+  <Folder Name="/src/services/Learning/">
+    <Project Path="src/services/Learning/Learning.Application/Learning.Application.csproj" />
+    <Project Path="src/services/Learning/Learning.Domain/Learning.Domain.csproj" />
+    <Project Path="src/services/Learning/Learning.Api/Learning.Api.csproj" />
+    <Project Path="src/services/Learning/Learning.Infrastructure/Learning.Infrastructure.csproj" />
+    <Project Path="src/services/Learning/Learning.Relay/Learning.Relay.csproj" />
+    <Project Path="src/services/Learning/Learning.Projector/Learning.Projector.csproj" />
+    <Project Path="src/services/Learning/Learning.Contracts/Learning.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/src/services/News/">
+    <Project Path="src/services/News/News.Domain/News.Domain.csproj" />
+  </Folder>
+  <Folder Name="/src/shared/">
+    <Project Path="src/shared/JJDevHub.Shared.Kernel/JJDevHub.Shared.Kernel.csproj" />
+    <Project Path="src/shared/JJDevHub.Auth/JJDevHub.Auth.csproj" />
+    <Project Path="src/shared/JJDevHub.Audit/JJDevHub.Audit.csproj" />
+  </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Identity.Api.Tests/Identity.Api.Tests.csproj" />
+    <Project Path="tests/Identity.Application.Tests/Identity.Application.Tests.csproj" />
+    <Project Path="tests/Identity.Domain.Tests/Identity.Domain.Tests.csproj" />
+    <Project Path="tests/Identity.Infrastructure.Tests/Identity.Infrastructure.Tests.csproj" />
     <Project Path="tests/JJDevHub.Gateway.Tests/JJDevHub.Gateway.Tests.csproj" />
+    <Project Path="tests/JJDevHub.Integration.Tests/JJDevHub.Integration.Tests.csproj" />
+    <Project Path="tests/JJDevHub.Testing/JJDevHub.Testing.csproj" />
     <Project Path="tests/JJDevHub.ServiceDefaults.Tests/JJDevHub.ServiceDefaults.Tests.csproj" />
+    <Project Path="tests/JJDevHub.Shared.Kernel.Tests/JJDevHub.Shared.Kernel.Tests.csproj" />
+    <Project Path="tests/JJDevHub.Audit.Tests/JJDevHub.Audit.Tests.csproj" />
+    <Project Path="tests/Learning.Api.Tests/Learning.Api.Tests.csproj" />
+    <Project Path="tests/Learning.Application.Tests/Learning.Application.Tests.csproj" />
+    <Project Path="tests/Learning.Infrastructure.Tests/Learning.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Learning.Relay.Tests/Learning.Relay.Tests.csproj" />
+    <Project Path="tests/Learning.Projector.Tests/Learning.Projector.Tests.csproj" />
+    <Project Path="tests/Learning.Domain.Tests/Learning.Domain.Tests.csproj" />
+    <Project Path="tests/Learning.Contracts.Tests/Learning.Contracts.Tests.csproj" />
+    <Project Path="tests/News.Domain.Tests/News.Domain.Tests.csproj" />
   </Folder>
 </Solution>

@@ -50,34 +50,43 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 | `Aspire.Hosting.PostgreSQL` | 13.6.5 | MIT | bazy |
 | `Aspire.Hosting.Docker` | 13.6.5 | MIT | compose |
 | `Aspire.AppHost.Sdk` | 13.6.5 | MIT | szkielet |
+| `OpenTelemetry.Api` | 1.20.1 | Apache-2.0 | propagacja śladu w Learning |
 | `OpenTelemetry.Extensions.Hosting` | 1.20.1 | Apache-2.0 | szkielet |
 | `OpenTelemetry.Exporter.OpenTelemetryProtocol` | 1.20.1 | Apache-2.0 | szkielet |
 | `OpenTelemetry.Instrumentation.AspNetCore` | 1.20.1 | Apache-2.0 | szkielet |
 | `OpenTelemetry.Instrumentation.Http` | 1.20.1 | Apache-2.0 | szkielet |
 | `OpenTelemetry.Instrumentation.Runtime` | 1.20.1 | Apache-2.0 | szkielet |
+| `Microsoft.Extensions.DependencyInjection` | 10.0.15 | MIT | testy portów |
+| `Microsoft.Extensions.Hosting` | 10.0.15 | MIT | relay |
+| `Microsoft.Extensions.DependencyInjection.Abstractions` | 10.0.15 | MIT | porty Learning |
 | `Microsoft.Extensions.Http.Resilience` | 10.11.0 | MIT | szkielet |
+| `Polly.Core` | 8.4.2 | BSD-3-Clause | obwód produce |
 | `Microsoft.Extensions.ServiceDiscovery` | 10.11.0 | MIT | szkielet |
 | `Yarp.ReverseProxy` | 2.3.0 | MIT | brama |
 | `Microsoft.Extensions.ServiceDiscovery.Yarp` | 10.11.0 | MIT | brama |
 | `Microsoft.AspNetCore.OpenApi` | 10.0.14 | MIT | REST |
 | `Scalar.AspNetCore` | 2.19.0 | MIT | REST |
 | `Microsoft.EntityFrameworkCore` | 10.0.14 | MIT | zapis |
+| `Microsoft.EntityFrameworkCore.Relational` | 10.0.14 | MIT | zapis |
 | `Npgsql.EntityFrameworkCore.PostgreSQL` | 10.0.3 | PostgreSQL | zapis |
 | `EFCore.NamingConventions` | 10.0.1 | MIT | zapis |
+| `Microsoft.EntityFrameworkCore.Design` | 10.0.14 | MIT | zapis |
+| `Microsoft.EntityFrameworkCore.Sqlite` | 10.0.14 | MIT | próba TPH w teście |
 | `Npgsql` | 10.0.3 | PostgreSQL | odczyt i test łączności |
 | `Dapper` | 2.1.89 | Apache-2.0 | odczyt |
 | `Confluent.Kafka` | 2.16.0 | Apache-2.0 | szyna |
+| `Microsoft.Extensions.Identity.Core` | 10.0.16 | MIT | tożsamość |
 | `OpenIddict.AspNetCore` | 7.8.0 | Apache-2.0 | tożsamość |
 | `OpenIddict.EntityFrameworkCore` | 7.8.0 | Apache-2.0 | tożsamość |
+| `Microsoft.Bcl.Cryptography` | 10.0.16 | MIT | tożsamość |
 | `Microsoft.AspNetCore.Authentication.JwtBearer` | 10.0.14 | MIT | usługi |
 | `AspNetCore.HealthChecks.NpgSql` | 9.0.0 | Apache-2.0 | probe |
-| `AspNetCore.HealthChecks.Kafka` | 9.0.0 | Apache-2.0 | probe |
 | `HotChocolate.AspNetCore` | 16.7.3 | MIT | GraphQL |
 | `HotChocolate.Data` | 16.7.3 | MIT | GraphQL |
 | `Microsoft.Extensions.AI` | 10.11.0 | MIT | asystent |
 | `Microsoft.Extensions.AI.OpenAI` | 10.11.0 | MIT | asystent |
-| `Markdig` | pin przy numerze notatki | BSD-2-Clause | Markdown |
-| `HtmlSanitizer` | pin przy numerze notatki | MIT | sanitacja |
+| `Markdig` | 1.6.0 | BSD-2-Clause | Markdown |
+| `HtmlSanitizer` | 11.0.88 | MIT | sanitacja |
 | `xunit.v3` | 4.0.2 | Apache-2.0 | testy |
 | `xunit.runner.visualstudio` | 4.0.1 | Apache-2.0 | testy |
 | `NSubstitute` | 6.2.0 | MIT | testy |
@@ -90,6 +99,10 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 | `PactNet` | 5.0.1 | MIT | kontrakt |
 | `Aspire.Hosting.Redis` | 13.6.5 | MIT | cache, faza klastra |
 | `Aspire.StackExchange.Redis` | z linii 13.6.5 | MIT | cache, faza klastra |
+
+`Microsoft.Bcl.Cryptography` 10.0.16 jest bezpośrednią referencją Identity, Learning, bramy i helpera testów JWT, bo OpenIddict i `JwtBearer` wciągają 10.0.2, a ta wersja ma poradnik GHSA-jhxf-6qff-p2jg. Zostajemy na linii 10.0, nie na 11.
+
+Probe Kafki nie bierze paczki `AspNetCore.HealthChecks.Kafka`. Check tej paczki w wersji 9.0.0 publikuje wiadomość na topic, a broker nie tworzy topiców sam. Sprawdzenie w Learning czyta metadata bootstrap servers, timeout wynosi dwie sekundy i nie wysyła rekordu.
 
 `Microsoft.Extensions.ServiceDiscovery` stoi na `10.11.0`, tej samej poprawce co `Microsoft.Extensions.Http.Resilience`. Wyszukanie w dniu numeru szkieletu pokazuje też `11.0.0`; to już następna linia i ten numer jej nie bierze. Klient Redisa nadal czeka na numer cache i bierze wersję, jaką wskaże `dotnet package search` tego dnia, z linii 13.6.5. Nie wpisuje się jej z pamięci.
 

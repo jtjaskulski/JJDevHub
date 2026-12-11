@@ -34,8 +34,7 @@ jobs:
       component: ${{ steps.component.outputs.component }}
       tag: ${{ steps.component.outputs.tag }}
       owner: ${{ steps.component.outputs.owner }}
-      digest: ${{ steps.push.outputs.digest }}
-      reference: ${{ steps.push.outputs.image }}
+      matrix: ${{ steps.component.outputs.matrix }}
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
@@ -63,19 +62,32 @@ jobs:
             exit 1
           fi
           owner=$(printf '%s' "$OWNER_RAW" | tr '[:upper:]' '[:lower:]')
+          component=${TAG%%-v*}
           if [[ $output == 'component has no image yet' ]]; then
-            echo "image=false" >> "$GITHUB_OUTPUT"
-            echo "component=${TAG%%-v*}" >> "$GITHUB_OUTPUT"
+            {
+              echo "image=false"
+              echo "component=${component}"
+              echo "matrix=[]"
+            } >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          read -r component project assembly <<<"$output"
+          list="deploy/components/${component}.txt"
+          if [[ -f $list ]]; then
+            matrix=$(bash .github/scripts/deploy-matrix.sh "$component" "$list")
+          else
+            read -r name project assembly extra <<<"$output"
+            if [[ $name != "$component" || -n ${extra:-} ]]; then
+              echo "zła linia komponentu" >&2
+              exit 1
+            fi
+            matrix=$(bash .github/scripts/deploy-matrix.sh "$component" --single "$project" "$assembly")
+          fi
           {
             echo "image=true"
             echo "component=${component}"
-            echo "project=${project}"
-            echo "assembly=${assembly}"
             echo "tag=${TAG}"
             echo "owner=${owner}"
+            echo "matrix=${matrix}"
           } >> "$GITHUB_OUTPUT"
 
       - name: Setup .NET
@@ -108,50 +120,90 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
+  image:
+    name: image
+    needs: publish
+    if: needs.publish.outputs.image == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJson(needs.publish.outputs.matrix) }}
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      TAG: ${{ needs.publish.outputs.tag }}
+      OWNER: ${{ needs.publish.outputs.owner }}
+      COMPONENT: ${{ needs.publish.outputs.component }}
+      PROJECT: ${{ matrix.project }}
+      ASSEMBLY: ${{ matrix.assembly }}
+      BASE: ${{ matrix.base }}
+      SERVICE: ${{ matrix.service }}
+      IMAGE_NAME: ${{ matrix.image }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - name: Login
-        if: steps.component.outputs.image == 'true'
         uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3.7.0
         with:
           registry: ghcr.io
-          username: ${{ steps.component.outputs.owner }}
+          username: ${{ needs.publish.outputs.owner }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Obraz
         id: push
-        if: steps.component.outputs.image == 'true'
-        env:
-          OWNER: ${{ steps.component.outputs.owner }}
-          COMPONENT: ${{ steps.component.outputs.component }}
-          PROJECT: ${{ steps.component.outputs.project }}
-          ASSEMBLY: ${{ steps.component.outputs.assembly }}
         run: |
           set -euo pipefail
-          image="ghcr.io/${OWNER}/jjdevhub-${COMPONENT}"
+          if [[ ! $PROJECT =~ ^[A-Za-z0-9.]+$ || ! $ASSEMBLY =~ ^[A-Za-z0-9.]+\.dll$ ]]; then
+            echo "zła nazwa projektu" >&2
+            exit 1
+          fi
+          if [[ ! $SERVICE =~ ^[a-z][a-z0-9-]*$ || ! $IMAGE_NAME =~ ^jjdevhub-[a-z0-9-]+$ ]]; then
+            echo "zła nazwa obrazu" >&2
+            exit 1
+          fi
+          if [[ ! $TAG =~ ^[a-z]+-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "zły tag" >&2
+            exit 1
+          fi
+          image="ghcr.io/${OWNER}/${IMAGE_NAME}"
           ref="${image}:${TAG}"
-          docker build \
-            --file deploy/docker/Dockerfile \
-            --build-arg "PROJECT=${PROJECT}" \
-            --build-arg "ASSEMBLY=${ASSEMBLY}" \
-            --tag "$ref" \
-            .
+          args=(
+            --file deploy/docker/Dockerfile
+            --build-arg "PROJECT=${PROJECT}"
+            --build-arg "ASSEMBLY=${ASSEMBLY}"
+          )
+          if [[ -n $BASE ]]; then
+            if [[ ! $BASE =~ ^mcr\.microsoft\.com/dotnet/(aspnet|runtime):[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "zły obraz bazowy" >&2
+              exit 1
+            fi
+            args+=(--build-arg "BASE_IMAGE=${BASE}")
+          fi
+          docker build "${args[@]}" --tag "$ref" .
           docker push "$ref"
           digest=$(docker image inspect "$ref" --format '{{range .RepoDigests}}{{.}}{{"\n"}}{{end}}' | awk -v prefix="${image}@" 'index($0, prefix) == 1 { sub(/^.*@/, ""); print; exit }')
           if [[ ! $digest =~ ^sha256:[0-9a-f]{64}$ ]]; then
             echo "brak digestu" >&2
             exit 1
           fi
+          printf '%s %s@%s\n' "$SERVICE" "$image" "$digest" > digest.txt
           echo "digest=${digest}" >> "$GITHUB_OUTPUT"
           echo "image=${image}" >> "$GITHUB_OUTPUT"
 
       - name: Widoczność
-        if: steps.component.outputs.image == 'true'
         env:
-          OWNER: ${{ steps.component.outputs.owner }}
-          COMPONENT: ${{ steps.component.outputs.component }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          name="jjdevhub-${COMPONENT}"
+          name="${IMAGE_NAME}"
           kind=$(gh api "users/${OWNER}" --jq .type)
           if [[ $kind == Organization ]]; then
             path="/orgs/${OWNER}/packages/container/${name}/visibility"
@@ -175,7 +227,6 @@ jobs:
           fi
 
       - name: Atestacja
-        if: steps.component.outputs.image == 'true'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-name: ${{ steps.push.outputs.image }}
@@ -183,18 +234,14 @@ jobs:
           push-to-registry: true
 
       - name: SBOM
-        if: steps.component.outputs.image == 'true'
-        env:
-          OWNER: ${{ steps.component.outputs.owner }}
-          COMPONENT: ${{ steps.component.outputs.component }}
         run: |
           set -euo pipefail
           tools=${RUNNER_TEMP}/tools
           mkdir -p "$tools"
           bash .github/scripts/install-pinned-tool.sh syft "$tools"
           export PATH="${tools}:${PATH}"
-          image="ghcr.io/${OWNER}/jjdevhub-${COMPONENT}:${TAG}"
-          out="sbom-${COMPONENT}.spdx.json"
+          image="ghcr.io/${OWNER}/${IMAGE_NAME}:${TAG}"
+          out="sbom-${IMAGE_NAME}.spdx.json"
           syft "docker:${image}" -o "spdx-json=${out}"
           if [[ ! -s $out ]]; then
             echo "pusty sbom: ${out}" >&2
@@ -202,17 +249,24 @@ jobs:
           fi
 
       - name: Artefakt SBOM
-        if: steps.component.outputs.image == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: sbom-${{ steps.component.outputs.component }}
+          name: sbom-${{ matrix.image }}
           path: sbom-*.spdx.json
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Digest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: digest-${{ matrix.service }}
+          path: digest.txt
           retention-days: 14
           if-no-files-found: error
 
   deploy:
     name: deploy
-    needs: publish
+    needs: [publish, image]
     if: needs.publish.outputs.image == 'true'
     runs-on: [self-hosted, jjdevhub]
     environment: production
@@ -229,7 +283,6 @@ jobs:
       TAG: ${{ needs.publish.outputs.tag }}
       OWNER: ${{ needs.publish.outputs.owner }}
       COMPONENT: ${{ needs.publish.outputs.component }}
-      DIGEST: ${{ needs.publish.outputs.digest }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -239,10 +292,40 @@ jobs:
           fetch-tags: true
           persist-credentials: false
 
+      - name: Digesty
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          pattern: digest-*
+          path: digests
+
       - name: Weryfikacja
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: bash .github/scripts/verify-attestation.sh "$OWNER" "$COMPONENT" "$DIGEST"
+        run: |
+          set -euo pipefail
+          mapfile -t files < <(find digests -type f -name digest.txt | sort)
+          if [[ ${#files[@]} -eq 0 ]]; then
+            echo "brak digestu" >&2
+            exit 1
+          fi
+          : > images.txt
+          for file in "${files[@]}"; do
+            line=$(tr -d '\r' <"$file")
+            read -r service image <<<"$line"
+            if [[ ! $service =~ ^[a-z][a-z0-9-]*$ ]]; then
+              echo "zła usługa" >&2
+              exit 1
+            fi
+            if [[ ! $image =~ ^ghcr\.io/${OWNER}/jjdevhub-${COMPONENT}(-[a-z0-9]+)*@sha256:[0-9a-f]{64}$ ]]; then
+              echo "zły obraz" >&2
+              exit 1
+            fi
+            digest=${image##*@}
+            name=${image%%@*}
+            name=${name##*/}
+            bash .github/scripts/verify-attestation.sh "$OWNER" "$COMPONENT" "$digest" "$name"
+            printf '%s %s\n' "$service" "$image" >> images.txt
+          done
 
       - name: Compose
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
@@ -260,24 +343,41 @@ jobs:
       - name: Override
         run: |
           set -euo pipefail
-          image="ghcr.io/${OWNER}/jjdevhub-${COMPONENT}@${DIGEST}"
-          case "$image" in
-            *@sha256:*) ;;
-            *) echo "obraz bez digestu" >&2; exit 1 ;;
-          esac
+          if [[ ! -s images.txt ]]; then
+            echo "brak listy obrazów" >&2
+            exit 1
+          fi
           if [[ ! -d /var/lib/jjdevhub || ! -w /var/lib/jjdevhub ]]; then
             echo "brak zapisywalnego /var/lib/jjdevhub" >&2
             exit 1
           fi
-          python3 - "/var/lib/jjdevhub/${COMPONENT}.image.yml" "$COMPONENT" "$image" <<'PY'
+          python3 - "/var/lib/jjdevhub/${COMPONENT}.image.yml" images.txt <<'PY'
           import pathlib
+          import re
           import sys
 
-          path, service, image = sys.argv[1:]
-          if "@sha256:" not in image or " " in image or "\n" in image:
-              raise SystemExit("zły obraz")
-          text = f"services:\n  {service}:\n    image: {image}\n"
-          pathlib.Path(path).write_text(text, encoding="utf-8")
+          path, source = sys.argv[1:]
+          service_re = re.compile(r"^[a-z][a-z0-9-]*$")
+          seen = {}
+          for raw in pathlib.Path(source).read_text(encoding="utf-8").splitlines():
+              line = raw.strip()
+              if not line:
+                  continue
+              service, image = line.split(" ", 1)
+              if service_re.fullmatch(service) is None:
+                  raise SystemExit("zła usługa")
+              if "@sha256:" not in image or " " in image or "\n" in image:
+                  raise SystemExit("zły obraz")
+              seen[service] = image
+          if not seen:
+              raise SystemExit("pusta lista obrazów")
+          if "learning" in seen and "learning-migrate" not in seen:
+              seen["learning-migrate"] = seen["learning"]
+          lines = ["services:"]
+          for service in sorted(seen):
+              lines.append(f"  {service}:")
+              lines.append(f"    image: {seen[service]}")
+          pathlib.Path(path).write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
 
       - name: Wersja
@@ -291,11 +391,45 @@ jobs:
             -f aspire-output/docker-compose.yaml \
             -f "/var/lib/jjdevhub/${COMPONENT}.image.yml" \
             --env-file /etc/jjdevhub/compose.env \
-            up -d --no-build --remove-orphans "$COMPONENT"
+            up -d --no-build --no-recreate postgres
+          mapfile -t services < <(awk '{ print $1 }' images.txt)
+          if [[ ${#services[@]} -eq 0 ]]; then
+            echo "brak usług" >&2
+            exit 1
+          fi
+          docker compose \
+            -p jjdevhub \
+            -f aspire-output/docker-compose.yaml \
+            -f "/var/lib/jjdevhub/${COMPONENT}.image.yml" \
+            --env-file /etc/jjdevhub/compose.env \
+            up -d --no-build --remove-orphans "${services[@]}"
 
       - name: Zdrowie
         run: |
           set -euo pipefail
+          if [[ $COMPONENT == learning ]]; then
+            mapfile -t services < <(awk '{ print $1 }' images.txt)
+            for service in "${services[@]}"; do
+              running=0
+              for _ in 1 2 3 4 5 6 7 8 9 10; do
+                if docker compose \
+                  -p jjdevhub \
+                  -f aspire-output/docker-compose.yaml \
+                  -f "/var/lib/jjdevhub/${COMPONENT}.image.yml" \
+                  --env-file /etc/jjdevhub/compose.env \
+                  ps --status running --format '{{.Service}}' | grep -qx "$service"; then
+                  running=1
+                  break
+                fi
+                sleep 2
+              done
+              if [[ $running -ne 1 ]]; then
+                echo "usługa ${service} nie wstała" >&2
+                exit 1
+              fi
+            done
+            exit 0
+          fi
           if [[ $COMPONENT != gateway ]]; then
             echo "brak sprawdzenia zdrowia dla ${COMPONENT}" >&2
             exit 1

@@ -111,7 +111,7 @@ Link między usługami jest slugiem. Identyfikator z cudzej bazy nie wchodzi do 
 
 ## Tożsamość i audyt
 
-Identity wystawia token przez OpenIddict: authorization code z PKCE, klucz publiczny na JWKS. Brama i usługi walidują podpis. Klucz prywatny zostaje w Identity. Do czasu Identity lokalny token bierze się z `dotnet user-jwts` i ma te same claimy `owner` albo `student`.
+Identity wystawia token przez OpenIddict: authorization code z PKCE, klucz publiczny na JWKS. Brama i usługi walidują podpis. Klucz prywatny zostaje w Identity. Development bierze token z tego samego serwera.
 
 Rejestracja studenta jest sagą. Identity tworzy konto w stanie oczekiwania i publikuje fakt. Learning potwierdza zapis uczestnictwa albo odmawia. Timeout kompensuje konto. Maszyna stanów leży w `identity_write`.
 

@@ -21,29 +21,29 @@ Wiersz dostaje datę, gdy sekcja `## Gotowe gdy` numeru jest spełniona i checki
 | [02-szkielet-i-deploy/06-compose](../02-szkielet-i-deploy/06-compose.md)             | 27.11.2026 |                                        |
 | [02-szkielet-i-deploy/07-deploy](../02-szkielet-i-deploy/07-deploy.md)               | 27.11.2026 | pierwszy rollout bramy                 |
 | [02-szkielet-i-deploy/08-telemetria](../02-szkielet-i-deploy/08-telemetria.md)       | 27.11.2026 |                                        |
-| [03-learning-zapis/01-kernel-i-domena](../03-learning-zapis/01-kernel-i-domena.md)   |            |                                        |
-| [03-learning-zapis/02-use-case-i-porty](../03-learning-zapis/02-use-case-i-porty.md) |            |                                        |
-| [03-learning-zapis/03-postgres](../03-learning-zapis/03-postgres.md)                 |            |                                        |
-| [03-learning-zapis/04-ef-core](../03-learning-zapis/04-ef-core.md)                   |            |                                        |
-| [03-learning-zapis/05-rest](../03-learning-zapis/05-rest.md)                         |            |                                        |
-| [03-learning-zapis/06-kurs-i-lekcja](../03-learning-zapis/06-kurs-i-lekcja.md)       |            |                                        |
-| [03-learning-zapis/07-ef-zaawansowany](../03-learning-zapis/07-ef-zaawansowany.md)   |            | `learning-v0.1.0` po zamknięciu zapisu |
+| [03-learning-zapis/01-kernel-i-domena](../03-learning-zapis/01-kernel-i-domena.md)   | 28.11.2026 |                                        |
+| [03-learning-zapis/02-use-case-i-porty](../03-learning-zapis/02-use-case-i-porty.md) | 28.11.2026 |                                        |
+| [03-learning-zapis/03-postgres](../03-learning-zapis/03-postgres.md)                 | 28.11.2026 |                                        |
+| [03-learning-zapis/04-ef-core](../03-learning-zapis/04-ef-core.md)                   | 01.12.2026 |                                        |
+| [03-learning-zapis/05-rest](../03-learning-zapis/05-rest.md)                         | 09.12.2026 |                                        |
+| [03-learning-zapis/06-kurs-i-lekcja](../03-learning-zapis/06-kurs-i-lekcja.md)       | 09.12.2026 |                                        |
+| [03-learning-zapis/07-ef-zaawansowany](../03-learning-zapis/07-ef-zaawansowany.md)   | 09.12.2026 | `learning-v0.1.0` po zamknięciu zapisu |
 | [04-zdarzenia/01-kontrakty](../04-zdarzenia/01-kontrakty.md)                         |            |                                        |
-| [04-zdarzenia/02-outbox](../04-zdarzenia/02-outbox.md)                               |            |                                        |
-| [04-zdarzenia/03-kafka](../04-zdarzenia/03-kafka.md)                                 |            |                                        |
-| [04-zdarzenia/04-relay](../04-zdarzenia/04-relay.md)                                 |            |                                        |
-| [04-zdarzenia/05-projektor-i-inbox](../04-zdarzenia/05-projektor-i-inbox.md)         |            |                                        |
-| [04-zdarzenia/06-odczyt-dapper](../04-zdarzenia/06-odczyt-dapper.md)                 |            |                                        |
-| [04-zdarzenia/07-ewolucja-schematu](../04-zdarzenia/07-ewolucja-schematu.md)         |            |                                        |
-| [04-zdarzenia/08-slady-i-metryki](../04-zdarzenia/08-slady-i-metryki.md)             |            |                                        |
-| [04-zdarzenia/09-health-i-odpornosc](../04-zdarzenia/09-health-i-odpornosc.md)       |            |                                        |
-| [05-tozsamosc/01-konta-i-zaproszenia](../05-tozsamosc/01-konta-i-zaproszenia.md)     |            |                                        |
-| [05-tozsamosc/02-openiddict](../05-tozsamosc/02-openiddict.md)                       |            |                                        |
-| [05-tozsamosc/03-jwt-i-policies](../05-tozsamosc/03-jwt-i-policies.md)               |            |                                        |
-| [05-tozsamosc/04-audyt](../05-tozsamosc/04-audyt.md)                                 |            |                                        |
-| [05-tozsamosc/05-saga-rejestracji](../05-tozsamosc/05-saga-rejestracji.md)           |            |                                        |
-| [05-tozsamosc/06-twardnienie-api](../05-tozsamosc/06-twardnienie-api.md)             |            | `identity-v0.1.0`                      |
-| [06-news/01-agregat-i-zdarzenie](../06-news/01-agregat-i-zdarzenie.md)               |            |                                        |
+| [04-zdarzenia/02-outbox](../04-zdarzenia/02-outbox.md)                               | 09.12.2026 |                                        |
+| [04-zdarzenia/03-kafka](../04-zdarzenia/03-kafka.md)                                 | 10.12.2026 |                                        |
+| [04-zdarzenia/04-relay](../04-zdarzenia/04-relay.md)                                 | 10.12.2026 |                                        |
+| [04-zdarzenia/05-projektor-i-inbox](../04-zdarzenia/05-projektor-i-inbox.md)         | 10.12.2026 |                                        |
+| [04-zdarzenia/06-odczyt-dapper](../04-zdarzenia/06-odczyt-dapper.md)                 | 10.12.2026 |                                        |
+| [04-zdarzenia/07-ewolucja-schematu](../04-zdarzenia/07-ewolucja-schematu.md)         | 10.12.2026 |                                        |
+| [04-zdarzenia/08-slady-i-metryki](../04-zdarzenia/08-slady-i-metryki.md)             | 10.12.2026 |                                        |
+| [04-zdarzenia/09-health-i-odpornosc](../04-zdarzenia/09-health-i-odpornosc.md)       | 10.12.2026 |                                        |
+| [05-tozsamosc/01-konta-i-zaproszenia](../05-tozsamosc/01-konta-i-zaproszenia.md)     | 10.12.2026 |                                        |
+| [05-tozsamosc/02-openiddict](../05-tozsamosc/02-openiddict.md)                       | 10.12.2026 |                                        |
+| [05-tozsamosc/03-jwt-i-policies](../05-tozsamosc/03-jwt-i-policies.md)               | 10.12.2026 |                                        |
+| [05-tozsamosc/04-audyt](../05-tozsamosc/04-audyt.md)                                 | 10.12.2026 |                                        |
+| [05-tozsamosc/05-saga-rejestracji](../05-tozsamosc/05-saga-rejestracji.md)           | 11.12.2026 |                                        |
+| [05-tozsamosc/06-twardnienie-api](../05-tozsamosc/06-twardnienie-api.md)             | 11.12.2026 | `identity-v0.1.0`                      |
+| [06-news/01-agregat-i-zdarzenie](../06-news/01-agregat-i-zdarzenie.md)               | 11.12.2026 |                                        |
 | [06-news/02-strumien](../06-news/02-strumien.md)                                     |            |                                        |
 | [06-news/03-zapis](../06-news/03-zapis.md)                                           |            |                                        |
 | [06-news/04-odczyt-markdown](../06-news/04-odczyt-markdown.md)                       |            | `news-v0.1.0`                          |

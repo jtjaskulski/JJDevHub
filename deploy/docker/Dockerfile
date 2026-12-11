@@ -1,14 +1,14 @@
 # syntax=docker/dockerfile:1
 ARG PROJECT
 ARG ASSEMBLY
-ARG BASE_IMAGE=mcr.microsoft.com/dotnet/aspnet:10.0.15
+ARG BASE_IMAGE=mcr.microsoft.com/dotnet/aspnet:10.0.16
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 ARG PROJECT
 ARG ASSEMBLY
 ARG TARGETARCH
 WORKDIR /src
 COPY global.json Directory.Build.props Directory.Packages.props ./
-COPY --parents src/*/*/*.csproj ./
+COPY --parents src/*/*/*.csproj src/*/*/*/*.csproj ./
 RUN set -eu; \
     case "$TARGETARCH" in \
         amd64) rid=linux-x64 ;; \
@@ -39,6 +39,13 @@ RUN set -eu; \
     ln -s "${base}.runtimeconfig.json" /out/entrypoint.runtimeconfig.json; \
     ln -s "${base}.deps.json" /out/entrypoint.deps.json
 FROM ${BASE_IMAGE} AS final
+USER root
+# CVE-2026-136270: tag 10.0.16 niesie glibc 2.39-0ubuntu8.12, łatka jest w 2.39-0ubuntu8.13.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        libc6=2.39-0ubuntu8.13 \
+        libc-bin=2.39-0ubuntu8.13 \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /out ./
 ENV ASPNETCORE_HTTP_PORTS=8080

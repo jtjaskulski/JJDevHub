@@ -17,6 +17,8 @@ public static class Extensions
 {
     public const string CorrelationHeader = "X-Correlation-Id";
 
+    public const string CorrelationItem = "CorrelationId";
+
     private const string LivePath = "/health/live";
     private const string ReadyPath = "/health/ready";
 
@@ -46,6 +48,7 @@ public static class Extensions
                 ? Guid.NewGuid().ToString("N")
                 : incoming;
 
+            context.Items[CorrelationItem] = correlationId;
             context.Response.Headers[CorrelationHeader] = correlationId;
 
             var logger = context.RequestServices
@@ -58,11 +61,11 @@ public static class Extensions
             }
         });
 
-        app.MapHealthChecks(ReadyPath);
+        app.MapHealthChecks(ReadyPath).AllowAnonymous();
         app.MapHealthChecks(LivePath, new HealthCheckOptions
         {
             Predicate = static check => check.Tags.Contains("live"),
-        });
+        }).AllowAnonymous();
 
         return app;
     }

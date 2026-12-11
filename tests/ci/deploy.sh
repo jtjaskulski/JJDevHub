@@ -39,8 +39,14 @@ run_script() {
 expect_out() {
   local expected=$1
   shift
-  local actual
-  actual=$(bash "$@")
+  local actual code
+  set +e
+  actual=$(bash "$@" 2>&1)
+  code=$?
+  set -e
+  if [[ $code -ne 0 ]]; then
+    fail "oczekiwano kodu 0, jest ${code}" "$actual"
+  fi
   if [[ $actual != "$expected" ]]; then
     fail "oczekiwano [${expected}], jest [${actual}]"
   fi
@@ -48,6 +54,16 @@ expect_out() {
 
 expect_out 'component has no image yet' "$component_sh" web-v0.1.0 "$root"
 expect_out 'gateway JJDevHub.Gateway JJDevHub.Gateway.dll' "$component_sh" gateway-v0.1.0 "$root"
+expect_out $'learning Learning.Api Learning.Api.dll\nlearning Learning.Relay Learning.Relay.dll\nlearning Learning.Projector Learning.Projector.dll' "$component_sh" learning-v0.1.0 "$root"
+if ! grep -qx 'api Learning.Api Learning.Api.dll mcr.microsoft.com/dotnet/aspnet:10.0.16 learning' "$root/deploy/components/learning.txt"; then
+  fail "api nie jest na aspnet"
+fi
+if ! grep -qx 'relay Learning.Relay Learning.Relay.dll mcr.microsoft.com/dotnet/runtime:10.0.16 learning-relay' "$root/deploy/components/learning.txt"; then
+  fail "relay nie jest na runtime"
+fi
+if ! grep -qx 'projector Learning.Projector Learning.Projector.dll mcr.microsoft.com/dotnet/runtime:10.0.16 learning-projector' "$root/deploy/components/learning.txt"; then
+  fail "projektor nie jest na runtime"
+fi
 run_script 1 "$component_sh" nope-v1.0.0 "$root"
 run_script 1 "$component_sh" gateway-v1 "$root"
 run_script 1 "$component_sh" gateway-latest "$root"
@@ -69,6 +85,12 @@ dirs+=("$duplicate")
 mkdir -p "$duplicate/.github"
 printf '%s\n' 'gateway JJDevHub.Gateway JJDevHub.Gateway.dll' 'gateway JJDevHub.Gateway JJDevHub.Gateway.dll' >"$duplicate/.github/deploy-components.txt"
 run_script 1 "$component_sh" gateway-v0.1.0 "$duplicate"
+
+multi=$(mktemp -d)
+dirs+=("$multi")
+mkdir -p "$multi/.github"
+printf '%s\n' 'learning Learning.Api Learning.Api.dll' 'learning Learning.Relay Learning.Relay.dll' >"$multi/.github/deploy-components.txt"
+run_script 1 "$component_sh" learning-v0.1.0 "$multi"
 
 env_file=$(mktemp)
 printf '%s\n' 'OTHER=kept' 'SERVICE_VERSION=old' >"$env_file"
@@ -134,8 +156,14 @@ if "runs-on: ubuntu-latest" not in publish:
     die("publish nie jest na ubuntu-latest")
 if "runs-on: [self-hosted, jjdevhub]" not in deploy:
     die("deploy nie jest na runnerze jjdevhub")
-if "needs: publish" not in deploy:
+if "needs: [publish, image]" not in deploy and "needs: publish" not in deploy:
     die("deploy nie czeka na publish")
+if "strategy:" not in workflow:
+    die("deploy.yml nie ma macierzy")
+if "fromJson" not in workflow:
+    die("macierz nie jest z pliku")
+if "deploy/components/" not in workflow:
+    die("macierz nie czyta pliku komponentu")
 for permission in ("contents: read", "packages: write", "id-token: write", "attestations: write"):
     if permission not in publish:
         die(f"publish nie ma uprawnienia {permission}")
