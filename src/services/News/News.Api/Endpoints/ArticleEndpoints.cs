@@ -1,6 +1,11 @@
 using JJDevHub.Auth;
 using JJDevHub.Shared.Kernel;
 
+using Microsoft.AspNetCore.Mvc;
+
+using News.Api.Auth;
+using News.Application.Ports;
+using News.Application.ReadModels;
 using News.Application.UseCases.Commands;
 using News.Application.UseCases.Handlers;
 
@@ -10,6 +15,8 @@ namespace News.Api.Endpoints
     {
         public static void Map(WebApplication app)
         {
+            app.MapGet("/articles", ListAsync).AllowAnonymous();
+            app.MapGet("/articles/{slug}", ReadAsync).AllowAnonymous();
             RouteGroupBuilder writes = app.MapGroup(string.Empty);
             writes.RequireAuthorization(AuthRules.Owner);
             RouteGroupBuilder posts = writes.MapGroup(string.Empty);
@@ -99,6 +106,39 @@ namespace News.Api.Endpoints
             return new StatusResult(StatusCodes.Status204NoContent, null, EntityTag.Format(published.Value));
         }
 
+        private static async Task<IResult> ListAsync(
+            [FromServices] IReadQueries read,
+            ICurrentActor actor,
+            HttpContext httpContext,
+            CancellationToken cancellationToken)
+        {
+            IReadOnlyList<ArticleListItem> articles = await read.ListArticlesAsync(
+                ActorScope.Of(actor),
+                RequestLanguage.Read(httpContext.Request.Headers.AcceptLanguage.ToString()),
+                cancellationToken);
+            return Results.Ok(articles);
+        }
+
+        private static async Task<IResult> ReadAsync(
+            string slug,
+            [FromServices] IReadQueries read,
+            ICurrentActor actor,
+            HttpContext httpContext,
+            CancellationToken cancellationToken)
+        {
+            (ArticleDetail Detail, int Version)? article = await read.FindArticleAsync(
+                slug,
+                ActorScope.Of(actor),
+                RequestLanguage.Read(httpContext.Request.Headers.AcceptLanguage.ToString()),
+                cancellationToken);
+            if (article is null)
+            {
+                return ProblemResults.From(httpContext, new ResultError(ResultErrorKind.NotFound, "news.article.not_found"));
+            }
+
+            return new ReadResult(article.Value.Detail, EntityTag.Format(article.Value.Version));
+        }
+
         private static IResult? MissingVersion(HttpContext httpContext, out int version)
         {
             if (httpContext.Request.Headers.IfMatch.Count == 0)
@@ -144,6 +184,24 @@ namespace News.Api.Endpoints
                 }
 
                 return Task.CompletedTask;
+            }
+        }
+
+        private sealed class ReadResult : IResult
+        {
+            private readonly ArticleDetail _view;
+            private readonly string _etag;
+
+            public ReadResult(ArticleDetail view, string etag)
+            {
+                _view = view;
+                _etag = etag;
+            }
+
+            public Task ExecuteAsync(HttpContext httpContext)
+            {
+                httpContext.Response.Headers.ETag = _etag;
+                return Results.Ok(_view).ExecuteAsync(httpContext);
             }
         }
     }

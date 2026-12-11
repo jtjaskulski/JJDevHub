@@ -41,6 +41,7 @@
     <Project Path="src/shared/JJDevHub.Audit/JJDevHub.Audit.csproj" />
     <Project Path="src/shared/JJDevHub.EventStore/JJDevHub.EventStore.csproj" />
     <Project Path="src/shared/JJDevHub.EventStore.Postgres/JJDevHub.EventStore.Postgres.csproj" />
+    <Project Path="src/shared/JJDevHub.Content/JJDevHub.Content.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Identity.Api.Tests/Identity.Api.Tests.csproj" />
@@ -53,6 +54,7 @@
     <Project Path="tests/JJDevHub.ServiceDefaults.Tests/JJDevHub.ServiceDefaults.Tests.csproj" />
     <Project Path="tests/JJDevHub.Shared.Kernel.Tests/JJDevHub.Shared.Kernel.Tests.csproj" />
     <Project Path="tests/JJDevHub.Audit.Tests/JJDevHub.Audit.Tests.csproj" />
+    <Project Path="tests/JJDevHub.Content.Tests/JJDevHub.Content.Tests.csproj" />
     <Project Path="tests/JJDevHub.EventStore.Tests/JJDevHub.EventStore.Tests.csproj" />
     <Project Path="tests/Learning.Api.Tests/Learning.Api.Tests.csproj" />
     <Project Path="tests/Learning.Application.Tests/Learning.Application.Tests.csproj" />
