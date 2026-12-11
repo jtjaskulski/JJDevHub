@@ -45,6 +45,7 @@ string identityBaseImage = Required(builder.Configuration, "Identity:BaseImage")
 string newsName = Required(builder.Configuration, "News:Name");
 string newsRelayName = Required(builder.Configuration, "News:RelayName");
 string newsProjectorName = Required(builder.Configuration, "News:ProjectorName");
+string cvName = Required(builder.Configuration, "Cv:Name");
 int gatewayPort = RequiredPort(builder.Configuration, "Gateway:Port");
 string gatewayHost = Required(builder.Configuration, "Gateway:Host");
 string telemetryName = Required(builder.Configuration, "Telemetry:Name");
@@ -94,6 +95,7 @@ IResourceBuilder<ParameterResource> learningReadPassword = DatabasePassword(buil
 IResourceBuilder<ParameterResource> identityWritePassword = DatabasePassword(builder, "identity_write");
 IResourceBuilder<ParameterResource> newsWritePassword = DatabasePassword(builder, "news_write");
 IResourceBuilder<ParameterResource> newsReadPassword = DatabasePassword(builder, "news_read");
+IResourceBuilder<ParameterResource> cvWritePassword = DatabasePassword(builder, "cv_write");
 foreach (string databaseName in DatabaseNames())
 {
     postgres = postgres.WithEnvironment(
@@ -105,7 +107,8 @@ foreach (string databaseName in DatabaseNames())
             learningReadPassword,
             identityWritePassword,
             newsWritePassword,
-            newsReadPassword));
+            newsReadPassword,
+            cvWritePassword));
 }
 
 postgres.PublishAsDockerComposeService((_, service) => BindPostgres(service));
@@ -161,6 +164,10 @@ IResourceBuilder<IResourceWithConnectionString> newsRead = builder.AddConnection
     "news-read",
     ReferenceExpression.Create(
         $"Host={postgres.Resource.Host};Port={postgres.Resource.Port};Username=news_read_owner;Password={newsReadPassword};Database=news_read"));
+IResourceBuilder<IResourceWithConnectionString> cvWrite = builder.AddConnectionString(
+    "cv-write",
+    ReferenceExpression.Create(
+        $"Host={postgres.Resource.Host};Port={postgres.Resource.Port};Username=cv_write_owner;Password={cvWritePassword};Database=cv_write"));
 
 IResourceBuilder<ProjectResource> learningApi = builder.AddProject<Projects.Learning_Api>(learningName)
     .WithReference(learningWrite)
@@ -241,6 +248,12 @@ builder.AddProject<Projects.News_Projector>(newsProjectorName)
     .WaitFor(kafka)
     .WaitForCompletion(kafkaInit);
 
+IResourceBuilder<ProjectResource> cvApi = builder.AddProject<Projects.Cv_Api>(cvName)
+    .WithReference(cvWrite)
+    .WithEnvironment("SERVICE_VERSION", serviceVersion)
+    .WithEnvironment("OTEL_SERVICE_NAME", cvName)
+    .WaitFor(postgres);
+
 learningApi
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WaitFor(kafka)
@@ -253,6 +266,7 @@ IResourceBuilder<ProjectResource> gatewayApi = builder.AddProject<Projects.JJDev
 
 learningApi.WithEnvironment("Auth__Authority", identityApi.GetEndpoint("http"));
 newsApi.WithEnvironment("Auth__Authority", identityApi.GetEndpoint("http"));
+cvApi.WithEnvironment("Auth__Authority", identityApi.GetEndpoint("http"));
 identityApi.WithEnvironment("Auth__Authority", identityApi.GetEndpoint("http"));
 identityApi.WithEnvironment("Auth__Issuer", identityApi.GetEndpoint("http"));
 gatewayApi.WithEnvironment("Auth__Authority", identityApi.GetEndpoint("http"));
@@ -595,7 +609,8 @@ static IResourceBuilder<ParameterResource> PasswordFor(
     IResourceBuilder<ParameterResource> learningReadPassword,
     IResourceBuilder<ParameterResource> identityWritePassword,
     IResourceBuilder<ParameterResource> newsWritePassword,
-    IResourceBuilder<ParameterResource> newsReadPassword)
+    IResourceBuilder<ParameterResource> newsReadPassword,
+    IResourceBuilder<ParameterResource> cvWritePassword)
 {
     if (databaseName == "learning_write")
     {
@@ -620,6 +635,11 @@ static IResourceBuilder<ParameterResource> PasswordFor(
     if (databaseName == "news_read")
     {
         return newsReadPassword;
+    }
+
+    if (databaseName == "cv_write")
+    {
+        return cvWritePassword;
     }
 
     return DatabasePassword(builder, databaseName);
