@@ -37,6 +37,11 @@ namespace Identity.Application.UseCases.Handlers
                 return Result<Account>.Fail(ResultErrorKind.Invalid, InvalidCredentials);
             }
 
+            if (!account.IsActive)
+            {
+                return Result<Account>.Fail(ResultErrorKind.Forbidden, "identity.account.inactive");
+            }
+
             return Result<Account>.Ok(account);
         }
     }

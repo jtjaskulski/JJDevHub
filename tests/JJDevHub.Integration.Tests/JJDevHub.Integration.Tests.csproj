@@ -8,7 +8,11 @@
 
   <ItemGroup>
     <PackageReference Include="Confluent.Kafka" />
+    <PackageReference Include="EFCore.NamingConventions" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Npgsql" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="Shouldly" />
     <PackageReference Include="Testcontainers.Kafka" />
     <PackageReference Include="Testcontainers.PostgreSql" />
@@ -16,7 +20,21 @@
   </ItemGroup>
 
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
     <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\services\Identity\Identity.Api\Identity.Api.csproj" />
+    <ProjectReference Include="..\..\src\services\Identity\Identity.Application\Identity.Application.csproj" />
+    <ProjectReference Include="..\..\src\services\Identity\Identity.Infrastructure\Identity.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\services\Learning\Learning.Application\Learning.Application.csproj" />
+    <ProjectReference Include="..\..\src\services\Learning\Learning.Infrastructure\Learning.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\services\Learning\Learning.Relay\Learning.Relay.csproj" />
+    <ProjectReference Include="..\JJDevHub.Testing\JJDevHub.Testing.csproj" />
   </ItemGroup>
 
   <ItemGroup>

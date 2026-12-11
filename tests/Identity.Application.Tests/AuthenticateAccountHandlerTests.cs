@@ -54,6 +54,50 @@ namespace Identity.Application.Tests
             authenticated.Value.Role.ShouldBe(Account.Student);
         }
 
+        [Fact]
+        public async Task Inactive_account_with_matching_password_is_inactive()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            var accounts = new ScriptedAccounts();
+            var handler = new AuthenticateAccountHandler(accounts, new PasswordHasher<Account>());
+            accounts.CommitExisting(Inactive(Password));
+
+            Result<Account> authenticated = await handler.HandleAsync(
+                new AuthenticateAccountCommand("student@example.com", Password),
+                cancellationToken);
+
+            authenticated.IsSuccess.ShouldBeFalse();
+            authenticated.Error.Kind.ShouldBe(ResultErrorKind.Forbidden);
+            authenticated.Error.Code.ShouldBe("identity.account.inactive");
+        }
+
+        [Fact]
+        public async Task Inactive_account_with_wrong_password_stays_invalid_credentials()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            var accounts = new ScriptedAccounts();
+            var handler = new AuthenticateAccountHandler(accounts, new PasswordHasher<Account>());
+            accounts.CommitExisting(Inactive(Password));
+
+            Result<Account> authenticated = await handler.HandleAsync(
+                new AuthenticateAccountCommand("student@example.com", "other-password"),
+                cancellationToken);
+
+            authenticated.IsSuccess.ShouldBeFalse();
+            authenticated.Error.Code.ShouldBe(AuthenticateAccountHandler.InvalidCredentials);
+        }
+
+        private static Account Inactive(string password)
+        {
+            var hasher = new PasswordHasher<Account>();
+            Result<Account> shell = Account.Create("student@example.com", "pending", Account.Student, TimeProvider.System);
+            shell.IsSuccess.ShouldBeTrue();
+            string hash = hasher.HashPassword(shell.Value, password);
+            Result<Account> created = Account.CreateInactive("student@example.com", hash, TimeProvider.System);
+            created.IsSuccess.ShouldBeTrue();
+            return created.Value;
+        }
+
         private static Account AccountOf(string email, string password)
         {
             var hasher = new PasswordHasher<Account>();

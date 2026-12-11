@@ -44,6 +44,7 @@ LoginEndpoints.Map(app);
 AuthorizeEndpoints.Map(app);
 InviteEndpoints.Map(app);
 AuditEndpoints.Map(app);
+RegistrationEndpoints.Map(app);
 
 await app.RunAsync();
 

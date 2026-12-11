@@ -31,6 +31,10 @@ namespace Identity.Api.Tests
 
         private readonly MemoryInvites _invites = new();
 
+        private readonly MemoryRegistrations _registrations = new();
+
+        private readonly MemoryOutbox _outbox = new();
+
         public IdentityApiFactory(string environment = "Development")
         {
             _environment = environment;
@@ -80,11 +84,20 @@ namespace Identity.Api.Tests
                 services.AddSingleton<IAccountRepository>(_accounts);
                 services.RemoveAll<IInviteRepository>();
                 services.AddSingleton<IInviteRepository>(_invites);
+                services.RemoveAll<IRegistrationRepository>();
+                services.AddSingleton<IRegistrationRepository>(_registrations);
+                services.RemoveAll<IOutbox>();
+                services.AddSingleton<IOutbox>(_outbox);
                 services.RemoveAll<IUnitOfWork>();
-                services.AddSingleton<IUnitOfWork>(new MemoryUnitOfWork(_invites));
+                services.AddSingleton<IUnitOfWork>(new MemoryUnitOfWork(_accounts, _invites, _registrations));
                 services.RemoveAll<IAuditLog>();
                 services.AddSingleton<IAuditLog>(new MemoryAudit());
             });
+        }
+
+        public void SeedInvite(Invite invite)
+        {
+            _invites.Seed(invite);
         }
 
         protected override void Dispose(bool disposing)
@@ -123,33 +136,79 @@ namespace Identity.Api.Tests
 
         private sealed class MemoryAccounts : IAccountRepository
         {
+            private readonly List<Account> _committed = [];
+
+            private Account? _pending;
+
             public Task AddAsync(Account account, CancellationToken cancellationToken)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                _pending = account;
                 return Task.CompletedTask;
             }
 
             public Task<Account?> FindOwnerAsync(CancellationToken cancellationToken)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                return Task.FromResult<Account?>(null);
+                Account? owner = null;
+                foreach (Account account in _committed)
+                {
+                    if (account.Role == Account.Owner)
+                    {
+                        owner = account;
+                    }
+                }
+
+                return Task.FromResult(owner);
             }
 
             public Task<Account?> FindByEmailAsync(string email, CancellationToken cancellationToken)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                return Task.FromResult<Account?>(null);
+                string normalized = Account.NormalizeEmail(email);
+                Account? found = null;
+                foreach (Account account in _committed)
+                {
+                    if (account.Email == normalized)
+                    {
+                        found = account;
+                    }
+                }
+
+                return Task.FromResult(found);
             }
 
             public Task<Account?> FindByIdAsync(Guid id, CancellationToken cancellationToken)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                return Task.FromResult<Account?>(null);
+                Account? found = null;
+                foreach (Account account in _committed)
+                {
+                    if (account.Id == id)
+                    {
+                        found = account;
+                    }
+                }
+
+                return Task.FromResult(found);
+            }
+
+            public void Commit()
+            {
+                if (_pending is null)
+                {
+                    return;
+                }
+
+                _committed.Add(_pending);
+                _pending = null;
             }
         }
 
         private sealed class MemoryInvites : IInviteRepository
         {
+            private readonly List<Invite> _committed = [];
+
             private readonly List<Invite> _pending = [];
 
             public Task AddAsync(Invite invite, CancellationToken cancellationToken)
@@ -159,18 +218,119 @@ namespace Identity.Api.Tests
                 return Task.CompletedTask;
             }
 
+            public Task<Invite?> FindByCodeAsync(string code, CancellationToken cancellationToken)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                Invite? found = null;
+                foreach (Invite invite in _committed)
+                {
+                    if (invite.Code == code)
+                    {
+                        found = invite;
+                    }
+                }
+
+                return Task.FromResult(found);
+            }
+
+            public void Seed(Invite invite)
+            {
+                _committed.Add(invite);
+            }
+
             public void Commit()
             {
+                _committed.AddRange(_pending);
                 _pending.Clear();
             }
         }
 
-        private sealed class MemoryUnitOfWork(MemoryInvites invites) : IUnitOfWork
+        private sealed class MemoryRegistrations : IRegistrationRepository
+        {
+            private readonly List<RegistrationSaga> _committed = [];
+
+            private readonly List<RegistrationSaga> _pending = [];
+
+            public Task AddAsync(RegistrationSaga saga, CancellationToken cancellationToken)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                _pending.Add(saga);
+                return Task.CompletedTask;
+            }
+
+            public Task<RegistrationSaga?> FindAsync(Guid id, CancellationToken cancellationToken)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                RegistrationSaga? found = null;
+                foreach (RegistrationSaga saga in _committed)
+                {
+                    if (saga.Id == id)
+                    {
+                        found = saga;
+                    }
+                }
+
+                return Task.FromResult(found);
+            }
+
+            public Task<IReadOnlyList<RegistrationSaga>> ListWaitingBeforeAsync(
+                DateTimeOffset cutoff,
+                CancellationToken cancellationToken)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var due = new List<RegistrationSaga>();
+                foreach (RegistrationSaga saga in _committed)
+                {
+                    if (saga.State == RegistrationState.WaitingForLearning && saga.RequestedAt <= cutoff)
+                    {
+                        due.Add(saga);
+                    }
+                }
+
+                return Task.FromResult<IReadOnlyList<RegistrationSaga>>(due);
+            }
+
+            public Task<IReadOnlyList<RegistrationSaga>> ListByStateAsync(
+                RegistrationState state,
+                CancellationToken cancellationToken)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var matched = new List<RegistrationSaga>();
+                foreach (RegistrationSaga saga in _committed)
+                {
+                    if (saga.State == state)
+                    {
+                        matched.Add(saga);
+                    }
+                }
+
+                return Task.FromResult<IReadOnlyList<RegistrationSaga>>(matched);
+            }
+
+            public void Commit()
+            {
+                _committed.AddRange(_pending);
+                _pending.Clear();
+            }
+        }
+
+        private sealed class MemoryOutbox : IOutbox
+        {
+            public Task EnqueueAsync(OutboxMessage message, CancellationToken cancellationToken)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                return Task.CompletedTask;
+            }
+        }
+
+        private sealed class MemoryUnitOfWork(MemoryAccounts accounts, MemoryInvites invites, MemoryRegistrations registrations) : IUnitOfWork
         {
             public Task SaveChangesAsync(CancellationToken cancellationToken)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                accounts.Commit();
                 invites.Commit();
+                registrations.Commit();
                 return Task.CompletedTask;
             }
         }

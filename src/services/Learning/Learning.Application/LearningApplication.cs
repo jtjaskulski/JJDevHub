@@ -18,6 +18,7 @@ namespace Learning.Application
             services.AddScoped<ReviseCourseHandler>();
             services.AddScoped<ReviseLessonHandler>();
             services.AddScoped<CompleteLessonHandler>();
+            services.AddScoped<EnrollStudentHandler>();
             return services;
         }
     }

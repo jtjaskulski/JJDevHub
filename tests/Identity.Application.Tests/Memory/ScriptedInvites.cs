@@ -18,6 +18,26 @@ namespace Identity.Application.Tests.Memory
             return Task.CompletedTask;
         }
 
+        public Task<Invite?> FindByCodeAsync(string code, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            Invite? found = null;
+            foreach (Invite invite in _committed)
+            {
+                if (invite.Code == code)
+                {
+                    found = invite;
+                }
+            }
+
+            return Task.FromResult(found);
+        }
+
+        public void Seed(Invite invite)
+        {
+            _committed.Add(invite);
+        }
+
         public void Save()
         {
             _committed.AddRange(_pending);
