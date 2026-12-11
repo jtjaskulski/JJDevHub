@@ -1,0 +1,22 @@
+# Changelog
+
+## 0.1.0 (2026-12-11)
+
+
+### Features
+
+* **identity:** add accounts and one-time invites ([b9981f3](https://github.com/jtjaskulski/JJDevHub/commit/b9981f33bce7c9c3133b15bd7249a4690678302b))
+* **identity:** add accounts and one-time invites ([bd37ed5](https://github.com/jtjaskulski/JJDevHub/commit/bd37ed57d54280a3726e1d8741c348db0d6a69f2))
+* **identity:** issue tokens with authorization code and pkce. ([a256fcc](https://github.com/jtjaskulski/JJDevHub/commit/a256fcc496c1ba56c823eaefb739033ec42129ad))
+* **identity:** issue tokens with authorization code and pkce. ([957a8d0](https://github.com/jtjaskulski/JJDevHub/commit/957a8d0b2119c107f4c6cf0f0e59fc377f8488e4))
+* **identity:** record append-only owner audit ([ff4d24c](https://github.com/jtjaskulski/JJDevHub/commit/ff4d24cdb6876f559a0239ec96e97e10e15547ba))
+* **identity:** record append-only owner audit ([4d0750d](https://github.com/jtjaskulski/JJDevHub/commit/4d0750de278607fcd3293f22115dd343da17d6fb))
+* **identity:** register a student through the learning saga ([74c153a](https://github.com/jtjaskulski/JJDevHub/commit/74c153a8c30f53822362c7b13a7e426fbfbe00e3))
+* **identity:** register a student through the learning saga ([1d2399e](https://github.com/jtjaskulski/JJDevHub/commit/1d2399e32d74852ba847b4857d869f26b647403c))
+* **learning:** require jwt policies for catalog access ([3b576ed](https://github.com/jtjaskulski/JJDevHub/commit/3b576ede1fdb550818200383be9e38bff867f485))
+* **learning:** require jwt policies for catalog access ([7f1758a](https://github.com/jtjaskulski/JJDevHub/commit/7f1758a3b7541f324251e56d5ae421545058d1dc))
+
+
+### Bug Fixes
+
+* **identity:** corrected logs to omit email ([6e974fd](https://github.com/jtjaskulski/JJDevHub/commit/6e974fd5b4a960b2a4807ac979516e0f06184489))
