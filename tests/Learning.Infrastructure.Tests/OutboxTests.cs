@@ -359,6 +359,7 @@ namespace Learning.Infrastructure.Tests
         {
             var services = new ServiceCollection();
             services.AddLearningApplication();
+            LearningPostgres.AddOwner(services);
             services.AddLearningPersistence(connectionString);
             services.AddScoped<IUnitOfWork, RollbackBeforeCommit>();
             return services.BuildServiceProvider();
