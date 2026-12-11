@@ -106,7 +106,7 @@ Broker to `apache/kafka:4.4.0` w trybie KRaft, zasób `kafka`. `auto.create.topi
 | `contact.integration` | identyfikator zapytania | dwa fakty push |
 | `audit.events` | identyfikator encji | skrót wpisu audytu, jedna partycja |
 
-Grupy konsumentów: `<usługa>-projector`, a dla Contact dodatkowo `contact-sse` i `contact-push`. Cv składa stronę z kopii ostatniego stanu na `learning.integration`.
+Grupy konsumentów: `<usługa>-projector`, a dla Contact dodatkowo `contact-sse` i `contact-push`. Kopia technologii w Cv czyta `learning.integration` w grupie `cv-learning`. Cv składa stronę z kopii ostatniego stanu na `learning.integration`.
 
 ## Tożsamość
 

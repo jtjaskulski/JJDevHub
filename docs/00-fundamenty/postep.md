@@ -48,7 +48,7 @@ Wiersz dostaje datę, gdy sekcja `## Gotowe gdy` numeru jest spełniona i checki
 | [06-news/03-zapis](../06-news/03-zapis.md)                                           | 11.12.2026 |                                        |
 | [06-news/04-odczyt-markdown](../06-news/04-odczyt-markdown.md)                       | 11.12.2026 | `news-v0.1.0`                          |
 | [07-cv/01-sekcje](../07-cv/01-sekcje.md)                                             | 11.12.2026 |                                        |
-| [07-cv/02-kopia-technologii](../07-cv/02-kopia-technologii.md)                       |            |                                        |
+| [07-cv/02-kopia-technologii](../07-cv/02-kopia-technologii.md)                       | 11.12.2026 |                                        |
 | [07-cv/03-strona-publiczna](../07-cv/03-strona-publiczna.md)                         |            | `cv-v0.1.0`                            |
 | [08-contact/01-dwa-zapytania](../08-contact/01-dwa-zapytania.md)                     |            |                                        |
 | [08-contact/02-skrzynki-sse](../08-contact/02-skrzynki-sse.md)                       |            |                                        |

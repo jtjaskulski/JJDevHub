@@ -32,6 +32,7 @@
     <Project Path="src/services/Cv/Cv.Api/Cv.Api.csproj" />
     <Project Path="src/services/Cv/Cv.Infrastructure/Cv.Infrastructure.csproj" />
     <Project Path="src/services/Cv/Cv.Contracts/Cv.Contracts.csproj" />
+    <Project Path="src/services/Cv/Cv.Projector/Cv.Projector.csproj" />
   </Folder>
   <Folder Name="/src/services/News/">
     <Project Path="src/services/News/News.Application/News.Application.csproj" />
@@ -66,6 +67,7 @@
     <Project Path="tests/Cv.Api.Tests/Cv.Api.Tests.csproj" />
     <Project Path="tests/Cv.Application.Tests/Cv.Application.Tests.csproj" />
     <Project Path="tests/Cv.Domain.Tests/Cv.Domain.Tests.csproj" />
+    <Project Path="tests/Cv.Projector.Tests/Cv.Projector.Tests.csproj" />
     <Project Path="tests/Learning.Api.Tests/Learning.Api.Tests.csproj" />
     <Project Path="tests/Learning.Application.Tests/Learning.Application.Tests.csproj" />
     <Project Path="tests/Learning.Infrastructure.Tests/Learning.Infrastructure.Tests.csproj" />
