@@ -70,7 +70,7 @@ namespace JJDevHub.Integration.Tests
 
         private static string Partitions(string topic)
         {
-            if (topic is "learning.catalog" or "learning.integration" or "learning.enrollment")
+            if (topic is "learning.catalog" or "learning.integration" or "learning.enrollment" or "cv.sections")
             {
                 return "--partitions 3";
             }

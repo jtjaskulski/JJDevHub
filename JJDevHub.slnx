@@ -26,6 +26,13 @@
     <Project Path="src/services/Learning/Learning.Projector/Learning.Projector.csproj" />
     <Project Path="src/services/Learning/Learning.Contracts/Learning.Contracts.csproj" />
   </Folder>
+  <Folder Name="/src/services/Cv/">
+    <Project Path="src/services/Cv/Cv.Application/Cv.Application.csproj" />
+    <Project Path="src/services/Cv/Cv.Domain/Cv.Domain.csproj" />
+    <Project Path="src/services/Cv/Cv.Api/Cv.Api.csproj" />
+    <Project Path="src/services/Cv/Cv.Infrastructure/Cv.Infrastructure.csproj" />
+    <Project Path="src/services/Cv/Cv.Contracts/Cv.Contracts.csproj" />
+  </Folder>
   <Folder Name="/src/services/News/">
     <Project Path="src/services/News/News.Application/News.Application.csproj" />
     <Project Path="src/services/News/News.Domain/News.Domain.csproj" />
@@ -56,6 +63,9 @@
     <Project Path="tests/JJDevHub.Audit.Tests/JJDevHub.Audit.Tests.csproj" />
     <Project Path="tests/JJDevHub.Content.Tests/JJDevHub.Content.Tests.csproj" />
     <Project Path="tests/JJDevHub.EventStore.Tests/JJDevHub.EventStore.Tests.csproj" />
+    <Project Path="tests/Cv.Api.Tests/Cv.Api.Tests.csproj" />
+    <Project Path="tests/Cv.Application.Tests/Cv.Application.Tests.csproj" />
+    <Project Path="tests/Cv.Domain.Tests/Cv.Domain.Tests.csproj" />
     <Project Path="tests/Learning.Api.Tests/Learning.Api.Tests.csproj" />
     <Project Path="tests/Learning.Application.Tests/Learning.Application.Tests.csproj" />
     <Project Path="tests/Learning.Infrastructure.Tests/Learning.Infrastructure.Tests.csproj" />

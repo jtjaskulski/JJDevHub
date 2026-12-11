@@ -102,7 +102,7 @@ Broker to `apache/kafka:4.4.0` w trybie KRaft, zasób `kafka`. `auto.create.topi
 | `news.articles` | slug | fakty notatki |
 | `identity.registration` | identyfikator sagi | prośba rejestracji |
 | `learning.enrollment` | identyfikator sagi | potwierdzenie albo odmowa zapisu studenta |
-| `cv.sections` | identyfikator sekcji | fakty sekcji CV |
+| `cv.sections` | identyfikator sekcji | fakty sekcji CV, trzy partycje, bez kompaktowania |
 | `contact.integration` | identyfikator zapytania | dwa fakty push |
 | `audit.events` | identyfikator encji | skrót wpisu audytu, jedna partycja |
 

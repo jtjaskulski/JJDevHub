@@ -13,6 +13,7 @@
     <ProjectReference Include="..\..\services\Learning\Learning.Api\Learning.Api.csproj" />
     <ProjectReference Include="..\..\services\Learning\Learning.Relay\Learning.Relay.csproj" />
     <ProjectReference Include="..\..\services\Learning\Learning.Projector\Learning.Projector.csproj" />
+    <ProjectReference Include="..\..\services\Cv\Cv.Api\Cv.Api.csproj" />
     <ProjectReference Include="..\..\services\News\News.Api\News.Api.csproj" />
     <ProjectReference Include="..\..\services\News\News.Relay\News.Relay.csproj" />
     <ProjectReference Include="..\..\services\News\News.Projector\News.Projector.csproj" />

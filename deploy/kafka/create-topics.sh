@@ -26,7 +26,12 @@ enrollment_count=$(printf '%s\n' "$enrollment_described" | sed -n 's/.*Partition
 if [[ -n "${enrollment_count}" && "${enrollment_count}" -lt 3 ]]; then
   "$topics" --bootstrap-server "$bootstrap" --alter --topic learning.enrollment --partitions 3
 fi
-"$topics" --bootstrap-server "$bootstrap" --create --if-not-exists --topic cv.sections --partitions 1 --replication-factor 1
+"$topics" --bootstrap-server "$bootstrap" --create --if-not-exists --topic cv.sections --partitions 3 --replication-factor 1
+cv_described=$("$topics" --bootstrap-server "$bootstrap" --describe --topic cv.sections)
+cv_count=$(printf '%s\n' "$cv_described" | sed -n 's/.*PartitionCount: \([0-9][0-9]*\).*/\1/p' | head -n 1)
+if [[ -n "${cv_count}" && "${cv_count}" -lt 3 ]]; then
+  "$topics" --bootstrap-server "$bootstrap" --alter --topic cv.sections --partitions 3
+fi
 "$topics" --bootstrap-server "$bootstrap" --create --if-not-exists --topic contact.integration --partitions 1 --replication-factor 1
 "$topics" --bootstrap-server "$bootstrap" --create --if-not-exists --topic audit.events --partitions 1 --replication-factor 1
 "$topics" --bootstrap-server "$bootstrap" --create --if-not-exists --topic learning.catalog.dlq --partitions 1 --replication-factor 1

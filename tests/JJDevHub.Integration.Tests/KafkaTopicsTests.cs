@@ -12,7 +12,6 @@ namespace JJDevHub.Integration.Tests
             "news.articles",
             "news.articles.dlq",
             "identity.registration",
-            "cv.sections",
             "contact.integration",
             "audit.events",
             "learning.catalog.dlq",
@@ -67,6 +66,19 @@ namespace JJDevHub.Integration.Tests
             using IAdminClient admin = broker.Admin();
             TopicMetadata topic = ReadTopic(admin, "learning.enrollment");
             string policy = await CleanupPolicy(admin, "learning.enrollment");
+
+            topic.Error.Code.ShouldBe(ErrorCode.NoError);
+            topic.Partitions.Count.ShouldBe(3);
+            policy.ShouldBe("delete");
+        }
+
+        [Fact]
+        [Trait("Category", "Integration")]
+        public async Task Sections_topic_has_three_partitions_and_delete_policy()
+        {
+            using IAdminClient admin = broker.Admin();
+            TopicMetadata topic = ReadTopic(admin, "cv.sections");
+            string policy = await CleanupPolicy(admin, "cv.sections");
 
             topic.Error.Code.ShouldBe(ErrorCode.NoError);
             topic.Partitions.Count.ShouldBe(3);

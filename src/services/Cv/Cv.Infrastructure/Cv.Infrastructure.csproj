@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Cv.Application\Cv.Application.csproj" />
+    <ProjectReference Include="..\..\..\shared\JJDevHub.EventStore\JJDevHub.EventStore.csproj" />
+    <ProjectReference Include="..\..\..\shared\JJDevHub.EventStore.Postgres\JJDevHub.EventStore.Postgres.csproj" />
+    <ProjectReference Include="..\..\..\shared\JJDevHub.Audit\JJDevHub.Audit.csproj" />
+    <ProjectReference Include="..\..\..\shared\JJDevHub.Shared.Kernel\JJDevHub.Shared.Kernel.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <PackageReference Include="Npgsql" />
+  </ItemGroup>
+
+</Project>
