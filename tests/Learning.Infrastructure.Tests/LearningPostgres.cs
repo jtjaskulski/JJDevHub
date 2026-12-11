@@ -62,6 +62,7 @@ namespace Learning.Infrastructure.Tests
         {
             var services = new ServiceCollection();
             services.AddLearningApplication();
+            AddOwner(services);
             services.AddLearningPersistence(connectionString);
             return services.BuildServiceProvider();
         }
@@ -231,6 +232,20 @@ namespace Learning.Infrastructure.Tests
                 Password = password,
             };
             return builder.ConnectionString;
+        }
+
+        internal static void AddOwner(IServiceCollection services)
+        {
+            services.AddSingleton<ICurrentActor, OwnerActor>();
+        }
+
+        private sealed class OwnerActor : ICurrentActor
+        {
+            public string Name => "owner";
+
+            public bool IsOwner => true;
+
+            public bool IsStudent => false;
         }
 
         internal sealed record Running(PostgreSqlContainer Container, string Write, string Read) : IAsyncDisposable

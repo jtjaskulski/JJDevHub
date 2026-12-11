@@ -179,6 +179,22 @@ namespace News.Domain.Tests
             }
         }
 
+        [Fact]
+        public void Domain_does_not_reference_event_store()
+        {
+            AssemblyName[] referenced = typeof(Article).Assembly.GetReferencedAssemblies();
+
+            foreach (AssemblyName name in referenced)
+            {
+                if (name.Name is null)
+                {
+                    continue;
+                }
+
+                name.Name.Contains("EventStore", StringComparison.Ordinal).ShouldBeFalse();
+            }
+        }
+
         private static Article Created()
         {
             Result<Article> created = Article.Create(
