@@ -10,6 +10,7 @@ namespace JJDevHub.Integration.Tests
         private static readonly string[] OnePartition =
         [
             "news.articles",
+            "news.articles.dlq",
             "identity.registration",
             "cv.sections",
             "contact.integration",
@@ -28,6 +29,7 @@ namespace JJDevHub.Integration.Tests
             "learning.enrollment",
             "learning.integration",
             "news.articles",
+            "news.articles.dlq",
         ];
 
         [Fact]

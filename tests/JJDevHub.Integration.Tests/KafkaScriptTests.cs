@@ -13,6 +13,7 @@ namespace JJDevHub.Integration.Tests
                 "learning.catalog",
                 "learning.integration",
                 "news.articles",
+                "news.articles.dlq",
                 "identity.registration",
                 "learning.enrollment",
                 "cv.sections",

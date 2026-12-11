@@ -18,6 +18,7 @@ done
 "$topics" --bootstrap-server "$bootstrap" --create --if-not-exists --topic learning.catalog --partitions 3 --replication-factor 1
 "$topics" --bootstrap-server "$bootstrap" --create --if-not-exists --topic learning.integration --partitions 3 --replication-factor 1 --config cleanup.policy=compact
 "$topics" --bootstrap-server "$bootstrap" --create --if-not-exists --topic news.articles --partitions 1 --replication-factor 1
+"$topics" --bootstrap-server "$bootstrap" --create --if-not-exists --topic news.articles.dlq --partitions 1 --replication-factor 1
 "$topics" --bootstrap-server "$bootstrap" --create --if-not-exists --topic identity.registration --partitions 1 --replication-factor 1
 "$topics" --bootstrap-server "$bootstrap" --create --if-not-exists --topic learning.enrollment --partitions 3 --replication-factor 1
 enrollment_described=$("$topics" --bootstrap-server "$bootstrap" --describe --topic learning.enrollment)
