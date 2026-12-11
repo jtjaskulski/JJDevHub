@@ -9,7 +9,8 @@ namespace Learning.Contracts.Integration
         string NamePl,
         string NameEn,
         bool Deleted,
-        DateTimeOffset OccurredAt)
+        DateTimeOffset OccurredAt,
+        int StateVersion)
     {
         public const string TechnologyKind = "technology";
 

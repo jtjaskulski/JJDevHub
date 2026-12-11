@@ -84,7 +84,7 @@ namespace Learning.Application.UseCases.Handlers
             await EnqueueAsync(
                 KafkaTopics.Integration,
                 slug,
-                new IntegrationStateV1(IntegrationStateV1.TechnologyKind, slug, namePl, nameEn, false, occurredAt),
+                new IntegrationStateV1(IntegrationStateV1.TechnologyKind, slug, namePl, nameEn, false, occurredAt, technology.Version),
                 occurredAt,
                 cancellationToken);
         }
