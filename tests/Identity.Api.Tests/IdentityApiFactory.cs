@@ -100,6 +100,11 @@ namespace Identity.Api.Tests
             _invites.Seed(invite);
         }
 
+        public void SeedAccount(Account account)
+        {
+            _accounts.Seed(account);
+        }
+
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -191,6 +196,11 @@ namespace Identity.Api.Tests
                 }
 
                 return Task.FromResult(found);
+            }
+
+            public void Seed(Account account)
+            {
+                _committed.Add(account);
             }
 
             public void Commit()
