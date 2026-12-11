@@ -8,13 +8,14 @@ namespace Identity.Domain
 
         public const string Student = "student";
 
-        private Account(Guid id, string email, string passwordHash, string role, DateTimeOffset createdAt)
+        private Account(Guid id, string email, string passwordHash, string role, DateTimeOffset createdAt, bool isActive)
             : base(id)
         {
             Email = email;
             PasswordHash = passwordHash;
             Role = role;
             CreatedAt = createdAt;
+            IsActive = isActive;
             Version = 1;
         }
 
@@ -24,6 +25,7 @@ namespace Identity.Domain
             Email = "";
             PasswordHash = "";
             Role = "";
+            IsActive = true;
             Version = 1;
         }
 
@@ -34,6 +36,8 @@ namespace Identity.Domain
         public string Role { get; }
 
         public DateTimeOffset CreatedAt { get; }
+
+        public bool IsActive { get; private set; }
 
         public int Version { get; private set; }
 
@@ -48,6 +52,37 @@ namespace Identity.Domain
         }
 
         public static Result<Account> Create(string email, string passwordHash, string role, TimeProvider clock)
+        {
+            return CreateCore(email, passwordHash, role, clock, active: true);
+        }
+
+        public static Result<Account> CreateInactive(string email, string passwordHash, TimeProvider clock)
+        {
+            return CreateCore(email, passwordHash, Student, clock, active: false);
+        }
+
+        public Result Activate()
+        {
+            IsActive = true;
+            return Result.Ok();
+        }
+
+        public void Deactivate()
+        {
+            IsActive = false;
+        }
+
+        public override string ToString()
+        {
+            return "Account " + Id + " " + Email;
+        }
+
+        private static Result<Account> CreateCore(
+            string email,
+            string passwordHash,
+            string role,
+            TimeProvider clock,
+            bool active)
         {
             string normalized = NormalizeEmail(email);
             if (normalized.Length == 0)
@@ -65,13 +100,8 @@ namespace Identity.Domain
                 return Result<Account>.Fail(ResultErrorKind.Invalid, "identity.role.unknown");
             }
 
-            var account = new Account(Guid.CreateVersion7(), normalized, passwordHash, role, clock.GetUtcNow());
+            var account = new Account(Guid.CreateVersion7(), normalized, passwordHash, role, clock.GetUtcNow(), active);
             return Result<Account>.Ok(account);
-        }
-
-        public override string ToString()
-        {
-            return "Account " + Id + " " + Email;
         }
     }
 }

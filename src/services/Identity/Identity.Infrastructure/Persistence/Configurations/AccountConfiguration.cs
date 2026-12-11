@@ -24,6 +24,7 @@ namespace Identity.Infrastructure.Persistence.Configurations
                 .HasFilter("\"role\" = 'owner'")
                 .HasDatabaseName(IdentityConstraints.OneOwner);
             builder.Property(account => account.CreatedAt);
+            builder.Property(account => account.IsActive);
             builder.Property(account => account.Version).IsConcurrencyToken();
         }
     }

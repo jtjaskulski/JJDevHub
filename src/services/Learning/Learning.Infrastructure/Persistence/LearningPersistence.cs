@@ -49,6 +49,9 @@ namespace Learning.Infrastructure.Persistence
             services.AddScoped<IUnitOfWork, EfUnitOfWork>();
             services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
             services.AddScoped<IOutbox, EfOutbox>();
+            services.AddScoped<IInbox, EfInbox>();
+            services.AddScoped<IWorkScope, EfWorkScope>();
+            services.AddScoped<IEnrollmentRepository, EfEnrollmentRepository>();
             services.AddScoped<IAuditLog, EfAuditLog>();
             LearningHealthChecks.AddWrite(services, connectionString);
             return services;

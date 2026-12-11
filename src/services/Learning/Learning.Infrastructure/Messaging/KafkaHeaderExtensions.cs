@@ -35,7 +35,7 @@ namespace Learning.Infrastructure.Messaging
                 return null;
             }
 
-            byte[]? bytes = headers.GetLastBytes(name);
+            byte[]? bytes = LastBytes(headers, name);
             if (bytes is null || bytes.Length == 0)
             {
                 return null;
@@ -64,6 +64,20 @@ namespace Learning.Infrastructure.Messaging
             }
 
             return carrier;
+        }
+
+        private static byte[]? LastBytes(Headers headers, string name)
+        {
+            byte[]? found = null;
+            foreach (IHeader header in headers)
+            {
+                if (header.Key == name)
+                {
+                    found = header.GetValueBytes();
+                }
+            }
+
+            return found;
         }
 
         private static void AddIfPresent(Headers headers, string name, string? value)

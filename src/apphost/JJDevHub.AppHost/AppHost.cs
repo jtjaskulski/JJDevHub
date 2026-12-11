@@ -188,6 +188,19 @@ IResourceBuilder<ProjectResource> identityApi = builder.AddProject<Projects.Iden
     .WaitFor(postgres)
     .PublishAsDockerFile(container => ConfigureIdentityImage(container));
 
+builder.AddProject<Projects.Identity_Relay>("identity-relay")
+    .WithReference(identityWrite)
+    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
+    .WithEnvironment("Relay__PollIntervalMs", "500")
+    .WaitFor(postgres)
+    .WaitFor(kafka)
+    .WaitForCompletion(kafkaInit);
+
+learningApi
+    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
+    .WaitFor(kafka)
+    .WaitForCompletion(kafkaInit);
+
 IResourceBuilder<ProjectResource> gatewayApi = builder.AddProject<Projects.JJDevHub_Gateway>(gatewayName)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
     .WithEnvironment("OTEL_SERVICE_NAME", gatewayName)
