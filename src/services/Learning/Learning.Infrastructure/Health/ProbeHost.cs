@@ -23,6 +23,8 @@ namespace Learning.Infrastructure.Health
 
         private const int Unavailable = 503;
 
+        private readonly TaskCompletionSource _listening = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
         public static ProbeHost Create(IServiceProvider serviceProvider, IConfiguration configuration)
         {
             return new ProbeHost(
@@ -46,13 +48,20 @@ namespace Learning.Infrastructure.Health
             return $"http://{host}:{port.ToString(CultureInfo.InvariantCulture)}/";
         }
 
+        public override async Task StartAsync(CancellationToken cancellationToken)
+        {
+            await base.StartAsync(cancellationToken);
+            await _listening.Task.WaitAsync(cancellationToken);
+        }
+
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
             using var listener = new HttpListener();
-            listener.Prefixes.Add(prefix);
-            listener.Start();
             try
             {
+                listener.Prefixes.Add(prefix);
+                listener.Start();
+                _listening.TrySetResult();
                 while (!stoppingToken.IsCancellationRequested)
                 {
                     HttpListenerContext? context = await WaitAsync(listener, stoppingToken);
@@ -63,6 +72,11 @@ namespace Learning.Infrastructure.Health
 
                     await RespondAsync(context, stoppingToken);
                 }
+            }
+            catch (Exception exception)
+            {
+                _listening.TrySetException(exception);
+                throw;
             }
             finally
             {
