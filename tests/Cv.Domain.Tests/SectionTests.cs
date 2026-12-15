@@ -52,6 +52,18 @@ namespace Cv.Domain.Tests
             empty.Value.TechnologySlugs.Count.ShouldBe(0);
         }
 
+        [Fact]
+        public void Revise_can_hide_a_position()
+        {
+            Result<LocalizedText> text = LocalizedText.Create("Firma", "Company");
+            Result<Position> created = Position.Create(text.Value, Clock());
+            Result revised = created.Value.Revise(LocalizedText.Create("Nowa", "New").Value, Clock(), true);
+
+            created.Value.Hidden.ShouldBeTrue();
+            created.Value.Text.Polish.ShouldBe("Nowa");
+            revised.IsSuccess.ShouldBeTrue();
+        }
+
         private static FakeTimeProvider Clock()
         {
             return new FakeTimeProvider(new DateTimeOffset(2026, 12, 11, 16, 0, 0, TimeSpan.Zero));

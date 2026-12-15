@@ -15,12 +15,14 @@ namespace Cv.Domain
 
         public bool IsRemoved { get; private set; }
 
+        public bool Hidden { get; private set; }
+
         public static Skill Blank(Guid id)
         {
             return new Skill(id);
         }
 
-        public static Result<Skill> Create(Slug technologySlug, Level level, TimeProvider clock)
+        public static Result<Skill> Create(Slug technologySlug, Level level, TimeProvider clock, bool hidden = false)
         {
             Result clockReady = SectionRules.RequireClock(clock);
             if (!clockReady.IsSuccess)
@@ -35,11 +37,11 @@ namespace Cv.Domain
             }
 
             var skill = new Skill(Guid.CreateVersion7());
-            skill.Raise(new SkillCreated(technologySlug, level, clock.GetUtcNow()));
+            skill.Raise(new SkillCreated(technologySlug, level, clock.GetUtcNow(), hidden));
             return Result<Skill>.Ok(skill);
         }
 
-        public Result Revise(Slug technologySlug, Level level, TimeProvider clock)
+        public Result Revise(Slug technologySlug, Level level, TimeProvider clock, bool hidden = false)
         {
             Result clockReady = SectionRules.RequireClock(clock);
             if (!clockReady.IsSuccess)
@@ -63,7 +65,7 @@ namespace Cv.Domain
                 return identity;
             }
 
-            Raise(new SkillRevised(level, clock.GetUtcNow()));
+            Raise(new SkillRevised(level, clock.GetUtcNow(), hidden));
             return Result.Ok();
         }
 
@@ -91,9 +93,11 @@ namespace Cv.Domain
                 case SkillCreated created:
                     TechnologySlug = created.TechnologySlug;
                     Level = created.Level;
+                    Hidden = created.Hidden;
                     break;
                 case SkillRevised revised:
                     Level = revised.Level;
+                    Hidden = revised.Hidden;
                     break;
                 case SkillRemoved:
                     IsRemoved = true;

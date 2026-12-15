@@ -17,33 +17,33 @@ namespace Cv.Application
             switch (domainEvent)
             {
                 case ProfileCreated created:
-                    return Pack(new ProfileCreatedV1(Text(created.Headline.Polish), Text(created.Headline.English), created.OccurredAt), created.OccurredAt);
+                    return Pack(new ProfileCreatedV1(Text(created.Headline.Polish), Text(created.Headline.English), created.OccurredAt, created.Hidden), created.OccurredAt);
                 case ProfileRevised revised:
-                    return Pack(new ProfileRevisedV1(Text(revised.Headline.Polish), Text(revised.Headline.English), revised.OccurredAt), revised.OccurredAt);
+                    return Pack(new ProfileRevisedV1(Text(revised.Headline.Polish), Text(revised.Headline.English), revised.OccurredAt, revised.Hidden), revised.OccurredAt);
                 case PositionCreated created:
-                    return Pack(new PositionCreatedV1(Text(created.Text.Polish), Text(created.Text.English), created.OccurredAt), created.OccurredAt);
+                    return Pack(new PositionCreatedV1(Text(created.Text.Polish), Text(created.Text.English), created.OccurredAt, created.Hidden), created.OccurredAt);
                 case PositionRevised revised:
-                    return Pack(new PositionRevisedV1(Text(revised.Text.Polish), Text(revised.Text.English), revised.OccurredAt), revised.OccurredAt);
+                    return Pack(new PositionRevisedV1(Text(revised.Text.Polish), Text(revised.Text.English), revised.OccurredAt, revised.Hidden), revised.OccurredAt);
                 case ProjectCreated created:
-                    return Pack(new ProjectCreatedV1(Text(created.Text.Polish), Text(created.Text.English), Slugs(created.TechnologySlugs), created.OccurredAt), created.OccurredAt);
+                    return Pack(new ProjectCreatedV1(Text(created.Text.Polish), Text(created.Text.English), Slugs(created.TechnologySlugs), created.OccurredAt, created.Hidden), created.OccurredAt);
                 case ProjectRevised revised:
-                    return Pack(new ProjectRevisedV1(Text(revised.Text.Polish), Text(revised.Text.English), Slugs(revised.TechnologySlugs), revised.OccurredAt), revised.OccurredAt);
+                    return Pack(new ProjectRevisedV1(Text(revised.Text.Polish), Text(revised.Text.English), Slugs(revised.TechnologySlugs), revised.OccurredAt, revised.Hidden), revised.OccurredAt);
                 case EducationCreated created:
-                    return Pack(new EducationCreatedV1(Text(created.Text.Polish), Text(created.Text.English), created.OccurredAt), created.OccurredAt);
+                    return Pack(new EducationCreatedV1(Text(created.Text.Polish), Text(created.Text.English), created.OccurredAt, created.Hidden), created.OccurredAt);
                 case EducationRevised revised:
-                    return Pack(new EducationRevisedV1(Text(revised.Text.Polish), Text(revised.Text.English), revised.OccurredAt), revised.OccurredAt);
+                    return Pack(new EducationRevisedV1(Text(revised.Text.Polish), Text(revised.Text.English), revised.OccurredAt, revised.Hidden), revised.OccurredAt);
                 case ActivityCreated created:
-                    return Pack(new ActivityCreatedV1(Text(created.Text.Polish), Text(created.Text.English), created.OccurredAt), created.OccurredAt);
+                    return Pack(new ActivityCreatedV1(Text(created.Text.Polish), Text(created.Text.English), created.OccurredAt, created.Hidden), created.OccurredAt);
                 case ActivityRevised revised:
-                    return Pack(new ActivityRevisedV1(Text(revised.Text.Polish), Text(revised.Text.English), revised.OccurredAt), revised.OccurredAt);
+                    return Pack(new ActivityRevisedV1(Text(revised.Text.Polish), Text(revised.Text.English), revised.OccurredAt, revised.Hidden), revised.OccurredAt);
                 case LanguageCreated created:
-                    return Pack(new LanguageCreatedV1(Text(created.Text.Polish), Text(created.Text.English), created.OccurredAt), created.OccurredAt);
+                    return Pack(new LanguageCreatedV1(Text(created.Text.Polish), Text(created.Text.English), created.OccurredAt, created.Hidden), created.OccurredAt);
                 case LanguageRevised revised:
-                    return Pack(new LanguageRevisedV1(Text(revised.Text.Polish), Text(revised.Text.English), revised.OccurredAt), revised.OccurredAt);
+                    return Pack(new LanguageRevisedV1(Text(revised.Text.Polish), Text(revised.Text.English), revised.OccurredAt, revised.Hidden), revised.OccurredAt);
                 case SkillCreated created:
-                    return Pack(new SkillCreatedV1(created.TechnologySlug.Value, created.Level.Value, created.OccurredAt), created.OccurredAt);
+                    return Pack(new SkillCreatedV1(created.TechnologySlug.Value, created.Level.Value, created.OccurredAt, created.Hidden), created.OccurredAt);
                 case SkillRevised revised:
-                    return Pack(new SkillRevisedV1(revised.Level.Value, revised.OccurredAt), revised.OccurredAt);
+                    return Pack(new SkillRevisedV1(revised.Level.Value, revised.OccurredAt, revised.Hidden), revised.OccurredAt);
                 case SkillRemoved removed:
                     return Pack(new SkillRemovedV1(removed.OccurredAt), removed.OccurredAt);
                 default:
@@ -108,13 +108,13 @@ namespace Cv.Application
             if (type == EventName.For<ProfileCreatedV1>())
             {
                 ProfileCreatedV1 created = ContractJson.Deserialize<ProfileCreatedV1>(json);
-                return Result<IDomainEvent>.Ok(new ProfileCreated(LocalizedText.Restore(created.HeadlinePl, created.HeadlineEn), created.OccurredAt));
+                return Result<IDomainEvent>.Ok(new ProfileCreated(LocalizedText.Restore(created.HeadlinePl, created.HeadlineEn), created.OccurredAt, created.Hidden));
             }
 
             if (type == EventName.For<ProfileRevisedV1>())
             {
                 ProfileRevisedV1 revised = ContractJson.Deserialize<ProfileRevisedV1>(json);
-                return Result<IDomainEvent>.Ok(new ProfileRevised(LocalizedText.Restore(revised.HeadlinePl, revised.HeadlineEn), revised.OccurredAt));
+                return Result<IDomainEvent>.Ok(new ProfileRevised(LocalizedText.Restore(revised.HeadlinePl, revised.HeadlineEn), revised.OccurredAt, revised.Hidden));
             }
 
             if (type == EventName.For<PositionCreatedV1>())
@@ -188,42 +188,42 @@ namespace Cv.Application
 
         private static Result<IDomainEvent> TextCreated(PositionCreatedV1 created)
         {
-            return Result<IDomainEvent>.Ok(new PositionCreated(LocalizedText.Restore(created.TextPl, created.TextEn), created.OccurredAt));
+            return Result<IDomainEvent>.Ok(new PositionCreated(LocalizedText.Restore(created.TextPl, created.TextEn), created.OccurredAt, created.Hidden));
         }
 
         private static Result<IDomainEvent> TextRevised(PositionRevisedV1 revised)
         {
-            return Result<IDomainEvent>.Ok(new PositionRevised(LocalizedText.Restore(revised.TextPl, revised.TextEn), revised.OccurredAt));
+            return Result<IDomainEvent>.Ok(new PositionRevised(LocalizedText.Restore(revised.TextPl, revised.TextEn), revised.OccurredAt, revised.Hidden));
         }
 
         private static Result<IDomainEvent> EducationCreatedOf(EducationCreatedV1 created)
         {
-            return Result<IDomainEvent>.Ok(new EducationCreated(LocalizedText.Restore(created.TextPl, created.TextEn), created.OccurredAt));
+            return Result<IDomainEvent>.Ok(new EducationCreated(LocalizedText.Restore(created.TextPl, created.TextEn), created.OccurredAt, created.Hidden));
         }
 
         private static Result<IDomainEvent> EducationRevisedOf(EducationRevisedV1 revised)
         {
-            return Result<IDomainEvent>.Ok(new EducationRevised(LocalizedText.Restore(revised.TextPl, revised.TextEn), revised.OccurredAt));
+            return Result<IDomainEvent>.Ok(new EducationRevised(LocalizedText.Restore(revised.TextPl, revised.TextEn), revised.OccurredAt, revised.Hidden));
         }
 
         private static Result<IDomainEvent> ActivityCreatedOf(ActivityCreatedV1 created)
         {
-            return Result<IDomainEvent>.Ok(new ActivityCreated(LocalizedText.Restore(created.TextPl, created.TextEn), created.OccurredAt));
+            return Result<IDomainEvent>.Ok(new ActivityCreated(LocalizedText.Restore(created.TextPl, created.TextEn), created.OccurredAt, created.Hidden));
         }
 
         private static Result<IDomainEvent> ActivityRevisedOf(ActivityRevisedV1 revised)
         {
-            return Result<IDomainEvent>.Ok(new ActivityRevised(LocalizedText.Restore(revised.TextPl, revised.TextEn), revised.OccurredAt));
+            return Result<IDomainEvent>.Ok(new ActivityRevised(LocalizedText.Restore(revised.TextPl, revised.TextEn), revised.OccurredAt, revised.Hidden));
         }
 
         private static Result<IDomainEvent> LanguageCreatedOf(LanguageCreatedV1 created)
         {
-            return Result<IDomainEvent>.Ok(new LanguageCreated(LocalizedText.Restore(created.TextPl, created.TextEn), created.OccurredAt));
+            return Result<IDomainEvent>.Ok(new LanguageCreated(LocalizedText.Restore(created.TextPl, created.TextEn), created.OccurredAt, created.Hidden));
         }
 
         private static Result<IDomainEvent> LanguageRevisedOf(LanguageRevisedV1 revised)
         {
-            return Result<IDomainEvent>.Ok(new LanguageRevised(LocalizedText.Restore(revised.TextPl, revised.TextEn), revised.OccurredAt));
+            return Result<IDomainEvent>.Ok(new LanguageRevised(LocalizedText.Restore(revised.TextPl, revised.TextEn), revised.OccurredAt, revised.Hidden));
         }
 
         private static Result<IDomainEvent> ProjectCreatedOf(ProjectCreatedV1 created)
@@ -234,7 +234,7 @@ namespace Cv.Application
                 return Result<IDomainEvent>.Fail(slugs.Error);
             }
 
-            return Result<IDomainEvent>.Ok(new ProjectCreated(LocalizedText.Restore(created.TextPl, created.TextEn), slugs.Value, created.OccurredAt));
+            return Result<IDomainEvent>.Ok(new ProjectCreated(LocalizedText.Restore(created.TextPl, created.TextEn), slugs.Value, created.OccurredAt, created.Hidden));
         }
 
         private static Result<IDomainEvent> ProjectRevisedOf(ProjectRevisedV1 revised)
@@ -245,7 +245,7 @@ namespace Cv.Application
                 return Result<IDomainEvent>.Fail(slugs.Error);
             }
 
-            return Result<IDomainEvent>.Ok(new ProjectRevised(LocalizedText.Restore(revised.TextPl, revised.TextEn), slugs.Value, revised.OccurredAt));
+            return Result<IDomainEvent>.Ok(new ProjectRevised(LocalizedText.Restore(revised.TextPl, revised.TextEn), slugs.Value, revised.OccurredAt, revised.Hidden));
         }
 
         private static Result<IDomainEvent> SkillCreatedOf(SkillCreatedV1 created)
@@ -262,7 +262,7 @@ namespace Cv.Application
                 return Result<IDomainEvent>.Fail(level.Error);
             }
 
-            return Result<IDomainEvent>.Ok(new SkillCreated(slug.Value, level.Value, created.OccurredAt));
+            return Result<IDomainEvent>.Ok(new SkillCreated(slug.Value, level.Value, created.OccurredAt, created.Hidden));
         }
 
         private static Result<IDomainEvent> SkillRevisedOf(SkillRevisedV1 revised)
@@ -273,7 +273,7 @@ namespace Cv.Application
                 return Result<IDomainEvent>.Fail(level.Error);
             }
 
-            return Result<IDomainEvent>.Ok(new SkillRevised(level.Value, revised.OccurredAt));
+            return Result<IDomainEvent>.Ok(new SkillRevised(level.Value, revised.OccurredAt, revised.Hidden));
         }
 
         private static Result<Slug[]> ParseSlugs(string[]? values)

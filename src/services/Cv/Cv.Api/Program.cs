@@ -5,6 +5,7 @@ using Cv.Application;
 using Cv.Application.Ports;
 using Cv.Infrastructure;
 using Cv.Infrastructure.Persistence;
+using Cv.Infrastructure.Read;
 
 using JJDevHub.EventStore.Postgres;
 
@@ -12,7 +13,9 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 bool memory = builder.Configuration.GetValue("Cv:Memory", false);
 string? configuredWrite = builder.Configuration.GetConnectionString("cv-write");
+string? configuredRead = builder.Configuration.GetConnectionString("cv-read");
 string? writeConnection = null;
+string? readConnection = null;
 CvAuth.Add(builder);
 builder.Services.AddCvApplication();
 builder.Services.AddHttpContextAccessor();
@@ -32,8 +35,20 @@ if (!memory)
         throw new InvalidOperationException("Brak connection stringa cv-write.");
     }
 
+    if (string.IsNullOrWhiteSpace(configuredRead))
+    {
+        throw new InvalidOperationException("Brak connection stringa cv-read.");
+    }
+
     writeConnection = configuredWrite;
+    readConnection = configuredRead;
     builder.Services.AddCvWrite(writeConnection);
+    builder.Services.AddCvRead(readConnection);
+}
+else if (!string.IsNullOrWhiteSpace(configuredRead))
+{
+    readConnection = configuredRead;
+    builder.Services.AddCvRead(readConnection);
 }
 
 WebApplication app = builder.Build();
@@ -43,9 +58,15 @@ if (writeConnection is not null)
     await CvWriteSchema.ApplyAsync(writeConnection, CancellationToken.None);
 }
 
+if (readConnection is not null)
+{
+    await CvReadSchema.ApplyAsync(readConnection, CancellationToken.None);
+}
+
 app.UseExceptionHandler();
 app.MapDefaultEndpoints();
 CvAuth.Use(app);
+CvEndpoints.Map(app);
 SectionEndpoints.Map(app);
 await app.RunAsync();
 

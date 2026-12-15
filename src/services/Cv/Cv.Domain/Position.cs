@@ -12,12 +12,14 @@ namespace Cv.Domain
 
         public LocalizedText Text { get; private set; }
 
+        public bool Hidden { get; private set; }
+
         public static Position Blank(Guid id)
         {
             return new Position(id);
         }
 
-        public static Result<Position> Create(LocalizedText text, TimeProvider clock)
+        public static Result<Position> Create(LocalizedText text, TimeProvider clock, bool hidden = false)
         {
             Result ready = SectionRules.Require(text, clock);
             if (!ready.IsSuccess)
@@ -26,11 +28,11 @@ namespace Cv.Domain
             }
 
             var position = new Position(Guid.CreateVersion7());
-            position.Raise(new PositionCreated(text, clock.GetUtcNow()));
+            position.Raise(new PositionCreated(text, clock.GetUtcNow(), hidden));
             return Result<Position>.Ok(position);
         }
 
-        public Result Revise(LocalizedText text, TimeProvider clock)
+        public Result Revise(LocalizedText text, TimeProvider clock, bool hidden = false)
         {
             Result ready = SectionRules.Require(text, clock);
             if (!ready.IsSuccess)
@@ -38,7 +40,7 @@ namespace Cv.Domain
                 return ready;
             }
 
-            Raise(new PositionRevised(text, clock.GetUtcNow()));
+            Raise(new PositionRevised(text, clock.GetUtcNow(), hidden));
             return Result.Ok();
         }
 
@@ -48,9 +50,11 @@ namespace Cv.Domain
             {
                 case PositionCreated created:
                     Text = created.Text;
+                    Hidden = created.Hidden;
                     break;
                 case PositionRevised revised:
                     Text = revised.Text;
+                    Hidden = revised.Hidden;
                     break;
                 default:
                     throw new InvalidOperationException($"Position cannot apply {domainEvent.GetType().Name}.");

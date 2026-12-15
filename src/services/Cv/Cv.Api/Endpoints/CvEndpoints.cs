@@ -1,0 +1,29 @@
+using Cv.Application.ReadModels;
+
+using JJDevHub.Auth;
+
+using Microsoft.AspNetCore.Mvc;
+
+namespace Cv.Api.Endpoints
+{
+    public static class CvEndpoints
+    {
+        public static void Map(WebApplication app)
+        {
+            app.MapGet("/", ReadPublicAsync).AllowAnonymous();
+            app.MapGet("/manage", ReadManagedAsync).RequireAuthorization(AuthRules.Owner);
+        }
+
+        private static async Task<IResult> ReadPublicAsync([FromServices] ICvQueries queries, CancellationToken cancellationToken)
+        {
+            PublicCv page = await queries.ReadPublicAsync(cancellationToken);
+            return Results.Ok(page);
+        }
+
+        private static async Task<IResult> ReadManagedAsync([FromServices] ICvQueries queries, CancellationToken cancellationToken)
+        {
+            ManagedCv page = await queries.ReadManagedAsync(cancellationToken);
+            return Results.Ok(page);
+        }
+    }
+}

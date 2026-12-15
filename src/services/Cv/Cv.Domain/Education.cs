@@ -12,12 +12,14 @@ namespace Cv.Domain
 
         public LocalizedText Text { get; private set; }
 
+        public bool Hidden { get; private set; }
+
         public static Education Blank(Guid id)
         {
             return new Education(id);
         }
 
-        public static Result<Education> Create(LocalizedText text, TimeProvider clock)
+        public static Result<Education> Create(LocalizedText text, TimeProvider clock, bool hidden = false)
         {
             Result ready = SectionRules.Require(text, clock);
             if (!ready.IsSuccess)
@@ -26,11 +28,11 @@ namespace Cv.Domain
             }
 
             var section = new Education(Guid.CreateVersion7());
-            section.Raise(new EducationCreated(text, clock.GetUtcNow()));
+            section.Raise(new EducationCreated(text, clock.GetUtcNow(), hidden));
             return Result<Education>.Ok(section);
         }
 
-        public Result Revise(LocalizedText text, TimeProvider clock)
+        public Result Revise(LocalizedText text, TimeProvider clock, bool hidden = false)
         {
             Result ready = SectionRules.Require(text, clock);
             if (!ready.IsSuccess)
@@ -38,7 +40,7 @@ namespace Cv.Domain
                 return ready;
             }
 
-            Raise(new EducationRevised(text, clock.GetUtcNow()));
+            Raise(new EducationRevised(text, clock.GetUtcNow(), hidden));
             return Result.Ok();
         }
 
@@ -48,9 +50,11 @@ namespace Cv.Domain
             {
                 case EducationCreated created:
                     Text = created.Text;
+                    Hidden = created.Hidden;
                     break;
                 case EducationRevised revised:
                     Text = revised.Text;
+                    Hidden = revised.Hidden;
                     break;
                 default:
                     throw new InvalidOperationException($"Education cannot apply {domainEvent.GetType().Name}.");

@@ -15,12 +15,14 @@ namespace Cv.Domain
 
         public IReadOnlyList<Slug> TechnologySlugs { get; private set; }
 
+        public bool Hidden { get; private set; }
+
         public static Project Blank(Guid id)
         {
             return new Project(id);
         }
 
-        public static Result<Project> Create(LocalizedText text, IReadOnlyList<Slug> technologySlugs, TimeProvider clock)
+        public static Result<Project> Create(LocalizedText text, IReadOnlyList<Slug> technologySlugs, TimeProvider clock, bool hidden = false)
         {
             Result ready = SectionRules.Require(text, clock);
             if (!ready.IsSuccess)
@@ -35,11 +37,11 @@ namespace Cv.Domain
             }
 
             var project = new Project(Guid.CreateVersion7());
-            project.Raise(new ProjectCreated(text, Copy(technologySlugs), clock.GetUtcNow()));
+            project.Raise(new ProjectCreated(text, Copy(technologySlugs), clock.GetUtcNow(), hidden));
             return Result<Project>.Ok(project);
         }
 
-        public Result Revise(LocalizedText text, IReadOnlyList<Slug> technologySlugs, TimeProvider clock)
+        public Result Revise(LocalizedText text, IReadOnlyList<Slug> technologySlugs, TimeProvider clock, bool hidden = false)
         {
             Result ready = SectionRules.Require(text, clock);
             if (!ready.IsSuccess)
@@ -53,7 +55,7 @@ namespace Cv.Domain
                 return slugs;
             }
 
-            Raise(new ProjectRevised(text, Copy(technologySlugs), clock.GetUtcNow()));
+            Raise(new ProjectRevised(text, Copy(technologySlugs), clock.GetUtcNow(), hidden));
             return Result.Ok();
         }
 
@@ -64,10 +66,12 @@ namespace Cv.Domain
                 case ProjectCreated created:
                     Text = created.Text;
                     TechnologySlugs = created.TechnologySlugs;
+                    Hidden = created.Hidden;
                     break;
                 case ProjectRevised revised:
                     Text = revised.Text;
                     TechnologySlugs = revised.TechnologySlugs;
+                    Hidden = revised.Hidden;
                     break;
                 default:
                     throw new InvalidOperationException($"Project cannot apply {domainEvent.GetType().Name}.");

@@ -50,7 +50,8 @@ namespace Cv.Api.Endpoints
                     null,
                     null,
                     null,
-                    null),
+                    null,
+                    request.Hidden),
                 cancellationToken);
         }
 
@@ -108,7 +109,8 @@ namespace Cv.Api.Endpoints
                     request.TextEn,
                     request.TechnologySlugs,
                     null,
-                    null),
+                    null,
+                    request.Hidden),
                 cancellationToken);
         }
 
@@ -130,7 +132,8 @@ namespace Cv.Api.Endpoints
                     null,
                     null,
                     request.TechnologySlug,
-                    request.Level),
+                    request.Level,
+                    request.Hidden),
                 cancellationToken);
         }
 
@@ -174,7 +177,8 @@ namespace Cv.Api.Endpoints
                     null,
                     null,
                     null,
-                    null),
+                    null,
+                    request.Hidden),
                 cancellationToken);
         }
 
@@ -238,7 +242,8 @@ namespace Cv.Api.Endpoints
                     request.TextEn,
                     request.TechnologySlugs,
                     null,
-                    null),
+                    null,
+                    request.Hidden),
                 cancellationToken);
         }
 
@@ -262,7 +267,8 @@ namespace Cv.Api.Endpoints
                     null,
                     null,
                     request.TechnologySlug,
-                    request.Level),
+                    request.Level,
+                    request.Hidden),
                 cancellationToken);
         }
 
@@ -278,7 +284,7 @@ namespace Cv.Api.Endpoints
                 handler,
                 httpContext,
                 collection,
-                new CreateSectionCommand(kind, null, null, request.TextPl, request.TextEn, null, null, null),
+                new CreateSectionCommand(kind, null, null, request.TextPl, request.TextEn, null, null, null, request.Hidden),
                 cancellationToken);
         }
 
@@ -303,7 +309,8 @@ namespace Cv.Api.Endpoints
                     request.TextEn,
                     null,
                     null,
-                    null),
+                    null,
+                    request.Hidden),
                 cancellationToken);
         }
 

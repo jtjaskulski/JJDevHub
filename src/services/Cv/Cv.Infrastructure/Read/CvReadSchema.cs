@@ -6,6 +6,8 @@ namespace Cv.Infrastructure.Read
     {
         public const string ConsumerName = "cv-learning";
 
+        public const string SectionConsumerName = "cv-sections";
+
         private const string Sql =
             """
             CREATE TABLE IF NOT EXISTS inbox_messages (
@@ -20,6 +22,16 @@ namespace Cv.Infrastructure.Read
                 name_en text NOT NULL,
                 deleted boolean NOT NULL,
                 state_version integer NOT NULL
+            );
+
+            CREATE TABLE IF NOT EXISTS section_document (
+                kind text NOT NULL,
+                id uuid NOT NULL,
+                payload jsonb NOT NULL,
+                hidden boolean NOT NULL,
+                removed boolean NOT NULL,
+                version integer NOT NULL,
+                PRIMARY KEY (kind, id)
             );
             """;
 

@@ -12,12 +12,14 @@ namespace Cv.Domain
 
         public LocalizedText Headline { get; private set; }
 
+        public bool Hidden { get; private set; }
+
         public static Profile Blank(Guid id)
         {
             return new Profile(id);
         }
 
-        public static Result<Profile> Create(LocalizedText headline, TimeProvider clock)
+        public static Result<Profile> Create(LocalizedText headline, TimeProvider clock, bool hidden = false)
         {
             Result ready = SectionRules.Require(headline, clock);
             if (!ready.IsSuccess)
@@ -26,11 +28,11 @@ namespace Cv.Domain
             }
 
             var profile = new Profile(Guid.CreateVersion7());
-            profile.Raise(new ProfileCreated(headline, clock.GetUtcNow()));
+            profile.Raise(new ProfileCreated(headline, clock.GetUtcNow(), hidden));
             return Result<Profile>.Ok(profile);
         }
 
-        public Result Revise(LocalizedText headline, TimeProvider clock)
+        public Result Revise(LocalizedText headline, TimeProvider clock, bool hidden = false)
         {
             Result ready = SectionRules.Require(headline, clock);
             if (!ready.IsSuccess)
@@ -38,7 +40,7 @@ namespace Cv.Domain
                 return ready;
             }
 
-            Raise(new ProfileRevised(headline, clock.GetUtcNow()));
+            Raise(new ProfileRevised(headline, clock.GetUtcNow(), hidden));
             return Result.Ok();
         }
 
@@ -48,9 +50,11 @@ namespace Cv.Domain
             {
                 case ProfileCreated created:
                     Headline = created.Headline;
+                    Hidden = created.Hidden;
                     break;
                 case ProfileRevised revised:
                     Headline = revised.Headline;
+                    Hidden = revised.Hidden;
                     break;
                 default:
                     throw new InvalidOperationException($"Profile cannot apply {domainEvent.GetType().Name}.");

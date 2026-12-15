@@ -12,12 +12,14 @@ namespace Cv.Domain
 
         public LocalizedText Text { get; private set; }
 
+        public bool Hidden { get; private set; }
+
         public static Activity Blank(Guid id)
         {
             return new Activity(id);
         }
 
-        public static Result<Activity> Create(LocalizedText text, TimeProvider clock)
+        public static Result<Activity> Create(LocalizedText text, TimeProvider clock, bool hidden = false)
         {
             Result ready = SectionRules.Require(text, clock);
             if (!ready.IsSuccess)
@@ -26,11 +28,11 @@ namespace Cv.Domain
             }
 
             var section = new Activity(Guid.CreateVersion7());
-            section.Raise(new ActivityCreated(text, clock.GetUtcNow()));
+            section.Raise(new ActivityCreated(text, clock.GetUtcNow(), hidden));
             return Result<Activity>.Ok(section);
         }
 
-        public Result Revise(LocalizedText text, TimeProvider clock)
+        public Result Revise(LocalizedText text, TimeProvider clock, bool hidden = false)
         {
             Result ready = SectionRules.Require(text, clock);
             if (!ready.IsSuccess)
@@ -38,7 +40,7 @@ namespace Cv.Domain
                 return ready;
             }
 
-            Raise(new ActivityRevised(text, clock.GetUtcNow()));
+            Raise(new ActivityRevised(text, clock.GetUtcNow(), hidden));
             return Result.Ok();
         }
 
@@ -48,9 +50,11 @@ namespace Cv.Domain
             {
                 case ActivityCreated created:
                     Text = created.Text;
+                    Hidden = created.Hidden;
                     break;
                 case ActivityRevised revised:
                     Text = revised.Text;
+                    Hidden = revised.Hidden;
                     break;
                 default:
                     throw new InvalidOperationException($"Activity cannot apply {domainEvent.GetType().Name}.");
