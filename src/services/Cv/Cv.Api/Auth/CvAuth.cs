@@ -52,7 +52,7 @@ namespace Cv.Api.Auth
                     return;
                 }
 
-                if (authenticated && context.User.FindFirst(AuthRules.Role)?.Value != AuthRules.Owner)
+                if (authenticated && context.User.FindFirst(AuthRules.Role)?.Value != AuthRules.Owner && IsWrite(context.Request.Method))
                 {
                     await ProblemResults.Status(context, StatusCodes.Status403Forbidden, "cv.owner.required")
                         .ExecuteAsync(context);
@@ -62,6 +62,11 @@ namespace Cv.Api.Auth
                 await next(context);
             });
             app.UseAuthorization();
+        }
+
+        private static bool IsWrite(string method)
+        {
+            return HttpMethods.IsPost(method) || HttpMethods.IsPut(method);
         }
 
         private static string Required(string? value, string key)

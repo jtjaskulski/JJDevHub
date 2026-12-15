@@ -46,6 +46,7 @@ string newsName = Required(builder.Configuration, "News:Name");
 string newsRelayName = Required(builder.Configuration, "News:RelayName");
 string newsProjectorName = Required(builder.Configuration, "News:ProjectorName");
 string cvName = Required(builder.Configuration, "Cv:Name");
+string cvRelayName = Required(builder.Configuration, "Cv:RelayName");
 string cvProjectorName = Required(builder.Configuration, "Cv:ProjectorName");
 int gatewayPort = RequiredPort(builder.Configuration, "Gateway:Port");
 string gatewayHost = Required(builder.Configuration, "Gateway:Host");
@@ -257,9 +258,17 @@ builder.AddProject<Projects.News_Projector>(newsProjectorName)
 
 IResourceBuilder<ProjectResource> cvApi = builder.AddProject<Projects.Cv_Api>(cvName)
     .WithReference(cvWrite)
+    .WithReference(cvRead)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
     .WithEnvironment("OTEL_SERVICE_NAME", cvName)
     .WaitFor(postgres);
+
+builder.AddProject<Projects.Cv_Relay>(cvRelayName)
+    .WithReference(cvWrite)
+    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
+    .WaitFor(postgres)
+    .WaitFor(kafka)
+    .WaitForCompletion(kafkaInit);
 
 learningApi
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)

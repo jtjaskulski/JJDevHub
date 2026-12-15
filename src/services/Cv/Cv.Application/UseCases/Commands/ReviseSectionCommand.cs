@@ -10,5 +10,6 @@ namespace Cv.Application.UseCases.Commands
         string? TextEn,
         IReadOnlyList<string>? TechnologySlugs,
         string? TechnologySlug,
-        string? Level);
+        string? Level,
+        bool Hidden = false);
 }

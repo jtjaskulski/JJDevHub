@@ -41,6 +41,31 @@ namespace JJDevHub.Gateway.Tests
             }
 
             found.ShouldBeTrue();
+            RouteConfig? root = null;
+            foreach (RouteConfig route in config.Routes)
+            {
+                if (route.RouteId == "cv-root")
+                {
+                    root = route;
+                }
+            }
+
+            root.ShouldNotBeNull();
+            root.Match.Path.ShouldBe("/cv");
+            root.Order.ShouldBe(-1);
+            bool rootStrips = false;
+            if (root.Transforms is not null)
+            {
+                foreach (IReadOnlyDictionary<string, string> transform in root.Transforms)
+                {
+                    if (transform.TryGetValue("PathRemovePrefix", out string? prefix) && prefix == "/cv")
+                    {
+                        rootStrips = true;
+                    }
+                }
+            }
+
+            rootStrips.ShouldBeTrue();
         }
     }
 }

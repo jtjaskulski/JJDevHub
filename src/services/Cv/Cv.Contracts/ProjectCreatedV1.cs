@@ -7,5 +7,6 @@ namespace Cv.Contracts
         string TextPl,
         string TextEn,
         string[] TechnologySlugs,
-        DateTimeOffset OccurredAt);
+        DateTimeOffset OccurredAt,
+        bool Hidden = false);
 }

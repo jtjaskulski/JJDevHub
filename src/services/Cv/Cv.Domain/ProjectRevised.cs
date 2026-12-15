@@ -6,5 +6,6 @@ namespace Cv.Domain
     public sealed record ProjectRevised(
         LocalizedText Text,
         IReadOnlyList<Slug> TechnologySlugs,
-        DateTimeOffset OccurredAt) : IDomainEvent;
+        DateTimeOffset OccurredAt,
+        bool Hidden = false) : IDomainEvent;
 }

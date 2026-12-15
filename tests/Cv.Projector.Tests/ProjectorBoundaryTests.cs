@@ -94,6 +94,23 @@ namespace Cv.Projector.Tests
         }
 
         [Fact]
+        public void Section_consumer_uses_its_own_group()
+        {
+            ConsumerConfig config = CvConsumerConfig.Create("localhost:9092", CvReadSchema.SectionConsumerName);
+            string consumer = File.ReadAllText(Path.Combine(Root(), "src", "services", "Cv", "Cv.Projector", "SectionConsumer.cs"));
+            string program = File.ReadAllText(Path.Combine(Root(), "src", "services", "Cv", "Cv.Projector", "Program.cs"));
+
+            config.GroupId.ShouldBe("cv-sections");
+            config.ClientId.ShouldBe("cv-sections");
+            CvReadSchema.SectionConsumerName.ShouldBe("cv-sections");
+            consumer.ShouldContain("Subscribe(KafkaTopics.Sections)");
+            consumer.ShouldContain("Commit(record)");
+            program.ShouldContain("CvReadSchema.SectionConsumerName");
+            program.ShouldNotContain("learning-read");
+            program.ShouldNotContain("learning-write");
+        }
+
+        [Fact]
         public void App_host_wires_cv_projector_to_cv_read_only()
         {
             string appHost = File.ReadAllText(Path.Combine(Root(), "src", "apphost", "JJDevHub.AppHost", "AppHost.cs"));

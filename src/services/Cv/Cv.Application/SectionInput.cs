@@ -61,7 +61,7 @@ namespace Cv.Application
                 return Result<AggregateRoot>.Fail(headline.Error);
             }
 
-            Result<Profile> created = Profile.Create(headline.Value, clock);
+            Result<Profile> created = Profile.Create(headline.Value, clock, command.Hidden);
             if (!created.IsSuccess)
             {
                 return Result<AggregateRoot>.Fail(created.Error);
@@ -78,7 +78,7 @@ namespace Cv.Application
                 return Result<AggregateRoot>.Fail(text.Error);
             }
 
-            Result<Position> created = Position.Create(text.Value, clock);
+            Result<Position> created = Position.Create(text.Value, clock, command.Hidden);
             if (!created.IsSuccess)
             {
                 return Result<AggregateRoot>.Fail(created.Error);
@@ -95,7 +95,7 @@ namespace Cv.Application
                 return Result<AggregateRoot>.Fail(text.Error);
             }
 
-            Result<Education> created = Education.Create(text.Value, clock);
+            Result<Education> created = Education.Create(text.Value, clock, command.Hidden);
             if (!created.IsSuccess)
             {
                 return Result<AggregateRoot>.Fail(created.Error);
@@ -112,7 +112,7 @@ namespace Cv.Application
                 return Result<AggregateRoot>.Fail(text.Error);
             }
 
-            Result<Activity> created = Activity.Create(text.Value, clock);
+            Result<Activity> created = Activity.Create(text.Value, clock, command.Hidden);
             if (!created.IsSuccess)
             {
                 return Result<AggregateRoot>.Fail(created.Error);
@@ -129,7 +129,7 @@ namespace Cv.Application
                 return Result<AggregateRoot>.Fail(text.Error);
             }
 
-            Result<Language> created = Language.Create(text.Value, clock);
+            Result<Language> created = Language.Create(text.Value, clock, command.Hidden);
             if (!created.IsSuccess)
             {
                 return Result<AggregateRoot>.Fail(created.Error);
@@ -152,7 +152,7 @@ namespace Cv.Application
                 return Result<AggregateRoot>.Fail(slugs.Error);
             }
 
-            Result<Project> created = Project.Create(text.Value, slugs.Value, clock);
+            Result<Project> created = Project.Create(text.Value, slugs.Value, clock, command.Hidden);
             if (!created.IsSuccess)
             {
                 return Result<AggregateRoot>.Fail(created.Error);
@@ -175,7 +175,7 @@ namespace Cv.Application
                 return Result<AggregateRoot>.Fail(level.Error);
             }
 
-            Result<Skill> created = Skill.Create(slug.Value, level.Value, clock);
+            Result<Skill> created = Skill.Create(slug.Value, level.Value, clock, command.Hidden);
             if (!created.IsSuccess)
             {
                 return Result<AggregateRoot>.Fail(created.Error);
@@ -192,7 +192,7 @@ namespace Cv.Application
                 return Result.Fail(headline.Error);
             }
 
-            return profile.Revise(headline.Value, clock);
+            return profile.Revise(headline.Value, clock, command.Hidden);
         }
 
         private static Result RevisePosition(Position position, ReviseSectionCommand command, TimeProvider clock)
@@ -203,7 +203,7 @@ namespace Cv.Application
                 return Result.Fail(text.Error);
             }
 
-            return position.Revise(text.Value, clock);
+            return position.Revise(text.Value, clock, command.Hidden);
         }
 
         private static Result ReviseEducation(Education education, ReviseSectionCommand command, TimeProvider clock)
@@ -214,7 +214,7 @@ namespace Cv.Application
                 return Result.Fail(text.Error);
             }
 
-            return education.Revise(text.Value, clock);
+            return education.Revise(text.Value, clock, command.Hidden);
         }
 
         private static Result ReviseActivity(Activity activity, ReviseSectionCommand command, TimeProvider clock)
@@ -225,7 +225,7 @@ namespace Cv.Application
                 return Result.Fail(text.Error);
             }
 
-            return activity.Revise(text.Value, clock);
+            return activity.Revise(text.Value, clock, command.Hidden);
         }
 
         private static Result ReviseLanguage(Language language, ReviseSectionCommand command, TimeProvider clock)
@@ -236,7 +236,7 @@ namespace Cv.Application
                 return Result.Fail(text.Error);
             }
 
-            return language.Revise(text.Value, clock);
+            return language.Revise(text.Value, clock, command.Hidden);
         }
 
         private static Result ReviseProject(Project project, ReviseSectionCommand command, TimeProvider clock)
@@ -253,7 +253,7 @@ namespace Cv.Application
                 return Result.Fail(slugs.Error);
             }
 
-            return project.Revise(text.Value, slugs.Value, clock);
+            return project.Revise(text.Value, slugs.Value, clock, command.Hidden);
         }
 
         private static Result ReviseSkill(Skill skill, ReviseSectionCommand command, TimeProvider clock)
@@ -270,7 +270,7 @@ namespace Cv.Application
                 return Result.Fail(level.Error);
             }
 
-            return skill.Revise(slug.Value, level.Value, clock);
+            return skill.Revise(slug.Value, level.Value, clock, command.Hidden);
         }
 
         private static Result<Slug[]> Slugs(IReadOnlyList<string>? values)
