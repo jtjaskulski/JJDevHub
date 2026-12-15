@@ -36,9 +36,19 @@ namespace Contact.Api.Stream
             ILogger logger = context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger(Category);
             logger.LogInformation(
                 "access {Method} {Path} {StatusCode}",
-                context.Request.Method.ToString(),
-                context.Request.Path.Value,
+                Line(context.Request.Method.ToString()),
+                Line(context.Request.Path.Value),
                 context.Response.StatusCode);
+        }
+
+        private static string Line(string? value)
+        {
+            if (string.IsNullOrEmpty(value))
+            {
+                return "";
+            }
+
+            return value.Replace("\r", "").Replace("\n", "");
         }
 
         private static void Redact(HttpContext context)
