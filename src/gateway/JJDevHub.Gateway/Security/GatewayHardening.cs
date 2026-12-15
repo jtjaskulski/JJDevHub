@@ -234,7 +234,12 @@ namespace JJDevHub.Gateway.Security
                 return true;
             }
 
-            return path.StartsWithSegments("/identity/register");
+            if (path.StartsWithSegments("/identity/register"))
+            {
+                return true;
+            }
+
+            return path.StartsWithSegments("/contact/inquiries/recruiter");
         }
 
         private static string ClientKey(HttpContext context)

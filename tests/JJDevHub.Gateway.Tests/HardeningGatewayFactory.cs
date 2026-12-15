@@ -25,17 +25,21 @@ namespace JJDevHub.Gateway.Tests
 
         private readonly IPAddress? _remoteIp;
 
+        private readonly string? _contactOrigin;
+
         private CountingOrigin? _neighbors;
 
         public HardeningGatewayFactory(
             string? identityOrigin = null,
             int? authPermitLimit = null,
             string? environment = null,
-            IPAddress? remoteIp = null)
+            IPAddress? remoteIp = null,
+            string? contactOrigin = null)
         {
             _authPermitLimit = authPermitLimit;
             _environment = environment;
             _remoteIp = remoteIp;
+            _contactOrigin = contactOrigin;
             if (identityOrigin is null)
             {
                 _neighbors = CountingOrigin.Start();
@@ -65,6 +69,10 @@ namespace JJDevHub.Gateway.Tests
             builder.UseSetting("ReverseProxy:Clusters:learning:Destinations:destination:Address", _otherOrigins);
             builder.UseSetting("ReverseProxy:Clusters:cv:Destinations:destination:Address", _otherOrigins);
             builder.UseSetting("ReverseProxy:Clusters:contact:Destinations:destination:Address", _otherOrigins);
+            if (_contactOrigin is not null)
+            {
+                builder.UseSetting("ReverseProxy:Clusters:contact:Destinations:destination:Address", _contactOrigin);
+            }
             if (_authPermitLimit is int permitLimit)
             {
                 builder.UseSetting(
