@@ -1,3 +1,5 @@
+using Confluent.Kafka;
+
 using Contact.Api;
 using Contact.Api.Auth;
 using Contact.Api.Endpoints;
@@ -7,8 +9,6 @@ using Contact.Application.Ports;
 using Contact.Infrastructure;
 using Contact.Infrastructure.Persistence;
 using Contact.Infrastructure.Read;
-
-using Confluent.Kafka;
 
 using Microsoft.EntityFrameworkCore;
 

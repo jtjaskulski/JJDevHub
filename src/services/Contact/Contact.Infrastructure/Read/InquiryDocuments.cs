@@ -5,6 +5,7 @@ using Contact.Contracts;
 using JJDevHub.Shared.Kernel;
 
 using Npgsql;
+
 using NpgsqlTypes;
 
 namespace Contact.Infrastructure.Read

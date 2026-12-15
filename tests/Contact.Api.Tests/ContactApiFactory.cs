@@ -1,8 +1,8 @@
+using JJDevHub.Testing;
+
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Logging;
-
-using JJDevHub.Testing;
 
 namespace Contact.Api.Tests
 {

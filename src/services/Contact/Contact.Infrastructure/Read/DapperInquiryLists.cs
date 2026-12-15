@@ -1,6 +1,6 @@
-using Dapper;
-
 using Contact.Application.ReadModels;
+
+using Dapper;
 
 using Npgsql;
 
