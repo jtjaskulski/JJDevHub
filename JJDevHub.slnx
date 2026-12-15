@@ -44,6 +44,14 @@
     <Project Path="src/services/News/News.Relay/News.Relay.csproj" />
     <Project Path="src/services/News/News.Projector/News.Projector.csproj" />
   </Folder>
+  <Folder Name="/src/services/Contact/">
+    <Project Path="src/services/Contact/Contact.Application/Contact.Application.csproj" />
+    <Project Path="src/services/Contact/Contact.Domain/Contact.Domain.csproj" />
+    <Project Path="src/services/Contact/Contact.Api/Contact.Api.csproj" />
+    <Project Path="src/services/Contact/Contact.Infrastructure/Contact.Infrastructure.csproj" />
+    <Project Path="src/services/Contact/Contact.Contracts/Contact.Contracts.csproj" />
+    <Project Path="src/services/Contact/Contact.Relay/Contact.Relay.csproj" />
+  </Folder>
   <Folder Name="/src/shared/">
     <Project Path="src/shared/JJDevHub.Shared.Kernel/JJDevHub.Shared.Kernel.csproj" />
     <Project Path="src/shared/JJDevHub.Auth/JJDevHub.Auth.csproj" />
@@ -82,5 +90,10 @@
     <Project Path="tests/News.Api.Tests/News.Api.Tests.csproj" />
     <Project Path="tests/News.Relay.Tests/News.Relay.Tests.csproj" />
     <Project Path="tests/News.Projector.Tests/News.Projector.Tests.csproj" />
+    <Project Path="tests/Contact.Domain.Tests/Contact.Domain.Tests.csproj" />
+    <Project Path="tests/Contact.Application.Tests/Contact.Application.Tests.csproj" />
+    <Project Path="tests/Contact.Api.Tests/Contact.Api.Tests.csproj" />
+    <Project Path="tests/Contact.Relay.Tests/Contact.Relay.Tests.csproj" />
+    <Project Path="tests/Contact.Infrastructure.Tests/Contact.Infrastructure.Tests.csproj" />
   </Folder>
 </Solution>
