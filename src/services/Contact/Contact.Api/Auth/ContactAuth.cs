@@ -1,4 +1,5 @@
 using Contact.Api.Endpoints;
+using Contact.Api.Stream;
 using Contact.Application.Ports;
 
 using JJDevHub.Auth;
@@ -28,9 +29,33 @@ namespace Contact.Api.Auth
                     options.TokenValidationParameters.ClockSkew = AuthRules.ClockSkew;
                     options.TokenValidationParameters.NameClaimType = AuthRules.Subject;
                     options.TokenValidationParameters.RoleClaimType = AuthRules.Role;
+                    options.Events = new JwtBearerEvents
+                    {
+                        OnMessageReceived = context =>
+                        {
+                            string header = context.Request.Headers.Authorization.ToString();
+                            if (header.Length > 0 || !InquiryPaths.IsStream(context.Request.Path))
+                            {
+                                return Task.CompletedTask;
+                            }
+
+                            string token = context.Request.Query["access_token"].ToString();
+                            if (!string.IsNullOrWhiteSpace(token))
+                            {
+                                context.Token = token;
+                            }
+
+                            return Task.CompletedTask;
+                        },
+                    };
                 });
             builder.Services.AddAuthorization(options =>
             {
+                options.AddPolicy(AuthRules.Owner, policy =>
+                {
+                    policy.RequireAuthenticatedUser();
+                    policy.RequireClaim(AuthRules.Role, AuthRules.Owner);
+                });
                 options.AddPolicy(AuthRules.Student, policy =>
                 {
                     policy.RequireAuthenticatedUser();

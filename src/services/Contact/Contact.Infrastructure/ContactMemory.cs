@@ -1,4 +1,5 @@
 using Contact.Application.Ports;
+using Contact.Application.ReadModels;
 using Contact.Infrastructure.Memory;
 
 using Microsoft.Extensions.DependencyInjection;
@@ -17,6 +18,8 @@ namespace Contact.Infrastructure
             services.AddSingleton<MemoryUnitOfWork>();
             services.AddSingleton<IUnitOfWork>(provider => provider.GetRequiredService<MemoryUnitOfWork>());
             services.AddSingleton<IIdempotencyStore, MemoryIdempotencyStore>();
+            services.AddSingleton<MemoryInquiryLists>();
+            services.AddSingleton<IInquiryLists>(provider => provider.GetRequiredService<MemoryInquiryLists>());
             return services;
         }
     }

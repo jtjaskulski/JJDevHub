@@ -21,6 +21,7 @@
     <ProjectReference Include="..\..\services\News\News.Projector\News.Projector.csproj" />
     <ProjectReference Include="..\..\services\Contact\Contact.Api\Contact.Api.csproj" />
     <ProjectReference Include="..\..\services\Contact\Contact.Relay\Contact.Relay.csproj" />
+    <ProjectReference Include="..\..\services\Contact\Contact.Projector\Contact.Projector.csproj" />
   </ItemGroup>
 
   <ItemGroup>

@@ -50,6 +50,7 @@ string cvRelayName = Required(builder.Configuration, "Cv:RelayName");
 string cvProjectorName = Required(builder.Configuration, "Cv:ProjectorName");
 string contactName = Required(builder.Configuration, "Contact:Name");
 string contactRelayName = Required(builder.Configuration, "Contact:RelayName");
+string contactProjectorName = Required(builder.Configuration, "Contact:ProjectorName");
 int gatewayPort = RequiredPort(builder.Configuration, "Gateway:Port");
 string gatewayHost = Required(builder.Configuration, "Gateway:Host");
 string telemetryName = Required(builder.Configuration, "Telemetry:Name");
@@ -289,12 +290,22 @@ IResourceBuilder<ProjectResource> contactApi = builder.AddProject<Projects.Conta
     .WithReference(contactRead)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
     .WithEnvironment("OTEL_SERVICE_NAME", contactName)
-    .WaitFor(postgres);
+    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
+    .WaitFor(postgres)
+    .WaitFor(kafka)
+    .WaitForCompletion(kafkaInit);
 
 builder.AddProject<Projects.Contact_Relay>(contactRelayName)
     .WithReference(contactWrite)
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WithEnvironment("Relay__PollIntervalMs", "500")
+    .WaitFor(postgres)
+    .WaitFor(kafka)
+    .WaitForCompletion(kafkaInit);
+
+builder.AddProject<Projects.Contact_Projector>(contactProjectorName)
+    .WithReference(contactRead)
+    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WaitFor(postgres)
     .WaitFor(kafka)
     .WaitForCompletion(kafkaInit);

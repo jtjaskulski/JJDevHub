@@ -113,7 +113,7 @@ namespace Contact.Api.Endpoints
 
         private static async Task<Captured> RunAsync(HttpContext http, EndpointFilterInvocationContext context, EndpointFilterDelegate next)
         {
-            Stream original = http.Response.Body;
+            System.IO.Stream original = http.Response.Body;
             using var buffer = new MemoryStream();
             http.Response.Body = buffer;
             try
@@ -142,7 +142,7 @@ namespace Contact.Api.Endpoints
             return statusCode is >= 400 and < 500;
         }
 
-        private sealed class Captured(int statusCode, byte[] bytes, string? contentType, Stream original)
+        private sealed class Captured(int statusCode, byte[] bytes, string? contentType, System.IO.Stream original)
         {
             public int StatusCode { get; } = statusCode;
 

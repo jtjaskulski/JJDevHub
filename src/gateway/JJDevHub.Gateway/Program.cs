@@ -1,5 +1,6 @@
 using JJDevHub.Gateway.Auth;
 using JJDevHub.Gateway.Security;
+using JJDevHub.Gateway.Stream;
 using JJDevHub.Gateway.Versions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,6 +28,7 @@ var app = builder.Build();
 GatewayHardening.Use(app);
 app.MapDefaultEndpoints();
 GatewayAuth.Use(app);
+InquiryStreamForwarding.Use(app);
 
 app.MapGet("/version", (IConfiguration configuration) =>
 {

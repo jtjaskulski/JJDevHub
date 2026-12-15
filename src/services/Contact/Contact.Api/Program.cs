@@ -1,16 +1,21 @@
 using Contact.Api;
 using Contact.Api.Auth;
 using Contact.Api.Endpoints;
+using Contact.Api.Stream;
 using Contact.Application;
 using Contact.Application.Ports;
 using Contact.Infrastructure;
 using Contact.Infrastructure.Persistence;
+using Contact.Infrastructure.Read;
+
+using Confluent.Kafka;
 
 using Microsoft.EntityFrameworkCore;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 bool memory = builder.Configuration.GetValue("Contact:Memory", false);
+builder.Logging.AddFilter("Microsoft.AspNetCore.Hosting.Diagnostics", LogLevel.Warning);
 ContactAuth.Add(builder);
 builder.Services.AddContactApplication();
 builder.Services.AddHttpContextAccessor();
@@ -22,7 +27,10 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.PropertyNameCaseInsensitive = true;
     options.SerializerOptions.RespectRequiredConstructorParameters = true;
 });
+builder.Services.AddSingleton(SseSettings.Read(builder.Configuration));
+builder.Services.AddSingleton<InquiryStream>();
 
+string? readConnection = null;
 if (memory)
 {
     builder.Services.AddContactMemory();
@@ -30,22 +38,39 @@ if (memory)
 else
 {
     string writeConnection = Required(builder.Configuration.GetConnectionString("contact-write"), "contact-write");
-    Required(builder.Configuration.GetConnectionString("contact-read"), "contact-read");
+    string read = Required(builder.Configuration.GetConnectionString("contact-read"), "contact-read");
+    readConnection = read;
+    string? bootstrapValue = builder.Configuration["Kafka:BootstrapServers"];
+    if (string.IsNullOrWhiteSpace(bootstrapValue))
+    {
+        throw new InvalidOperationException("Brak Kafka:BootstrapServers.");
+    }
+
     builder.Services.AddContactPersistence(writeConnection);
+    builder.Services.AddContactRead(read);
+    builder.Services.AddSingleton(new ConsumerBuilder<string, string>(SseConsumer.CreateConfig(bootstrapValue)).Build());
+    builder.Services.AddHostedService(provider => new SseConsumer(
+        provider.GetRequiredService<IConsumer<string, string>>(),
+        provider.GetRequiredService<InquiryStream>(),
+        read,
+        provider.GetRequiredService<ILogger<SseConsumer>>()));
 }
 
 WebApplication app = builder.Build();
-if (!memory)
+if (readConnection is not null)
 {
     await using AsyncServiceScope scope = app.Services.CreateAsyncScope();
     ContactDbContext context = scope.ServiceProvider.GetRequiredService<ContactDbContext>();
     await context.Database.MigrateAsync();
+    await ContactReadSchema.ApplyAsync(readConnection, CancellationToken.None);
 }
 
 app.UseExceptionHandler();
 app.MapDefaultEndpoints();
+StreamAccess.Use(app);
 ContactAuth.Use(app);
 InquiryEndpoints.Map(app);
+InboxEndpoints.Map(app);
 await app.RunAsync();
 
 static string Required(string? value, string key)
