@@ -51,6 +51,7 @@ string cvProjectorName = Required(builder.Configuration, "Cv:ProjectorName");
 string contactName = Required(builder.Configuration, "Contact:Name");
 string contactRelayName = Required(builder.Configuration, "Contact:RelayName");
 string contactProjectorName = Required(builder.Configuration, "Contact:ProjectorName");
+string contactPushName = Required(builder.Configuration, "Contact:PushName");
 int gatewayPort = RequiredPort(builder.Configuration, "Gateway:Port");
 string gatewayHost = Required(builder.Configuration, "Gateway:Host");
 string telemetryName = Required(builder.Configuration, "Telemetry:Name");
@@ -306,6 +307,14 @@ builder.AddProject<Projects.Contact_Relay>(contactRelayName)
 builder.AddProject<Projects.Contact_Projector>(contactProjectorName)
     .WithReference(contactRead)
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
+    .WaitFor(postgres)
+    .WaitFor(kafka)
+    .WaitForCompletion(kafkaInit);
+
+builder.AddProject<Projects.Contact_Push>(contactPushName)
+    .WithReference(contactWrite)
+    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
+    .WithEnvironment("Push__Enabled", "false")
     .WaitFor(postgres)
     .WaitFor(kafka)
     .WaitForCompletion(kafkaInit);

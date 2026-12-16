@@ -20,6 +20,7 @@ namespace Contact.Infrastructure
             services.AddSingleton<IIdempotencyStore, MemoryIdempotencyStore>();
             services.AddSingleton<MemoryInquiryLists>();
             services.AddSingleton<IInquiryLists>(provider => provider.GetRequiredService<MemoryInquiryLists>());
+            services.AddSingleton<IDeviceTokens, MemoryDeviceTokens>();
             return services;
         }
     }

@@ -125,6 +125,8 @@ Poza gitem, w env maszyny. W logu go nie ma. OpenBao przejmie go w fazie klastra
 - Brak tokenu ustawia `skipped_at`, nie pętlę.
 - Sekret FCM nie wchodzi do git.
 - `DELETE /devices` przy wylogowaniu jest częścią kontraktu, klient go zawoła.
+- Ostatni `PUT` danego tokenu zmienia `owner_sub`.
+- W danych FCM jest `channel` (`students` albo `recruiters`) i `kind` (`student` albo `recruiter`).
 - Treść pusha jest skrótem, bez hasła i bez tokenu sesji.
 
 ## Poza zakresem

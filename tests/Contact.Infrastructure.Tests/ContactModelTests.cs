@@ -36,6 +36,22 @@ namespace Contact.Infrastructure.Tests
         }
 
         [Fact]
+        public void Model_maps_device_tokens_and_push_delivery()
+        {
+            using ContactDbContext context = Context();
+
+            IEntityType? devices = context.Model.FindEntityType(typeof(DeviceTokenRow));
+            IEntityType? delivery = context.Model.FindEntityType(typeof(PushDeliveryRow));
+            devices.ShouldNotBeNull();
+            delivery.ShouldNotBeNull();
+            devices.GetTableName().ShouldBe("device_tokens");
+            delivery.GetTableName().ShouldBe("push_delivery");
+            IKey? key = delivery.FindPrimaryKey();
+            key.ShouldNotBeNull();
+            key.Properties.Single().Name.ShouldBe(nameof(PushDeliveryRow.MessageId));
+        }
+
+        [Fact]
         public async Task Add_tracks_inquiry_and_outbox_before_save()
         {
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;

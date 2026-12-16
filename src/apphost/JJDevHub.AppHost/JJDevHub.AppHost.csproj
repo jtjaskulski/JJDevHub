@@ -22,6 +22,7 @@
     <ProjectReference Include="..\..\services\Contact\Contact.Api\Contact.Api.csproj" />
     <ProjectReference Include="..\..\services\Contact\Contact.Relay\Contact.Relay.csproj" />
     <ProjectReference Include="..\..\services\Contact\Contact.Projector\Contact.Projector.csproj" />
+    <ProjectReference Include="..\..\services\Contact\Contact.Push\Contact.Push.csproj" />
   </ItemGroup>
 
   <ItemGroup>
