@@ -47,6 +47,19 @@ namespace Learning.Api.Tests
             }
         }
 
+        public CourseReadCounter CourseReads
+        {
+            get
+            {
+                if (_factory is null)
+                {
+                    throw new InvalidOperationException("Brak hosta.");
+                }
+
+                return _factory.Services.GetRequiredService<CourseReadCounter>();
+            }
+        }
+
         public async ValueTask InitializeAsync()
         {
             string learningWritePassword = RandomNumberGenerator.GetHexString(32);

@@ -46,12 +46,30 @@ namespace Learning.Api.Tests
             return _progress.Contains(studentId, lessonSlug);
         }
 
+        public MemoryReadQueries ReadQueries => _read;
+
+        public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 11, 27, 18, 0, 0, TimeSpan.Zero));
+
         public void AllowTechnology(string slug)
         {
             _technologies.Allow(slug);
         }
 
-        public FakeTimeProvider Clock { get; } = new(new DateTimeOffset(2026, 11, 27, 18, 0, 0, TimeSpan.Zero));
+        public void AddCatalogTechnology(string slug, string namePl, string nameEn)
+        {
+            _read.AddTechnology(slug, namePl, nameEn);
+        }
+
+        public void AddCatalogCourse(
+            string slug,
+            string technologySlug,
+            string titlePl,
+            string titleEn,
+            string visibility,
+            int lessonCount)
+        {
+            _read.AddCourse(slug, technologySlug, titlePl, titleEn, visibility, lessonCount);
+        }
 
         public Task AddLessonAsync(Lesson lesson, CancellationToken cancellationToken)
         {
@@ -235,21 +253,33 @@ namespace Learning.Api.Tests
 
         private sealed class CourseRepository : ICourseRepository
         {
+            private readonly Dictionary<string, Course> _items = [];
+
             public Task AddAsync(Course course, CancellationToken cancellationToken)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                _items.Add(course.Slug.Value, course);
                 return Task.CompletedTask;
             }
 
             public Task<Course?> GetBySlugAsync(string slug, CancellationToken cancellationToken)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                return Task.FromResult<Course?>(null);
+                _items.TryGetValue(slug, out Course? course);
+                return Task.FromResult(course);
             }
 
             public Task<Course?> GetByIdAsync(Guid id, CancellationToken cancellationToken)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                foreach (Course course in _items.Values)
+                {
+                    if (course.Id == id)
+                    {
+                        return Task.FromResult<Course?>(course);
+                    }
+                }
+
                 return Task.FromResult<Course?>(null);
             }
         }
@@ -265,19 +295,35 @@ namespace Learning.Api.Tests
 
         private sealed class IdempotencyStore : IIdempotencyStore
         {
+            private readonly Dictionary<string, IdempotencyEntry> _entries = [];
+
             public Task<IIdempotencyLock> AcquireAsync(string scope, string key, CancellationToken cancellationToken)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                return Task.FromResult<IIdempotencyLock>(new OpenLock());
+                string id = scope + "\n" + key;
+                _entries.TryGetValue(id, out IdempotencyEntry? existing);
+                return Task.FromResult<IIdempotencyLock>(new Lock(_entries, id, existing));
             }
 
-            private sealed class OpenLock : IIdempotencyLock
+            private sealed class Lock : IIdempotencyLock
             {
-                public IdempotencyEntry? Existing => null;
+                private readonly Dictionary<string, IdempotencyEntry> _entries;
+
+                private readonly string _id;
+
+                public Lock(Dictionary<string, IdempotencyEntry> entries, string id, IdempotencyEntry? existing)
+                {
+                    _entries = entries;
+                    _id = id;
+                    Existing = existing;
+                }
+
+                public IdempotencyEntry? Existing { get; }
 
                 public Task SaveAsync(IdempotencyEntry entry, CancellationToken cancellationToken)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
+                    _entries[_id] = entry;
                     return Task.CompletedTask;
                 }
 

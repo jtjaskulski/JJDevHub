@@ -47,6 +47,46 @@ namespace Learning.Infrastructure.Read
             WHERE kind = 'lesson' AND slug = @slug AND visibility = ANY(@visibilities);
             """;
 
+        private const string TechnologySql =
+            """
+            SELECT slug AS "Slug",
+                   payload->>'namePl' AS "NamePl",
+                   payload->>'nameEn' AS "NameEn"
+            FROM catalog_document
+            WHERE kind = 'technology' AND slug = @slug;
+            """;
+
+        private const string TechnologiesSql =
+            """
+            SELECT slug AS "Slug",
+                   payload->>'namePl' AS "NamePl",
+                   payload->>'nameEn' AS "NameEn"
+            FROM catalog_document
+            WHERE kind = 'technology' AND slug = ANY(@slugs)
+            ORDER BY slug;
+            """;
+
+        private const string CoursesByTechnologySql =
+            """
+            SELECT c.slug AS "Slug",
+                   COALESCE(c.payload->>'technologySlug', '') AS "TechnologySlug",
+                   c.payload->>'titlePl' AS "TitlePl",
+                   c.payload->>'titleEn' AS "TitleEn",
+                   c.visibility AS "Visibility",
+                   (
+                       SELECT COUNT(*)::int
+                       FROM catalog_document AS lesson
+                       WHERE lesson.kind = 'lesson'
+                         AND lesson.payload->>'courseSlug' = c.slug
+                         AND lesson.visibility = ANY(@visibilities)
+                   ) AS "LessonCount"
+            FROM catalog_document AS c
+            WHERE c.kind = 'course'
+              AND c.visibility = ANY(@visibilities)
+              AND c.payload->>'technologySlug' = ANY(@technologySlugs)
+            ORDER BY c.slug;
+            """;
+
         public async Task<IReadOnlyList<CourseListItem>> ListCoursesAsync(
             VisibilityScope scope,
             ContentLanguage language,
@@ -109,6 +149,78 @@ namespace Learning.Infrastructure.Read
             return (detail, row.Version);
         }
 
+        public async Task<TechnologyDetail?> FindTechnologyAsync(
+            string slug,
+            ContentLanguage language,
+            CancellationToken cancellationToken)
+        {
+            await using NpgsqlConnection connection = await dataSource.OpenConnectionAsync(cancellationToken);
+            var definition = new CommandDefinition(TechnologySql, new { slug }, cancellationToken: cancellationToken);
+            TechnologyRow? row = await connection.QuerySingleOrDefaultAsync<TechnologyRow>(definition);
+            if (row is null)
+            {
+                return null;
+            }
+
+            return new TechnologyDetail(row.Slug, Text(row.NamePl, row.NameEn, language));
+        }
+
+        public async Task<IReadOnlyList<TechnologyDetail>> ListTechnologiesBySlugsAsync(
+            IReadOnlyList<string> slugs,
+            ContentLanguage language,
+            CancellationToken cancellationToken)
+        {
+            if (slugs.Count == 0)
+            {
+                return [];
+            }
+
+            string[] keys = [.. slugs];
+            await using NpgsqlConnection connection = await dataSource.OpenConnectionAsync(cancellationToken);
+            var definition = new CommandDefinition(TechnologiesSql, new { slugs = keys }, cancellationToken: cancellationToken);
+            IEnumerable<TechnologyRow> rows = await connection.QueryAsync<TechnologyRow>(definition);
+            var items = new List<TechnologyDetail>();
+            foreach (TechnologyRow row in rows)
+            {
+                items.Add(new TechnologyDetail(row.Slug, Text(row.NamePl, row.NameEn, language)));
+            }
+
+            return items;
+        }
+
+        public async Task<IReadOnlyList<CourseByTechnology>> ListCoursesByTechnologiesAsync(
+            IReadOnlyList<string> technologySlugs,
+            VisibilityScope scope,
+            ContentLanguage language,
+            CancellationToken cancellationToken)
+        {
+            if (technologySlugs.Count == 0)
+            {
+                return [];
+            }
+
+            string[] visibilities = VisibilityScopeValues.Of(scope);
+            string[] keys = [.. technologySlugs];
+            await using NpgsqlConnection connection = await dataSource.OpenConnectionAsync(cancellationToken);
+            var definition = new CommandDefinition(
+                CoursesByTechnologySql,
+                new { visibilities, technologySlugs = keys },
+                cancellationToken: cancellationToken);
+            IEnumerable<CourseByTechnologyRow> rows = await connection.QueryAsync<CourseByTechnologyRow>(definition);
+            var items = new List<CourseByTechnology>();
+            foreach (CourseByTechnologyRow row in rows)
+            {
+                items.Add(new CourseByTechnology(
+                    row.Slug,
+                    row.TechnologySlug,
+                    Text(row.TitlePl, row.TitleEn, language),
+                    row.Visibility,
+                    row.LessonCount));
+            }
+
+            return items;
+        }
+
         private async Task<T?> FindAsync<T>(
             string sql,
             string slug,
@@ -133,6 +245,16 @@ namespace Learning.Infrastructure.Read
         }
 
         private sealed record CourseRow(string Slug, string? TitlePl, string? TitleEn, string Visibility);
+
+        private sealed record TechnologyRow(string Slug, string? NamePl, string? NameEn);
+
+        private sealed record CourseByTechnologyRow(
+            string Slug,
+            string TechnologySlug,
+            string? TitlePl,
+            string? TitleEn,
+            string Visibility,
+            int LessonCount);
 
         private sealed record CourseDetailRow(
             string Slug,

@@ -9,6 +9,9 @@
         <PackageVersion Include="Confluent.Kafka" Version="2.16.0" />
         <PackageVersion Include="Dapper" Version="2.1.89" />
         <PackageVersion Include="EFCore.NamingConventions" Version="10.0.1" />
+        <PackageVersion Include="HotChocolate.AspNetCore" Version="16.7.3" />
+        <PackageVersion Include="HotChocolate.AspNetCore.Authorization" Version="16.7.3" />
+        <PackageVersion Include="HotChocolate.Data" Version="16.7.3" />
         <PackageVersion Include="HtmlSanitizer" Version="11.0.88" />
         <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.14" />
         <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />

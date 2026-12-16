@@ -82,6 +82,7 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 | `Microsoft.AspNetCore.Authentication.JwtBearer` | 10.0.14 | MIT | usługi |
 | `AspNetCore.HealthChecks.NpgSql` | 9.0.0 | Apache-2.0 | probe |
 | `HotChocolate.AspNetCore` | 16.7.3 | MIT | GraphQL |
+| `HotChocolate.AspNetCore.Authorization` | 16.7.3 | MIT | GraphQL |
 | `HotChocolate.Data` | 16.7.3 | MIT | GraphQL |
 | `Microsoft.Extensions.AI` | 10.11.0 | MIT | asystent |
 | `Microsoft.Extensions.AI.OpenAI` | 10.11.0 | MIT | asystent |

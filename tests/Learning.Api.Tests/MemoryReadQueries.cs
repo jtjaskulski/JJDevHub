@@ -8,6 +8,10 @@ namespace Learning.Api.Tests
     {
         private readonly Dictionary<string, StoredLesson> _lessons = [];
 
+        private readonly Dictionary<string, StoredTechnology> _technologies = [];
+
+        private readonly List<StoredCourse> _courses = [];
+
         public void Add(Lesson lesson)
         {
             _lessons[lesson.Slug.Value] = new StoredLesson(
@@ -64,6 +68,97 @@ namespace Learning.Api.Tests
             return Task.FromResult<(LessonDetail Detail, int Version)?>((detail, lesson.Version));
         }
 
+        public void AddTechnology(string slug, string namePl, string nameEn)
+        {
+            _technologies[slug] = new StoredTechnology(slug, namePl, nameEn);
+        }
+
+        public void AddCourse(
+            string slug,
+            string technologySlug,
+            string titlePl,
+            string titleEn,
+            string visibility,
+            int lessonCount)
+        {
+            _courses.Add(new StoredCourse(slug, technologySlug, titlePl, titleEn, visibility, lessonCount));
+        }
+
+        public Task<TechnologyDetail?> FindTechnologyAsync(
+            string slug,
+            ContentLanguage language,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (!_technologies.TryGetValue(slug, out StoredTechnology? technology))
+            {
+                return Task.FromResult<TechnologyDetail?>(null);
+            }
+
+            return Task.FromResult<TechnologyDetail?>(
+                new TechnologyDetail(technology.Slug, Text(technology.NamePl, technology.NameEn, language)));
+        }
+
+        public Task<IReadOnlyList<TechnologyDetail>> ListTechnologiesBySlugsAsync(
+            IReadOnlyList<string> slugs,
+            ContentLanguage language,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var items = new List<TechnologyDetail>();
+            foreach (string slug in slugs)
+            {
+                if (!_technologies.TryGetValue(slug, out StoredTechnology? technology))
+                {
+                    continue;
+                }
+
+                items.Add(new TechnologyDetail(technology.Slug, Text(technology.NamePl, technology.NameEn, language)));
+            }
+
+            return Task.FromResult<IReadOnlyList<TechnologyDetail>>(items);
+        }
+
+        public Task<IReadOnlyList<CourseByTechnology>> ListCoursesByTechnologiesAsync(
+            IReadOnlyList<string> technologySlugs,
+            VisibilityScope scope,
+            ContentLanguage language,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            string[] visibilities = VisibilityScopeValues.Of(scope);
+            var items = new List<CourseByTechnology>();
+            foreach (StoredCourse course in _courses)
+            {
+                if (!Contains(technologySlugs, course.TechnologySlug) || !Contains(visibilities, course.Visibility))
+                {
+                    continue;
+                }
+
+                items.Add(new CourseByTechnology(
+                    course.Slug,
+                    course.TechnologySlug,
+                    Text(course.TitlePl, course.TitleEn, language),
+                    course.Visibility,
+                    course.LessonCount));
+            }
+
+            return Task.FromResult<IReadOnlyList<CourseByTechnology>>(items);
+        }
+
+        private static bool Contains(IReadOnlyList<string> values, string candidate)
+        {
+            foreach (string value in values)
+            {
+                if (value == candidate)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private static string Text(string polish, string english, ContentLanguage language)
         {
             if (language == ContentLanguage.English)
@@ -84,5 +179,15 @@ namespace Learning.Api.Tests
             int Order,
             string Visibility,
             int Version);
+
+        private sealed record StoredTechnology(string Slug, string NamePl, string NameEn);
+
+        private sealed record StoredCourse(
+            string Slug,
+            string TechnologySlug,
+            string TitlePl,
+            string TitleEn,
+            string Visibility,
+            int LessonCount);
     }
 }

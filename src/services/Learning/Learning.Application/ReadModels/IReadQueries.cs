@@ -18,5 +18,21 @@ namespace Learning.Application.ReadModels
             VisibilityScope scope,
             ContentLanguage language,
             CancellationToken cancellationToken);
+
+        Task<TechnologyDetail?> FindTechnologyAsync(
+            string slug,
+            ContentLanguage language,
+            CancellationToken cancellationToken);
+
+        Task<IReadOnlyList<TechnologyDetail>> ListTechnologiesBySlugsAsync(
+            IReadOnlyList<string> slugs,
+            ContentLanguage language,
+            CancellationToken cancellationToken);
+
+        Task<IReadOnlyList<CourseByTechnology>> ListCoursesByTechnologiesAsync(
+            IReadOnlyList<string> technologySlugs,
+            VisibilityScope scope,
+            ContentLanguage language,
+            CancellationToken cancellationToken);
     }
 }
