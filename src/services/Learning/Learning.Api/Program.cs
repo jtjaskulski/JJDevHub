@@ -1,6 +1,7 @@
 using Learning.Api;
 using Learning.Api.Auth;
 using Learning.Api.Endpoints;
+using Learning.Api.GraphQL;
 using Learning.Application;
 using Learning.Application.Ports;
 using Learning.Infrastructure.Messaging;
@@ -41,6 +42,7 @@ if (app.Environment.IsDevelopment())
 
 LearningEndpoints.Map(app);
 AuditEndpoints.Map(app);
+LearningGraphQl.Map(app);
 await app.RunAsync();
 
 static bool IsMigrate(string[] args)
@@ -92,6 +94,7 @@ static void AddLearning(WebApplicationBuilder builder)
     }
 
     LearningAuth.Add(builder);
+    LearningGraphQl.Add(builder);
     if (builder.Environment.IsDevelopment())
     {
         builder.Services.AddOpenApi();
