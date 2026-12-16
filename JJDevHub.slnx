@@ -52,6 +52,7 @@
     <Project Path="src/services/Contact/Contact.Contracts/Contact.Contracts.csproj" />
     <Project Path="src/services/Contact/Contact.Relay/Contact.Relay.csproj" />
     <Project Path="src/services/Contact/Contact.Projector/Contact.Projector.csproj" />
+    <Project Path="src/services/Contact/Contact.Push/Contact.Push.csproj" />
   </Folder>
   <Folder Name="/src/shared/">
     <Project Path="src/shared/JJDevHub.Shared.Kernel/JJDevHub.Shared.Kernel.csproj" />
@@ -97,5 +98,6 @@
     <Project Path="tests/Contact.Relay.Tests/Contact.Relay.Tests.csproj" />
     <Project Path="tests/Contact.Infrastructure.Tests/Contact.Infrastructure.Tests.csproj" />
     <Project Path="tests/Contact.Projector.Tests/Contact.Projector.Tests.csproj" />
+    <Project Path="tests/Contact.Push.Tests/Contact.Push.Tests.csproj" />
   </Folder>
 </Solution>

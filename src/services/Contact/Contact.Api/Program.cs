@@ -71,6 +71,7 @@ StreamAccess.Use(app);
 ContactAuth.Use(app);
 InquiryEndpoints.Map(app);
 InboxEndpoints.Map(app);
+DeviceEndpoints.Map(app);
 await app.RunAsync();
 
 static string Required(string? value, string key)

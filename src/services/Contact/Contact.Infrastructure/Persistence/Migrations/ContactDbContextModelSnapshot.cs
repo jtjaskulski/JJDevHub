@@ -95,6 +95,38 @@ namespace Contact.Infrastructure.Persistence.Migrations
                     b.ToTable("student_inquiries", (string)null);
                 });
 
+            modelBuilder.Entity("Contact.Infrastructure.Persistence.Rows.DeviceTokenRow", b =>
+                {
+                    b.Property<string>("Token")
+                        .HasMaxLength(4096)
+                        .HasColumnType("character varying(4096)")
+                        .HasColumnName("token");
+
+                    b.Property<string>("OwnerSub")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("owner_sub");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("platform");
+
+                    b.Property<DateTimeOffset>("RegisteredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("registered_at");
+
+                    b.HasKey("Token")
+                        .HasName("pk_device_tokens");
+
+                    b.HasIndex("OwnerSub")
+                        .HasDatabaseName("ix_device_tokens_owner_sub");
+
+                    b.ToTable("device_tokens", (string)null);
+                });
+
             modelBuilder.Entity("Contact.Infrastructure.Persistence.Rows.IdempotencyKey", b =>
                 {
                     b.Property<Guid>("Id")
@@ -230,6 +262,38 @@ namespace Contact.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_outbox_messages_message_id");
 
                     b.ToTable("outbox_messages", (string)null);
+                });
+
+            modelBuilder.Entity("Contact.Infrastructure.Persistence.Rows.PushDeliveryRow", b =>
+                {
+                    b.Property<Guid>("MessageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("message_id");
+
+                    b.Property<int>("Attempts")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("attempts");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("channel");
+
+                    b.Property<DateTimeOffset?>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<DateTimeOffset?>("SkippedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("skipped_at");
+
+                    b.HasKey("MessageId")
+                        .HasName("pk_push_delivery");
+
+                    b.ToTable("push_delivery", (string)null);
                 });
 #pragma warning restore 612, 618
         }

@@ -11,6 +11,8 @@ namespace Contact.Application
             services.AddSingleton(TimeProvider.System);
             services.AddScoped<ReceiveStudentInquiryHandler>();
             services.AddScoped<ReceiveRecruiterInquiryHandler>();
+            services.AddScoped<RegisterDeviceHandler>();
+            services.AddScoped<RemoveDeviceHandler>();
             return services;
         }
     }

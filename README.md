@@ -61,7 +61,7 @@ Event sourcing mają News (`Article`) i Cv (`Profile`, `Position`, `Project`, `E
 
 ## Projekty
 
-Usługa z domeną ma projekty `Domain`, `Application`, `Infrastructure`, `Api`, `Contracts`, `Relay` i `Projector`. Ścieżka to `src/services/<Nazwa>/`. `<Nazwa>` przyjmuje `Identity`, `News`, `Learning`, `Cv`, `Contact`.
+Usługa z domeną ma projekty `Domain`, `Application`, `Infrastructure`, `Api`, `Contracts`, `Relay` i `Projector`. Ścieżka to `src/services/<Nazwa>/`. `<Nazwa>` przyjmuje `Identity`, `News`, `Learning`, `Cv`, `Contact`. Contact ma dodatkowo proces `Contact.Push`.
 
 | Nazwa | Ścieżka |
 | --- | --- |

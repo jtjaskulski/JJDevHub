@@ -28,6 +28,8 @@ namespace Contact.Infrastructure
             services.AddScoped<IOutbox, EfOutbox>();
             services.AddScoped<IUnitOfWork, EfUnitOfWork>();
             services.AddScoped<IIdempotencyStore, EfIdempotencyStore>();
+            services.AddScoped<IDeviceTokens, EfDeviceTokens>();
+            services.AddScoped<IPushDeliveries, EfPushDeliveries>();
             return services;
         }
     }
