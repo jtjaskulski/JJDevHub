@@ -8,8 +8,6 @@ using Contact.Infrastructure.Memory;
 using JJDevHub.Auth;
 using JJDevHub.Testing;
 
-using Microsoft.AspNetCore.Hosting;
-using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.DependencyInjection;
 
 using Shouldly;
@@ -199,15 +197,6 @@ namespace Contact.Api.Tests
             string body = await response.Content.ReadAsStringAsync(cancellationToken);
             using JsonDocument document = JsonDocument.Parse(body);
             return document.RootElement.GetProperty("id").GetGuid();
-        }
-
-        private sealed class ContactApiFactory : WebApplicationFactory<Program>
-        {
-            protected override void ConfigureWebHost(IWebHostBuilder builder)
-            {
-                builder.UseSetting("Contact:Memory", "true");
-                builder.UseSetting("Auth:Authority", JwksStub.Shared.Authority);
-            }
         }
     }
 }
