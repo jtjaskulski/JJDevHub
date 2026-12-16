@@ -19,6 +19,12 @@ namespace Learning.Application.ReadModels
             ContentLanguage language,
             CancellationToken cancellationToken);
 
+        Task<IReadOnlyList<LessonOutline>> ListLessonOutlinesAsync(
+            string courseSlug,
+            VisibilityScope scope,
+            ContentLanguage language,
+            CancellationToken cancellationToken);
+
         Task<TechnologyDetail?> FindTechnologyAsync(
             string slug,
             ContentLanguage language,

@@ -30,6 +30,15 @@ namespace Learning.Api.Tests
             return inner.FindLessonAsync(slug, scope, language, cancellationToken);
         }
 
+        public Task<IReadOnlyList<LessonOutline>> ListLessonOutlinesAsync(
+            string courseSlug,
+            VisibilityScope scope,
+            ContentLanguage language,
+            CancellationToken cancellationToken)
+        {
+            return inner.ListLessonOutlinesAsync(courseSlug, scope, language, cancellationToken);
+        }
+
         public Task<TechnologyDetail?> FindTechnologyAsync(
             string slug,
             ContentLanguage language,

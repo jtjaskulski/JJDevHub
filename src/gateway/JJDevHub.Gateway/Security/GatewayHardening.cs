@@ -2,6 +2,8 @@ using System.Globalization;
 using System.Net;
 using System.Threading.RateLimiting;
 
+using JJDevHub.Auth;
+
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.RateLimiting;
 
@@ -11,11 +13,17 @@ namespace JJDevHub.Gateway.Security
     {
         private const string AuthPolicy = "auth";
 
+        private const string AssistantPolicy = "assistant";
+
         private const string WebPolicy = "web";
 
         private const string AuthPermitLimitKey = "Hardening:AuthPermitLimit";
 
         private const string AuthWindowSecondsKey = "Hardening:AuthWindowSeconds";
+
+        private const string AssistantPermitLimitKey = "Hardening:AssistantPermitLimit";
+
+        private const string AssistantWindowSecondsKey = "Hardening:AssistantWindowSeconds";
 
         private const string MaxRequestBodyBytesKey = "Hardening:MaxRequestBodyBytes";
 
@@ -37,10 +45,10 @@ namespace JJDevHub.Gateway.Security
             });
             AddForwardedHeaders(builder);
             AddCorsPolicy(builder);
-            AddAuthLimiter(builder);
+            AddLimiters(builder);
         }
 
-        public static void Use(WebApplication app)
+        public static void UseTransport(WebApplication app)
         {
             int maxAgeSeconds = HstsMaxAgeSeconds(app.Configuration);
             long maxBytes = RequiredPositiveLong(app.Configuration, MaxRequestBodyBytesKey);
@@ -49,6 +57,10 @@ namespace JJDevHub.Gateway.Security
             app.UseForwardedHeaders();
             app.UseCors(WebPolicy);
             app.UseRouting();
+        }
+
+        public static void UseLimiter(WebApplication app)
+        {
             app.Use(AttachAndContinue);
             app.UseRateLimiter();
         }
@@ -89,19 +101,23 @@ namespace JJDevHub.Gateway.Security
             });
         }
 
-        private static void AddAuthLimiter(WebApplicationBuilder builder)
+        private static void AddLimiters(WebApplicationBuilder builder)
         {
             int permitLimit = RequiredPositive(builder.Configuration, AuthPermitLimitKey);
             int windowSeconds = RequiredPositive(builder.Configuration, AuthWindowSecondsKey);
+            int assistantPermit = RequiredPositive(builder.Configuration, AssistantPermitLimitKey);
+            int assistantWindow = RequiredPositive(builder.Configuration, AssistantWindowSecondsKey);
             builder.Services.AddRateLimiter(options =>
             {
                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
                 options.OnRejected = (rejected, _) =>
                 {
-                    WriteRetryAfter(rejected.HttpContext.Response, rejected.Lease, windowSeconds);
+                    int retryWindow = IsAssistantRequest(rejected.HttpContext) ? assistantWindow : windowSeconds;
+                    WriteRetryAfter(rejected.HttpContext.Response, rejected.Lease, retryWindow);
                     return ValueTask.CompletedTask;
                 };
                 options.AddPolicy(AuthPolicy, context => AuthPartition(context, permitLimit, windowSeconds));
+                options.AddPolicy(AssistantPolicy, context => AssistantPartition(context, assistantPermit, assistantWindow));
                 options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
                 {
                     if (IsAuthPath(context.Request.Path) && !HasAuthPolicy(context))
@@ -143,6 +159,12 @@ namespace JJDevHub.Gateway.Security
 
         private static Task AttachAndContinue(HttpContext context, RequestDelegate next)
         {
+            if (IsAssistantRequest(context))
+            {
+                AttachPolicy(context, AssistantPolicy);
+                return next(context);
+            }
+
             AttachAuthPolicy(context);
             return next(context);
         }
@@ -154,6 +176,11 @@ namespace JJDevHub.Gateway.Security
                 return;
             }
 
+            AttachPolicy(context, AuthPolicy);
+        }
+
+        private static void AttachPolicy(HttpContext context, string policyName)
+        {
             if (context.GetEndpoint() is not RouteEndpoint route || route.RequestDelegate is not RequestDelegate requestDelegate)
             {
                 return;
@@ -170,7 +197,7 @@ namespace JJDevHub.Gateway.Security
                 metadata.Add(item);
             }
 
-            metadata.Add(new EnableRateLimitingAttribute(AuthPolicy));
+            metadata.Add(new EnableRateLimitingAttribute(policyName));
             context.SetEndpoint(new RouteEndpoint(
                 requestDelegate,
                 route.RoutePattern,
@@ -201,6 +228,35 @@ namespace JJDevHub.Gateway.Security
             }
 
             response.Headers["Retry-After"] = seconds.ToString(CultureInfo.InvariantCulture);
+        }
+
+        private static RateLimitPartition<string> AssistantPartition(HttpContext context, int permitLimit, int windowSeconds)
+        {
+            string? subject = context.User.FindFirst(AuthRules.Subject)?.Value;
+            if (string.IsNullOrWhiteSpace(subject))
+            {
+                return RateLimitPartition.GetNoLimiter("assistant-anonymous");
+            }
+
+            return RateLimitPartition.GetFixedWindowLimiter(
+                subject,
+                _ => new FixedWindowRateLimiterOptions
+                {
+                    PermitLimit = permitLimit,
+                    Window = TimeSpan.FromSeconds(windowSeconds),
+                    QueueLimit = 0,
+                });
+        }
+
+        private static bool IsAssistantRequest(HttpContext context)
+        {
+            if (!HttpMethods.IsPost(context.Request.Method))
+            {
+                return false;
+            }
+
+            string path = context.Request.Path.Value ?? "";
+            return path.Equals("/learning/assistant/ask", StringComparison.OrdinalIgnoreCase);
         }
 
         private static RateLimitPartition<string> AuthPartition(HttpContext context, int permitLimit, int windowSeconds)

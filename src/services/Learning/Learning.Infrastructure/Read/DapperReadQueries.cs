@@ -47,6 +47,19 @@ namespace Learning.Infrastructure.Read
             WHERE kind = 'lesson' AND slug = @slug AND visibility = ANY(@visibilities);
             """;
 
+        private const string LessonOutlinesSql =
+            """
+            SELECT slug AS "Slug",
+                   payload->>'titlePl' AS "TitlePl",
+                   payload->>'titleEn' AS "TitleEn",
+                   COALESCE((payload->>'order')::int, 0) AS "SortOrder"
+            FROM catalog_document
+            WHERE kind = 'lesson'
+              AND payload->>'courseSlug' = @courseSlug
+              AND visibility = ANY(@visibilities)
+            ORDER BY "SortOrder", slug;
+            """;
+
         private const string TechnologySql =
             """
             SELECT slug AS "Slug",
@@ -147,6 +160,28 @@ namespace Learning.Infrastructure.Read
                 row.Visibility,
                 row.Level);
             return (detail, row.Version);
+        }
+
+        public async Task<IReadOnlyList<LessonOutline>> ListLessonOutlinesAsync(
+            string courseSlug,
+            VisibilityScope scope,
+            ContentLanguage language,
+            CancellationToken cancellationToken)
+        {
+            string[] visibilities = VisibilityScopeValues.Of(scope);
+            await using NpgsqlConnection connection = await dataSource.OpenConnectionAsync(cancellationToken);
+            var definition = new CommandDefinition(
+                LessonOutlinesSql,
+                new { courseSlug, visibilities },
+                cancellationToken: cancellationToken);
+            IEnumerable<LessonOutlineRow> rows = await connection.QueryAsync<LessonOutlineRow>(definition);
+            var items = new List<LessonOutline>();
+            foreach (LessonOutlineRow row in rows)
+            {
+                items.Add(new LessonOutline(row.Slug, Text(row.TitlePl, row.TitleEn, language), row.SortOrder));
+            }
+
+            return items;
         }
 
         public async Task<TechnologyDetail?> FindTechnologyAsync(
@@ -263,6 +298,8 @@ namespace Learning.Infrastructure.Read
             string? TitleEn,
             string Visibility,
             int Version);
+
+        private sealed record LessonOutlineRow(string Slug, string? TitlePl, string? TitleEn, int SortOrder);
 
         private sealed record LessonRow(
             string Slug,

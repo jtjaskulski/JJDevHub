@@ -25,9 +25,11 @@ builder.Services
 
 var app = builder.Build();
 
-GatewayHardening.Use(app);
+GatewayHardening.UseTransport(app);
+GatewayAuth.UseAuthentication(app);
+GatewayHardening.UseLimiter(app);
 app.MapDefaultEndpoints();
-GatewayAuth.Use(app);
+GatewayAuth.UseAuthorization(app);
 InquiryStreamForwarding.Use(app);
 
 app.MapGet("/version", (IConfiguration configuration) =>

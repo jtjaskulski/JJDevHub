@@ -54,7 +54,7 @@ Wiersz dostaje datę, gdy sekcja `## Gotowe gdy` numeru jest spełniona i checki
 | [08-contact/02-skrzynki-sse](../08-contact/02-skrzynki-sse.md)                       | 15.12.2026 |                                        |
 | [08-contact/03-push](../08-contact/03-push.md)                                       |            | `contact-v0.1.0`                       |
 | [09-rozszerzenia-api/01-graphql](../09-rozszerzenia-api/01-graphql.md)               |            |                                        |
-| [09-rozszerzenia-api/02-asystent](../09-rozszerzenia-api/02-asystent.md)             |            |                                        |
+| [09-rozszerzenia-api/02-asystent](../09-rozszerzenia-api/02-asystent.md)             | 16.12.2026 |                                        |
 | [10-testy/01-integracyjne](../10-testy/01-integracyjne.md)                           |            |                                        |
 | [10-testy/02-kontraktowe](../10-testy/02-kontraktowe.md)                             |            |                                        |
 | [10-testy/03-wydajnosciowe](../10-testy/03-wydajnosciowe.md)                         |            |                                        |
