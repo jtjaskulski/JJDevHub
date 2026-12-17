@@ -56,7 +56,7 @@ Wiersz dostaje datę, gdy sekcja `## Gotowe gdy` numeru jest spełniona i checki
 | [09-rozszerzenia-api/01-graphql](../09-rozszerzenia-api/01-graphql.md)               |            |                                        |
 | [09-rozszerzenia-api/02-asystent](../09-rozszerzenia-api/02-asystent.md)             | 16.12.2026 |                                        |
 | [10-testy/01-integracyjne](../10-testy/01-integracyjne.md)                           |            |                                        |
-| [10-testy/02-kontraktowe](../10-testy/02-kontraktowe.md)                             |            |                                        |
+| [10-testy/02-kontraktowe](../10-testy/02-kontraktowe.md)                             | 17.12.2026 |                                        |
 | [10-testy/03-wydajnosciowe](../10-testy/03-wydajnosciowe.md)                         |            |                                        |
 | [11-web/01-motyw](../11-web/01-motyw.md)                                             |            |                                        |
 | [11-web/02-szkielet](../11-web/02-szkielet.md)                                       |            |                                        |

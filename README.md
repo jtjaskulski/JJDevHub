@@ -151,7 +151,7 @@ Na laptopie `aspire run` stawia Postgresa, Kafkę, `otel-lgtm` i projekty, któr
 Test bez kontenera i bez obciążenia:
 
 ```text
-dotnet test --filter "Category!=Integration&Category!=Performance"
+dotnet test --filter "Category!=Integration&Category!=Performance&Category!=Contract"
 ```
 
 ## Praca

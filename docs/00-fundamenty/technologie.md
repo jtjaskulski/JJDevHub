@@ -98,9 +98,11 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 | `Microsoft.AspNetCore.Mvc.Testing` | 10.0.14 | MIT | testy |
 | `Microsoft.Extensions.TimeProvider.Testing` | 10.11.0 | MIT | testy |
 | `TngTech.ArchUnitNET.xUnitV3` | 0.13.5 | Apache-2.0 | testy |
-| `PactNet` | 5.0.1 | MIT | kontrakt |
+| `PactNet` | 5.1.0 | MIT | kontrakt |
 | `Aspire.Hosting.Redis` | 13.6.5 | MIT | cache, faza klastra |
 | `Aspire.StackExchange.Redis` | z linii 13.6.5 | MIT | cache, faza klastra |
+
+PactNet wchodzi jako 5.1.0. Ta wersja weryfikuje pakt samej wiadomości: w 5.0.1 silnik buduje adres `message://` i porównanie pól nie startuje. Licencja zostaje MIT.
 
 `Microsoft.Bcl.Cryptography` 10.0.16 jest bezpośrednią referencją Identity, Learning, bramy i helpera testów JWT, bo OpenIddict i `JwtBearer` wciągają 10.0.2, a ta wersja ma poradnik GHSA-jhxf-6qff-p2jg. Zostajemy na linii 10.0, nie na 11.
 
