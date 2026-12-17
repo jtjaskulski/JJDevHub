@@ -69,6 +69,7 @@
     <Project Path="tests/Identity.Infrastructure.Tests/Identity.Infrastructure.Tests.csproj" />
     <Project Path="tests/JJDevHub.Gateway.Tests/JJDevHub.Gateway.Tests.csproj" />
     <Project Path="tests/JJDevHub.Integration.Tests/JJDevHub.Integration.Tests.csproj" />
+    <Project Path="tests/JJDevHub.Performance.Tests/JJDevHub.Performance.Tests.csproj" />
     <Project Path="tests/JJDevHub.Testing/JJDevHub.Testing.csproj" />
     <Project Path="tests/JJDevHub.ServiceDefaults.Tests/JJDevHub.ServiceDefaults.Tests.csproj" />
     <Project Path="tests/JJDevHub.Shared.Kernel.Tests/JJDevHub.Shared.Kernel.Tests.csproj" />
