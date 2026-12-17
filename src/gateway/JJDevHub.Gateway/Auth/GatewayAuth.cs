@@ -15,10 +15,14 @@ namespace JJDevHub.Gateway.Auth
             builder.Services.AddAuthorization();
         }
 
-        public static void Use(WebApplication app)
+        public static void UseAuthentication(WebApplication app)
+        {
+            app.UseAuthentication();
+        }
+
+        public static void UseAuthorization(WebApplication app)
         {
             string[] prefixes = Prefixes(app.Configuration);
-            app.UseAuthentication();
             app.Use(async (context, next) =>
             {
                 if (Reject(context, prefixes))

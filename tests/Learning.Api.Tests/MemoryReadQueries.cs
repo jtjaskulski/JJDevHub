@@ -42,6 +42,22 @@ namespace Learning.Api.Tests
             CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
+            string[] visibilities = VisibilityScopeValues.Of(scope);
+            foreach (StoredCourse course in _courses)
+            {
+                if (course.Slug != slug || !Contains(visibilities, course.Visibility))
+                {
+                    continue;
+                }
+
+                var detail = new CourseDetail(
+                    course.Slug,
+                    course.TechnologySlug,
+                    Text(course.TitlePl, course.TitleEn, language),
+                    course.Visibility);
+                return Task.FromResult<(CourseDetail Detail, int Version)?>((detail, 1));
+            }
+
             return Task.FromResult<(CourseDetail Detail, int Version)?>(null);
         }
 
@@ -66,6 +82,41 @@ namespace Learning.Api.Tests
             string html = LessonHtml.Render(Text(lesson.BodyPl, lesson.BodyEn, language));
             var detail = new LessonDetail(lesson.Slug, lesson.CourseSlug, title, html, lesson.Order, lesson.Visibility, null);
             return Task.FromResult<(LessonDetail Detail, int Version)?>((detail, lesson.Version));
+        }
+
+        public Task<IReadOnlyList<LessonOutline>> ListLessonOutlinesAsync(
+            string courseSlug,
+            VisibilityScope scope,
+            ContentLanguage language,
+            CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            string[] visibilities = VisibilityScopeValues.Of(scope);
+            var items = new List<LessonOutline>();
+            foreach (StoredLesson lesson in _lessons.Values)
+            {
+                if (lesson.CourseSlug != courseSlug || !Contains(visibilities, lesson.Visibility))
+                {
+                    continue;
+                }
+
+                items.Add(new LessonOutline(
+                    lesson.Slug,
+                    Text(lesson.TitlePl, lesson.TitleEn, language),
+                    lesson.Order));
+            }
+
+            items.Sort(static (left, right) =>
+            {
+                int order = left.Order.CompareTo(right.Order);
+                if (order != 0)
+                {
+                    return order;
+                }
+
+                return string.CompareOrdinal(left.Slug, right.Slug);
+            });
+            return Task.FromResult<IReadOnlyList<LessonOutline>>(items);
         }
 
         public void AddTechnology(string slug, string namePl, string nameEn)

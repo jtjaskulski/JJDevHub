@@ -29,4 +29,6 @@
   <data name="learning.unhandled" xml:space="preserve"><value>Żądanie się nie udało.</value></data>
   <data name="learning.precondition.required" xml:space="preserve"><value>Brakuje nagłówka If-Match.</value></data>
   <data name="learning.precondition.failed" xml:space="preserve"><value>Wersja z If-Match jest nieaktualna.</value></data>
+  <data name="learning.assistant.question_blank" xml:space="preserve"><value>Pytanie jest puste.</value></data>
+  <data name="learning.assistant.unavailable" xml:space="preserve"><value>Asystent jest niedostępny.</value></data>
 </root>
