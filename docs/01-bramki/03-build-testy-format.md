@@ -60,7 +60,7 @@ Gdy w drzewie nie ma `*.csproj`, job wypisuje `no material` i kończy się kodem
 
 ### 2. Testy jednostkowe
 
-Gdy nie ma projektu testowego, `no material`. Gdy jest, `dotnet test` z filtrem `Category!=Integration&Category!=Performance`. Brak testów w projekcie produkcyjnym, który nie jest testem, nie jest pustym sukcesem: projekt `*.Tests` musi istnieć dla każdego projektu produkcyjnego poza `AppHost`. Tę regułę włącza pierwszy numer, który doda projekt produkcyjny. Do tego czasu nie ma czego wymagać.
+Gdy nie ma projektu testowego, `no material`. Gdy jest, `dotnet test` z filtrem `Category!=Integration&Category!=Performance&Category!=Contract`. Brak testów w projekcie produkcyjnym, który nie jest testem, nie jest pustym sukcesem: projekt `*.Tests` musi istnieć dla każdego projektu produkcyjnego poza `AppHost`. Tę regułę włącza pierwszy numer, który doda projekt produkcyjny. Do tego czasu nie ma czego wymagać.
 
 ### 3. Integracja i obciążenie
 

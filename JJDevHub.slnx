@@ -77,11 +77,13 @@
     <Project Path="tests/JJDevHub.EventStore.Tests/JJDevHub.EventStore.Tests.csproj" />
     <Project Path="tests/Cv.Api.Tests/Cv.Api.Tests.csproj" />
     <Project Path="tests/Cv.Application.Tests/Cv.Application.Tests.csproj" />
+    <Project Path="tests/Cv.ContractTests/Cv.ContractTests.csproj" />
     <Project Path="tests/Cv.Domain.Tests/Cv.Domain.Tests.csproj" />
     <Project Path="tests/Cv.Projector.Tests/Cv.Projector.Tests.csproj" />
     <Project Path="tests/Cv.Relay.Tests/Cv.Relay.Tests.csproj" />
     <Project Path="tests/Learning.Api.Tests/Learning.Api.Tests.csproj" />
     <Project Path="tests/Learning.Application.Tests/Learning.Application.Tests.csproj" />
+    <Project Path="tests/Learning.ContractTests/Learning.ContractTests.csproj" />
     <Project Path="tests/Learning.Infrastructure.Tests/Learning.Infrastructure.Tests.csproj" />
     <Project Path="tests/Learning.Relay.Tests/Learning.Relay.Tests.csproj" />
     <Project Path="tests/Learning.Projector.Tests/Learning.Projector.Tests.csproj" />
