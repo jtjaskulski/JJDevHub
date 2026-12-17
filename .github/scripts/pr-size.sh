@@ -16,7 +16,7 @@ excluded() {
   case $path in
     Migrations/* | */Migrations/*) return 0 ;;
     src/clients/shared/api-client/*) return 0 ;;
-    pnpm-lock.yaml) return 0 ;;
+    pnpm-lock.yaml | */pnpm-lock.yaml) return 0 ;;
     aspire-output/*) return 0 ;;
   esac
   case $name in

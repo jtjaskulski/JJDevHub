@@ -38,3 +38,14 @@ jobs:
           path: artifacts/coverage/coverage.cobertura.xml
           if-no-files-found: error
           retention-days: 1
+
+      - name: Setup pnpm
+        if: hashFiles('src/clients/package.json') != ''
+        run: corepack enable
+
+      - name: Testy motywu
+        if: hashFiles('src/clients/package.json') != ''
+        working-directory: src/clients
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec vitest run

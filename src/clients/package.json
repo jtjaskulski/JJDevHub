@@ -1,0 +1,8 @@
+{
+  "name": "jjdevhub-clients",
+  "private": true,
+  "packageManager": "pnpm@10.34.10",
+  "devDependencies": {
+    "vitest": "5.1.2"
+  }
+}
