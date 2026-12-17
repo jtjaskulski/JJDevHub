@@ -41,10 +41,12 @@ RUN set -eu; \
 FROM ${BASE_IMAGE} AS final
 USER root
 # CVE-2026-136270: tag 10.0.16 niesie glibc 2.39-0ubuntu8.12, łatka jest w 2.39-0ubuntu8.13.
+# CVE-2026-150246: login i passwd nie mają łatki, a proces ich nie woła.
 RUN apt-get update \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
         libc6=2.39-0ubuntu8.13 \
         libc-bin=2.39-0ubuntu8.13 \
+    && DEBIAN_FRONTEND=noninteractive apt-get purge -y --allow-remove-essential login passwd \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /out ./
