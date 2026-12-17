@@ -1,8 +1,6 @@
 using JJDevHub.Shared.Kernel;
 
 using Learning.Api.Auth;
-
-using Microsoft.AspNetCore.Mvc;
 using Learning.Api.Endpoints;
 using Learning.Application.Ports;
 using Learning.Application.ReadModels;
@@ -10,6 +8,7 @@ using Learning.Application.UseCases.Handlers;
 using Learning.Application.UseCases.Queries;
 using Learning.Infrastructure.Telemetry;
 
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.AI;
 
 namespace Learning.Api.Assistant
@@ -47,6 +46,7 @@ namespace Learning.Api.Assistant
             string? model = configuration["ASSISTANT_MODEL"];
             Result<AssistantAnswer> result = await handler.HandleAsync(
                 new AskCourseQuery(request.CourseSlug, request.Question, scope, language),
+                read,
                 chat,
                 tools,
                 used,

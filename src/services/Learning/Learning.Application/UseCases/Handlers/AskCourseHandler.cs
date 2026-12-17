@@ -10,7 +10,7 @@ using Microsoft.Extensions.AI;
 
 namespace Learning.Application.UseCases.Handlers
 {
-    public sealed class AskCourseHandler(IReadQueries read)
+    public sealed class AskCourseHandler
     {
         private const int ToolLimit = 4;
 
@@ -20,6 +20,7 @@ namespace Learning.Application.UseCases.Handlers
 
         public async Task<Result<AssistantAnswer>> HandleAsync(
             AskCourseQuery query,
+            IReadQueries read,
             IChatClient? chat,
             IReadOnlyList<AIFunction> tools,
             IList<string> used,

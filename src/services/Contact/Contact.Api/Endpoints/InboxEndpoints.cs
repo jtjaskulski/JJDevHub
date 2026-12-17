@@ -77,13 +77,13 @@ namespace Contact.Api.Endpoints
                 {
                     await PumpAsync(httpContext, reader, settings.KeepAliveSeconds, cancellationToken);
                 }
-                catch (OperationCanceledException) when (InMemoryHost(httpContext))
+                catch (Exception exception) when (InMemoryHost(httpContext) && exception is OperationCanceledException or InvalidOperationException)
                 {
                     try
                     {
                         await PumpAsync(httpContext, reader, settings.KeepAliveSeconds, CancellationToken.None);
                     }
-                    catch (Exception exception) when (exception is IOException or ObjectDisposedException or OperationCanceledException)
+                    catch (Exception stopped) when (stopped is IOException or ObjectDisposedException or OperationCanceledException or InvalidOperationException)
                     {
                         return;
                     }
@@ -110,15 +110,16 @@ namespace Contact.Api.Endpoints
             CancellationToken lifetime)
         {
             using var keepalive = new PeriodicTimer(TimeSpan.FromSeconds(keepAliveSeconds));
+            Task<bool> beat = keepalive.WaitForNextTickAsync(lifetime).AsTask();
             while (true)
             {
-                Task<bool> beat = keepalive.WaitForNextTickAsync(lifetime).AsTask();
                 Task<bool> incoming = reader.WaitToReadAsync(lifetime).AsTask();
                 Task finished = await Task.WhenAny(beat, incoming);
                 if (finished == incoming)
                 {
                     if (!await incoming)
                     {
+                        Observe(beat);
                         return;
                     }
 
@@ -126,11 +127,23 @@ namespace Contact.Api.Endpoints
                     continue;
                 }
 
-                if (await beat)
+                if (!await beat)
                 {
-                    await WriteTextAsync(httpContext, ": keepalive\n\n", lifetime);
+                    return;
                 }
+
+                await WriteTextAsync(httpContext, ": keepalive\n\n", lifetime);
+                beat = keepalive.WaitForNextTickAsync(lifetime).AsTask();
             }
+        }
+
+        private static void Observe(Task beat)
+        {
+            _ = beat.ContinueWith(
+                static completed => _ = completed.Exception,
+                CancellationToken.None,
+                TaskContinuationOptions.OnlyOnFaulted | TaskContinuationOptions.ExecuteSynchronously,
+                TaskScheduler.Default);
         }
 
         private static bool InMemoryHost(HttpContext httpContext)

@@ -160,7 +160,7 @@ namespace JJDevHub.Gateway.Tests
             const string Token = "gateway-stream-token";
             using var origin = StreamingOrigin.Start();
             var lines = new ConcurrentQueue<string>();
-            var tags = new List<string>();
+            var tags = new ConcurrentQueue<string>();
             using var listener = new ActivityListener
             {
                 ShouldListenTo = static _ => true,
@@ -169,7 +169,7 @@ namespace JJDevHub.Gateway.Tests
                 {
                     foreach (KeyValuePair<string, object?> tag in activity.TagObjects)
                     {
-                        tags.Add(tag.Key + "=" + tag.Value);
+                        tags.Enqueue(tag.Key + "=" + tag.Value);
                     }
                 },
             };
@@ -193,7 +193,7 @@ namespace JJDevHub.Gateway.Tests
                 line.Contains(Token, StringComparison.Ordinal).ShouldBeFalse();
             }
 
-            foreach (string tag in tags)
+            foreach (string tag in tags.ToArray())
             {
                 tag.Contains(Token, StringComparison.Ordinal).ShouldBeFalse();
             }
