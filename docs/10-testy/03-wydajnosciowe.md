@@ -2,7 +2,7 @@
 
 Poprzedni numer to [kontrakt](02-kontraktowe.md). Następny folder zaczyna się od [motywu](../11-web/01-motyw.md).
 
-Ten numer mierzy `GET` publicznej lekcji i `GET /versions`. Ustala próg czasu odpowiedzi. Narzędzie jest w repozytorium, na `HttpClient`, bez paczki o licencji innej niż dozwolona. Job `performance` przestaje być pusty.
+Ten numer mierzy `GET /health/live` bramy i `GET` publicznej lekcji. Ustala próg czasu odpowiedzi. Narzędzie jest w repozytorium, na `HttpClient`, bez paczki o licencji innej niż dozwolona. Job `performance` przestaje być pusty.
 
 ## Po co
 
@@ -46,8 +46,12 @@ Job `performance` jest wymagany. Timeout joba jest 15 minut. Test, który nie zd
 | `tests/JJDevHub.Performance.Tests/GatewayLiveLatencyTests.cs` | próg bramy |
 | `tests/JJDevHub.Performance.Tests/LessonReadLatencyTests.cs` | próg odczytu |
 | `tests/JJDevHub.Performance.Tests/Percentile.cs` | jedna funkcja percentyla |
+| `tests/JJDevHub.Performance.Tests/PercentileTests.cs` | fakty percentyla bez cechy `Performance` |
+| `tests/JJDevHub.Performance.Tests/Probe.cs` | rozgrzewka, pomiar i próg |
+| `tests/JJDevHub.Performance.Tests/ProbeTests.cs` | fakty próbnika bez cechy `Performance` |
+| `tests/JJDevHub.Performance.Tests/PerformanceCollection.cs` | pomiary HTTP nie nakładają się |
 
-Oba fakty mają `Category=Performance`.
+Dwa fakty HTTP mają `Category=Performance`. Percentyl i próbnik tej cechy nie mają.
 
 ## Plan
 
@@ -74,26 +78,29 @@ Zmiana progu w górę wymaga zdania w pull requeście. Nie podnosi się go w cis
 
 ## Testy
 
-Nazwa: `Percentile95_of_known_sample_is_stable`.
+Nazwa: `Percentile95_of_known_sample_is_stable`. Ranga jest całkowita: `(count * 95 + 99) / 100`. Lista `1..100` daje `95`. Lista `1..20` daje `19` w `Percentile95_of_even_count_is_the_locked_rank`.
 
 | Arrange | Act | Assert |
 | --- | --- | --- |
-| lista 100 liczb 1..100 | funkcja p95 | wartość ustalona w teście i zapisana w nazwie asercji |
+| lista 100 liczb 1..100 | funkcja p95 | `95` |
+| lista 20 liczb 1..20 | ta sama funkcja | `19` |
 
-Nazwa wydajności: `Gateway_live_p95_is_under_threshold`.
+Bez cechy `Performance` są też: `Percentile95_sorts_the_sample`, `Percentile95_of_one_sample_is_that_sample`, `Percentile95_of_empty_sample_fails`, `Percentile95_keeps_the_tail`, `Probe_excludes_warmup_from_the_sample`, `Probe_rejects_non_success_status`, `Probe_rejects_non_success_during_warmup`, `Latency_threshold_is_strictly_under`. Ostatni zamyka porównanie `p95 < próg`: `99` przechodzi limit `100`, `100` nie.
+
+Nazwy wydajności: `Gateway_live_p95_is_under_threshold` i `Lesson_read_p95_is_under_threshold`.
 
 ```bash
-dotnet test tests/JJDevHub.Performance.Tests --nologo --filter "Category=Performance"
+dotnet test tests/JJDevHub.Performance.Tests --nologo --filter "Category=Performance" --output Detailed --show-stdout all
 ```
 
 ## Checkpoint
 
 ```bash
-dotnet test tests/JJDevHub.Performance.Tests --nologo --filter "Category!=Integration"
-dotnet test tests/JJDevHub.Performance.Tests --nologo --filter "Category=Performance"
+dotnet test tests/JJDevHub.Performance.Tests --nologo --filter "Category!=Performance"
+dotnet test tests/JJDevHub.Performance.Tests --nologo --filter "Category=Performance" --output Detailed --show-stdout all
 ```
 
-Pierwsze polecenie uruchamia tylko percentyl i przechodzi szybko. Drugie mierzy HTTP. Oba kończą się kodem zero na spokojnej maszynie. W logu jest wypisane p95, nie tylko „ok”.
+Pierwsze polecenie uruchamia percentyl i próbnik, nie mierzy HTTP i przechodzi szybko. Drugie mierzy HTTP. Oba kończą się kodem zero na spokojnej maszynie. W logu drugiego jest wypisane p95, nie tylko „ok”. Job woła ten sam filtr z `--output Detailed --show-stdout all`, bo zwykły przebieg chowa stdout udanego testu.
 
 ## Umiesz wyjaśnić
 
