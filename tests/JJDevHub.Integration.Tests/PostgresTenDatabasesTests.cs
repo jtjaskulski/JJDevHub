@@ -8,6 +8,7 @@ using Testcontainers.PostgreSql;
 
 namespace JJDevHub.Integration.Tests
 {
+    [Collection(nameof(IntegrationCollection))]
     public sealed class PostgresTenDatabasesTests
     {
         [Fact]

@@ -5,6 +5,7 @@ using Shouldly;
 
 namespace JJDevHub.Integration.Tests
 {
+    [Collection(nameof(IntegrationCollection))]
     public sealed class KafkaTopicsTests(KafkaBroker broker) : IClassFixture<KafkaBroker>
     {
         private static readonly string[] OnePartition =

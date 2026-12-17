@@ -2,6 +2,7 @@ using Shouldly;
 
 namespace JJDevHub.Integration.Tests
 {
+    [Collection(nameof(IntegrationCollection))]
     public sealed class RegistrationBoundaryTests
     {
         [Fact]
