@@ -203,12 +203,14 @@ export interface paths {
                 };
             };
             responses: {
-                /** @description OK */
-                200: {
+                /** @description Accepted */
+                202: {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RegistrationAcceptedResponse"];
+                    };
                 };
             };
         };
@@ -241,7 +243,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RegistrationStatusResponse"];
+                    };
                 };
             };
         };
@@ -261,6 +265,15 @@ export interface components {
             email: string;
             password: string;
             code: string;
+        };
+        RegistrationAcceptedResponse: {
+            /** Format: uuid */
+            registrationId: string;
+        };
+        RegistrationStatusResponse: {
+            /** Format: uuid */
+            registrationId: string;
+            state: string;
         };
     };
     responses: never;

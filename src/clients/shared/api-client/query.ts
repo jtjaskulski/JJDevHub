@@ -32,6 +32,21 @@ export function useReadQuery<T>(queryKey: readonly unknown[], queryFn: () => Pro
   return useQuery(readQueryOptions(queryKey, queryFn));
 }
 
+export function usePolledQuery<T>(
+  queryKey: readonly unknown[],
+  enabled: boolean,
+  queryFn: () => Promise<T>,
+  interval: (data: T | undefined, failed: boolean) => number | false,
+) {
+  return useQuery({
+    queryKey,
+    enabled,
+    queryFn,
+    retry: false,
+    refetchInterval: (query) => interval(query.state.data, query.state.status === "error"),
+  });
+}
+
 export function useProjectionQuery<T>(mutationKey: readonly unknown[], queryFn: () => Promise<T>) {
   return useQuery(projectionQueryOptions(mutationKey, queryFn));
 }

@@ -2,13 +2,14 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it, vi } from "vitest";
-import { createClient, gatewayBase, problemFrom, problemFromBody } from "./client";
+import { bindAccessToken, bindUnauthorized, createClient, gatewayBase, problemFrom, problemFromBody, resetSessionBinds } from "./client";
 
 const baseUrl = "http://127.0.0.1:8080";
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  resetSessionBinds();
 });
 
 it("client_sends_accept_language_from_locale", async () => {
@@ -88,6 +89,43 @@ it("client_source_has_no_service_host_or_secret", () => {
 
   expect(clientText.includes("react")).toBe(false);
   expect(gatewayBase()).toBe(baseUrl);
+});
+
+it("authorization_header_comes_from_memory", async () => {
+  let authorization: string | null = null;
+  vi.stubGlobal("fetch", async (input: Request) => {
+    authorization = input.headers.get("Authorization");
+    return new Response(JSON.stringify(lesson()), { status: 200, headers: { "content-type": "application/json" } });
+  });
+  bindAccessToken(() => "memory-token");
+  const client = createClient(baseUrl, "pl");
+  await client.learning.GET("/learning/lessons/{slug}", { params: { path: { slug: "intro" } } });
+
+  expect(authorization).toBe("Bearer memory-token");
+});
+
+it("authorization_header_is_absent_without_a_token", async () => {
+  let authorization: string | null = "stale";
+  vi.stubGlobal("fetch", async (input: Request) => {
+    authorization = input.headers.get("Authorization");
+    return new Response(JSON.stringify(lesson()), { status: 200, headers: { "content-type": "application/json" } });
+  });
+  const client = createClient(baseUrl, "pl");
+  await client.learning.GET("/learning/lessons/{slug}", { params: { path: { slug: "intro" } } });
+
+  expect(authorization).toBeNull();
+});
+
+it("unauthorized_response_invokes_the_handler", async () => {
+  let calls = 0;
+  vi.stubGlobal("fetch", async () => new Response(null, { status: 401 }));
+  bindUnauthorized(() => {
+    calls += 1;
+  });
+  const client = createClient(baseUrl, "pl");
+  await client.learning.GET("/learning/lessons/{slug}", { params: { path: { slug: "intro" } } });
+
+  expect(calls).toBe(1);
 });
 
 function lesson() {

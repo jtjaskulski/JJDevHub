@@ -1,5 +1,6 @@
 import { resolveLocale } from "@jjdevhub/i18n/locale";
 import createOpenApiClient from "openapi-fetch";
+import type { Middleware } from "openapi-fetch";
 import type * as contact from "./generated/contact";
 import type * as cv from "./generated/cv";
 import type * as gateway from "./generated/gateway";
@@ -24,16 +25,39 @@ export function gatewayBase(): string {
   return developmentBase;
 }
 
+let readAccessToken: () => string | null = () => null;
+
+let handleUnauthorized: () => void = () => undefined;
+
+export function bindAccessToken(read: () => string | null): void {
+  readAccessToken = read;
+}
+
+export function bindUnauthorized(handle: () => void): void {
+  handleUnauthorized = handle;
+}
+
+export function resetSessionBinds(): void {
+  readAccessToken = () => null;
+  handleUnauthorized = () => undefined;
+}
+
 export function createClient(baseUrl: string, locale: string) {
   const headers = { "Accept-Language": resolveLocale(locale) };
-  return {
-    gateway: createOpenApiClient<gateway.paths>({ baseUrl, headers }),
-    learning: createOpenApiClient<learning.paths>({ baseUrl, headers }),
-    news: createOpenApiClient<news.paths>({ baseUrl, headers }),
-    cv: createOpenApiClient<cv.paths>({ baseUrl, headers }),
-    contact: createOpenApiClient<contact.paths>({ baseUrl, headers }),
-    identity: createOpenApiClient<identity.paths>({ baseUrl, headers }),
+  const fetchRequest: typeof globalThis.fetch = (input, init) => globalThis.fetch(input, init);
+  const clients = {
+    gateway: createOpenApiClient<gateway.paths>({ baseUrl, headers, fetch: fetchRequest }),
+    learning: createOpenApiClient<learning.paths>({ baseUrl, headers, fetch: fetchRequest }),
+    news: createOpenApiClient<news.paths>({ baseUrl, headers, fetch: fetchRequest }),
+    cv: createOpenApiClient<cv.paths>({ baseUrl, headers, fetch: fetchRequest }),
+    contact: createOpenApiClient<contact.paths>({ baseUrl, headers, fetch: fetchRequest }),
+    identity: createOpenApiClient<identity.paths>({ baseUrl, headers, fetch: fetchRequest }),
   };
+  for (const client of Object.values(clients)) {
+    attachAuth(client);
+  }
+
+  return clients;
 }
 
 export function problemFromBody(body: unknown, status: number): ApiProblem {
@@ -57,6 +81,28 @@ export function isApiProblem(error: unknown): error is ApiProblem {
   }
 
   return typeof error.type === "string" && typeof error.title === "string" && typeof error.status === "number";
+}
+
+function attachAuth(client: { use: (...middleware: Middleware[]) => void }): void {
+  client.use({
+    onRequest({ request }) {
+      const token = readAccessToken();
+      if (token === null || token.length === 0) {
+        return request;
+      }
+
+      const headers = new Headers(request.headers);
+      headers.set("Authorization", `Bearer ${token}`);
+      return new Request(request, { headers });
+    },
+    onResponse({ response }) {
+      if (response.status === 401) {
+        handleUnauthorized();
+      }
+
+      return response;
+    },
+  });
 }
 
 function readBase(): string {

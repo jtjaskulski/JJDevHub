@@ -1,7 +1,9 @@
-import { useEffect } from "react";
-import { Link, Outlet, useParams } from "react-router";
+import { useEffect, useSyncExternalStore } from "react";
+import { Link, Outlet, useNavigate, useParams } from "react-router";
 import { resolveLocale } from "@jjdevhub/i18n/locale";
 import { translate } from "@jjdevhub/i18n/translate";
+import { homePath } from "./auth/pkce";
+import { hasSession, logout, subscribeSession } from "./auth/session";
 import { Footer } from "./Footer";
 import { LanguageSwitch } from "./LanguageSwitch";
 
@@ -23,12 +25,30 @@ const links: ShellLink[] = [
 
 export function Shell() {
   const { lang } = useParams();
+  const navigate = useNavigate();
+  const signedIn = useSyncExternalStore(subscribeSession, hasSession, hasSession);
   const locale = resolveLocale(lang);
   const localePath = lang === "pl" || lang === "en" ? `/${lang}` : "/pl";
 
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
+
+  async function onLogout() {
+    const end = await logout();
+    if (end !== null) {
+      window.location.assign(end);
+      return;
+    }
+
+    navigate(homePath);
+  }
+
+  const logoutButton = signedIn ? (
+    <button type="button" onClick={() => void onLogout()}>
+      {translate(locale, "nav.logout")}
+    </button>
+  ) : null;
 
   return (
     <div className="flex min-h-svh flex-col bg-canvas font-sans text-ink">
@@ -42,6 +62,7 @@ export function Shell() {
           ))}
         </nav>
         <LanguageSwitch />
+        {logoutButton}
       </header>
       <main className="flex-1 px-lg py-md">
         <Outlet />
