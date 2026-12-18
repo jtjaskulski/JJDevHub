@@ -56,6 +56,11 @@ else
         provider.GetRequiredService<ILogger<SseConsumer>>()));
 }
 
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddOpenApi();
+}
+
 WebApplication app = builder.Build();
 if (readConnection is not null)
 {
@@ -67,6 +72,11 @@ if (readConnection is not null)
 
 app.UseExceptionHandler();
 app.MapDefaultEndpoints();
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi().AllowAnonymous();
+}
+
 StreamAccess.Use(app);
 ContactAuth.Use(app);
 InquiryEndpoints.Map(app);

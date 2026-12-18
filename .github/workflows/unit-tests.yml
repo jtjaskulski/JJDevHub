@@ -39,6 +39,13 @@ jobs:
         working-directory: src/clients
         run: pnpm install --frozen-lockfile
 
+      - name: Klient OpenAPI
+        if: hashFiles('src/clients/package.json') != ''
+        working-directory: src/clients
+        run: |
+          pnpm openapi
+          git diff --exit-code -- shared/api-client/generated
+
       - name: Testy klientów
         if: hashFiles('src/clients/package.json') != ''
         working-directory: src/clients
@@ -50,6 +57,11 @@ jobs:
         if: hashFiles('src/clients/web/package.json') != ''
         working-directory: src/clients/web
         run: pnpm exec tsc --noEmit
+
+      - name: Typy klienta
+        if: hashFiles('src/clients/shared/api-client/package.json') != ''
+        working-directory: src/clients
+        run: pnpm --filter @jjdevhub/api-client exec tsc --noEmit
 
       - name: Artefakt pokrycia
         if: hashFiles('artifacts/coverage/coverage.cobertura.xml', 'artifacts/coverage/lcov.info') != ''

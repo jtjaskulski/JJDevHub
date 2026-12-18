@@ -286,6 +286,13 @@ builder.AddProject<Projects.Cv_Relay>(cvRelayName)
     .WaitFor(kafka)
     .WaitForCompletion(kafkaInit);
 
+builder.AddProject<Projects.Cv_Projector>(cvProjectorName)
+    .WithReference(cvRead)
+    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
+    .WaitFor(postgres)
+    .WaitFor(kafka)
+    .WaitForCompletion(kafkaInit);
+
 IResourceBuilder<ProjectResource> contactApi = builder.AddProject<Projects.Contact_Api>(contactName)
     .WithReference(contactWrite)
     .WithReference(contactRead)
@@ -321,13 +328,6 @@ builder.AddProject<Projects.Contact_Push>(contactPushName)
 
 learningApi
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
-    .WaitFor(kafka)
-    .WaitForCompletion(kafkaInit);
-
-builder.AddProject<Projects.Cv_Projector>(cvProjectorName)
-    .WithReference(cvRead)
-    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
-    .WaitFor(postgres)
     .WaitFor(kafka)
     .WaitForCompletion(kafkaInit);
 

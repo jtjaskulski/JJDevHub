@@ -51,6 +51,11 @@ else if (!string.IsNullOrWhiteSpace(configuredRead))
     builder.Services.AddNewsRead(readConnection);
 }
 
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddOpenApi();
+}
+
 WebApplication app = builder.Build();
 if (writeConnection is not null)
 {
@@ -65,6 +70,11 @@ if (readConnection is not null)
 
 app.UseExceptionHandler();
 app.MapDefaultEndpoints();
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi().AllowAnonymous();
+}
+
 NewsAuth.Use(app);
 ArticleEndpoints.Map(app);
 await app.RunAsync();
