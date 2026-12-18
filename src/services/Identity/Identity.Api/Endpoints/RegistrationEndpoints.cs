@@ -10,8 +10,10 @@ namespace Identity.Api.Endpoints
     {
         public static void Map(WebApplication app)
         {
-            app.MapPost("/register", RegisterAsync);
-            app.MapGet("/registrations/{id:guid}", ReadAsync);
+            app.MapPost("/register", RegisterAsync)
+                .Produces<RegistrationAcceptedResponse>(StatusCodes.Status202Accepted);
+            app.MapGet("/registrations/{id:guid}", ReadAsync)
+                .Produces<RegistrationStatusResponse>();
         }
 
         private static async Task<IResult> RegisterAsync(

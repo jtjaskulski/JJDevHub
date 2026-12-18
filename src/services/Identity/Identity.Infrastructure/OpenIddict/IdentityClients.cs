@@ -12,11 +12,13 @@ namespace Identity.Infrastructure.OpenIddict
 
         internal const string WebRedirect = "http://localhost:5173/callback";
 
+        internal const string WebProductionRedirect = "https://hub.jjdevhub.com/callback";
+
         internal const string MobileRedirect = "jjdevhub://callback";
 
         internal static OpenIddictApplicationDescriptor WebClient()
         {
-            return Client(Web, WebRedirect);
+            return Client(Web, WebRedirect, WebProductionRedirect);
         }
 
         internal static OpenIddictApplicationDescriptor MobileClient()
@@ -24,17 +26,13 @@ namespace Identity.Infrastructure.OpenIddict
             return Client(Mobile, MobileRedirect);
         }
 
-        private static OpenIddictApplicationDescriptor Client(string clientId, string redirect)
+        private static OpenIddictApplicationDescriptor Client(string clientId, params string[] redirects)
         {
-            return new OpenIddictApplicationDescriptor
+            var descriptor = new OpenIddictApplicationDescriptor
             {
                 ClientId = clientId,
                 ClientType = ClientTypes.Public,
                 ConsentType = ConsentTypes.Implicit,
-                RedirectUris =
-                {
-                    new Uri(redirect),
-                },
                 Permissions =
                 {
                     Permissions.Endpoints.Authorization,
@@ -53,6 +51,12 @@ namespace Identity.Infrastructure.OpenIddict
                     Requirements.Features.ProofKeyForCodeExchange,
                 },
             };
+            foreach (string redirect in redirects)
+            {
+                descriptor.RedirectUris.Add(new Uri(redirect));
+            }
+
+            return descriptor;
         }
     }
 }

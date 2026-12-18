@@ -16,6 +16,10 @@ if (!process.env.VITE_WEB_VERSION) {
 export default defineConfig({
   envDir: webDir,
   plugins: [tailwindcss(), react()],
+  server: {
+    port: 5173,
+    strictPort: true,
+  },
   test: {
     name: "web",
     environment: "jsdom",

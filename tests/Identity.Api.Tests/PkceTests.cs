@@ -284,8 +284,8 @@ namespace Identity.Api.Tests
             await using AsyncServiceScope scope = fixture.Factory.Services.CreateAsyncScope();
             IOpenIddictApplicationManager manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
             (await manager.CountAsync(cancellationToken)).ShouldBe(2);
-            await AssertPublicAsync(manager, Web, Redirect, cancellationToken);
-            await AssertPublicAsync(manager, "jjdevhub-mobile", "jjdevhub://callback", cancellationToken);
+            await AssertPublicAsync(manager, Web, [Redirect, "https://hub.jjdevhub.com/callback"], cancellationToken);
+            await AssertPublicAsync(manager, "jjdevhub-mobile", ["jjdevhub://callback"], cancellationToken);
         }
 
         [Fact]
@@ -545,15 +545,19 @@ namespace Identity.Api.Tests
         private static async Task AssertPublicAsync(
             IOpenIddictApplicationManager manager,
             string clientId,
-            string redirect,
+            string[] redirects,
             CancellationToken cancellationToken)
         {
             object? application = await manager.FindByClientIdAsync(clientId, cancellationToken);
             application.ShouldNotBeNull();
             string? type = await manager.GetClientTypeAsync(application, cancellationToken);
             type.ShouldBe(ClientTypes.Public);
-            ImmutableArray<string> redirects = await manager.GetRedirectUrisAsync(application, cancellationToken);
-            redirects.Contains(redirect).ShouldBeTrue();
+            ImmutableArray<string> registered = await manager.GetRedirectUrisAsync(application, cancellationToken);
+            registered.Length.ShouldBe(redirects.Length);
+            foreach (string redirect in redirects)
+            {
+                registered.Contains(redirect).ShouldBeTrue();
+            }
             ImmutableArray<string> requirements = await manager.GetRequirementsAsync(application, cancellationToken);
             requirements.Contains(Requirements.Features.ProofKeyForCodeExchange).ShouldBeTrue();
             PropertyInfo? secret = application.GetType().GetProperty("ClientSecret");

@@ -5,6 +5,7 @@
   "exports": {
     "./client": "./client.ts",
     "./query": "./query.ts",
+    "./token": "./token.ts",
     "./ApiProvider": "./ApiProvider.tsx"
   },
   "dependencies": {

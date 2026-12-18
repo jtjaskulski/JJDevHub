@@ -1,17 +1,32 @@
+import { ApiProvider } from "@jjdevhub/api-client/ApiProvider";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
-import { createMemoryRouter, RouterProvider } from "react-router";
+import { afterEach, expect, it, vi } from "vitest";
+import { createMemoryRouter, type RouteObject, RouterProvider } from "react-router";
 import en from "@jjdevhub/i18n/en.json" with { type: "json" };
 import pl from "@jjdevhub/i18n/pl.json" with { type: "json" };
+import { clearSession, refreshStorageKey } from "./auth/session";
 import { routes } from "./routes";
 
 afterEach(() => {
   cleanup();
+  clearSession();
+  sessionStorage.clear();
+  localStorage.clear();
+  vi.unstubAllGlobals();
 });
+
+function declaredPaths(): Array<string | undefined> {
+  const children: RouteObject[] = routes[0]?.children ?? [];
+  return children.map((route) => route.path);
+}
 
 function renderAt(entry: string) {
   const router = createMemoryRouter(routes, { initialEntries: [entry] });
-  render(<RouterProvider router={router} />);
+  render(
+    <ApiProvider>
+      <RouterProvider router={router} />
+    </ApiProvider>,
+  );
   return router;
 }
 
@@ -27,8 +42,6 @@ const screens: Array<[string, string]> = [
   ["/pl/notes/hello", "/:lang/notes/:slug"],
   ["/pl/contact", "contact.recruiter.title"],
   ["/pl/student/contact", "contact.student.title"],
-  ["/login", "nav.login"],
-  ["/register", "nav.register"],
   ["/intranet", "nav.intranet"],
   ["/intranet/cv", "nav.cv"],
   ["/intranet/news", "nav.notes"],
@@ -71,8 +84,9 @@ it("lang_switch_keeps_the_nested_path", async () => {
 
 it("lang_switch_is_absent_off_the_public_page", async () => {
   const login = renderAt("/login");
-  await screen.findByRole("heading", { name: "nav.login" });
-  expect(screen.queryByRole("button")).toBeNull();
+  await screen.findByRole("heading", { name: pl["nav.login"] });
+  expect(screen.queryByRole("button", { name: en["lang.en"] })).toBeNull();
+  expect(screen.queryByRole("button", { name: pl["lang.pl"] })).toBeNull();
   expect(login.state.location.pathname).toBe("/login");
   cleanup();
   const intranet = renderAt("/intranet");
@@ -83,14 +97,40 @@ it("lang_switch_is_absent_off_the_public_page", async () => {
 
 it("login_stays_outside_the_locale", async () => {
   const router = renderAt("/login");
-  expect((await screen.findByRole("heading", { name: "nav.login" })).textContent).toBe("nav.login");
+  expect((await screen.findByRole("heading", { name: pl["nav.login"] })).textContent).toBe(pl["nav.login"]);
+  expect(screen.queryByLabelText(pl["auth.password"])).toBeNull();
   expect(router.state.location.pathname).toBe("/login");
 });
 
 it("register_stays_outside_the_locale", async () => {
   const router = renderAt("/register");
-  expect((await screen.findByRole("heading", { name: "nav.register" })).textContent).toBe("nav.register");
+  expect((await screen.findByRole("heading", { name: pl["nav.register"] })).textContent).toBe(pl["nav.register"]);
   expect(router.state.location.pathname).toBe("/register");
+});
+
+it("logout_clears_the_session", async () => {
+  sessionStorage.setItem(refreshStorageKey, "refresh-1");
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+    const url = input instanceof Request ? input.url : input.toString();
+    if (url.includes("openid-configuration")) {
+      return new Response(JSON.stringify({ issuer: "http://127.0.0.1:8080" }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
+
+    return new Response(JSON.stringify({ access_token: "access-1", refresh_token: "refresh-2" }), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    });
+  });
+  const router = renderAt("/intranet");
+  fireEvent.click(await screen.findByRole("button", { name: pl["nav.logout"] }));
+  await waitFor(() => {
+    expect(sessionStorage.getItem(refreshStorageKey)).toBeNull();
+  });
+  expect(screen.queryByRole("button", { name: pl["nav.logout"] })).toBeNull();
+  expect(router.state.location.pathname).toBe("/pl");
 });
 
 it("intranet_stays_outside_the_locale", async () => {
@@ -100,10 +140,11 @@ it("intranet_stays_outside_the_locale", async () => {
 });
 
 it("locale_routes_are_declared_after_the_fixed_ones", () => {
-  const paths = routes.map((route) => route.path);
+  const paths = declaredPaths();
   const lang = paths.indexOf("/:lang");
   expect(paths.indexOf("/login")).toBeLessThan(lang);
   expect(paths.indexOf("/register")).toBeLessThan(lang);
+  expect(paths.indexOf("/callback")).toBeLessThan(lang);
   expect(paths.indexOf("/intranet")).toBeLessThan(lang);
   expect(paths.indexOf("/")).toBeGreaterThan(lang);
   expect(paths.indexOf("*")).toBeGreaterThan(lang);
