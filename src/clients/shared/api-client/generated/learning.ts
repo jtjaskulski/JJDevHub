@@ -521,6 +521,8 @@ export interface components {
             technologySlug: null | string;
             title: string;
             visibility: string;
+            titlePl?: null | string;
+            titleEn?: null | string;
         };
         CourseListItem: {
             slug: string;
@@ -536,6 +538,10 @@ export interface components {
             order: number | string;
             visibility: string;
             level: null | string;
+            titlePl?: null | string;
+            titleEn?: null | string;
+            bodyPl?: null | string;
+            bodyEn?: null | string;
         };
         LessonOutline: {
             slug: string;

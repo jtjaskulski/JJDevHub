@@ -163,6 +163,10 @@ export interface components {
             title: string;
             html: string;
             visibility: string;
+            titlePl?: null | string;
+            titleEn?: null | string;
+            bodyPl?: null | string;
+            bodyEn?: null | string;
         };
         ArticleListItem: {
             slug: string;

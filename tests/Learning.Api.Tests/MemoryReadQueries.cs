@@ -39,7 +39,8 @@ namespace Learning.Api.Tests
             string slug,
             VisibilityScope scope,
             ContentLanguage language,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            bool includeSource = false)
         {
             cancellationToken.ThrowIfCancellationRequested();
             string[] visibilities = VisibilityScopeValues.Of(scope);
@@ -54,7 +55,9 @@ namespace Learning.Api.Tests
                     course.Slug,
                     course.TechnologySlug,
                     Text(course.TitlePl, course.TitleEn, language),
-                    course.Visibility);
+                    course.Visibility,
+                    includeSource ? course.TitlePl : null,
+                    includeSource ? course.TitleEn : null);
                 return Task.FromResult<(CourseDetail Detail, int Version)?>((detail, 1));
             }
 
@@ -65,7 +68,8 @@ namespace Learning.Api.Tests
             string slug,
             VisibilityScope scope,
             ContentLanguage language,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            bool includeSource = false)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!_lessons.TryGetValue(slug, out StoredLesson? lesson))
@@ -80,7 +84,18 @@ namespace Learning.Api.Tests
 
             string title = Text(lesson.TitlePl, lesson.TitleEn, language);
             string html = LessonHtml.Render(Text(lesson.BodyPl, lesson.BodyEn, language));
-            var detail = new LessonDetail(lesson.Slug, lesson.CourseSlug, title, html, lesson.Order, lesson.Visibility, null);
+            var detail = new LessonDetail(
+                lesson.Slug,
+                lesson.CourseSlug,
+                title,
+                html,
+                lesson.Order,
+                lesson.Visibility,
+                null,
+                includeSource ? lesson.TitlePl : null,
+                includeSource ? lesson.TitleEn : null,
+                includeSource ? lesson.BodyPl : null,
+                includeSource ? lesson.BodyEn : null);
             return Task.FromResult<(LessonDetail Detail, int Version)?>((detail, lesson.Version));
         }
 

@@ -11,6 +11,7 @@ namespace News.Application.ReadModels
             string slug,
             VisibilityScope scope,
             ContentLanguage language,
-            CancellationToken cancellationToken);
+            CancellationToken cancellationToken,
+            bool includeSource = false);
     }
 }

@@ -25,8 +25,12 @@ namespace Contact.Api.Endpoints
         public static void Map(WebApplication app)
         {
             RouteGroupBuilder group = app.MapGroup("/inquiries");
-            group.MapGet("/students", ListStudentsAsync).RequireAuthorization(AuthRules.Owner);
-            group.MapGet("/recruiters", ListRecruitersAsync).RequireAuthorization(AuthRules.Owner);
+            group.MapGet("/students", ListStudentsAsync)
+                .RequireAuthorization(AuthRules.Owner)
+                .Produces<IReadOnlyList<StudentInquiryItem>>(StatusCodes.Status200OK, "application/json");
+            group.MapGet("/recruiters", ListRecruitersAsync)
+                .RequireAuthorization(AuthRules.Owner)
+                .Produces<IReadOnlyList<RecruiterInquiryItem>>(StatusCodes.Status200OK, "application/json");
             group.MapGet("/stream", StreamAsync).RequireAuthorization(AuthRules.Owner);
         }
 

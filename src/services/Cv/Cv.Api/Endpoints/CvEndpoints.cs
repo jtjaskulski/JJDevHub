@@ -13,7 +13,9 @@ namespace Cv.Api.Endpoints
             app.MapGet("/", ReadPublicAsync)
                 .AllowAnonymous()
                 .Produces<PublicCv>(StatusCodes.Status200OK, "application/json");
-            app.MapGet("/manage", ReadManagedAsync).RequireAuthorization(AuthRules.Owner);
+            app.MapGet("/manage", ReadManagedAsync)
+                .RequireAuthorization(AuthRules.Owner)
+                .Produces<ManagedCv>(StatusCodes.Status200OK, "application/json");
         }
 
         private static async Task<IResult> ReadPublicAsync([FromServices] ICvQueries queries, CancellationToken cancellationToken)

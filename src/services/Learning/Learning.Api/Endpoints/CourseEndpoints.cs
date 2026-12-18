@@ -117,7 +117,8 @@ namespace Learning.Api.Endpoints
                 slug,
                 ActorScope.Of(actor),
                 RequestLanguage.Read(httpContext.Request.Headers.AcceptLanguage.ToString()),
-                cancellationToken);
+                cancellationToken,
+                actor.IsOwner);
             if (course is null)
             {
                 return ProblemResults.From(httpContext, new ResultError(ResultErrorKind.NotFound, "learning.course.missing"));

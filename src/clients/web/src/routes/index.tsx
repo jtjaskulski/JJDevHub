@@ -2,6 +2,7 @@ import { Navigate, type RouteObject } from "react-router";
 import { Callback } from "../auth/callback";
 import { SessionGate } from "../auth/SessionGate";
 import { LangGate } from "../LangGate";
+import { OwnerRoute } from "../OwnerRoute";
 import { RouteTitle } from "../RouteTitle";
 import { CourseScreen } from "../screens/CourseScreen";
 import { CoursesScreen } from "../screens/CoursesScreen";
@@ -41,13 +42,48 @@ export const routes: RouteObject[] = [
         path: "/intranet",
         element: <Shell />,
         children: [
-          { index: true, element: <RouteTitle titleKey="nav.intranet" /> },
-          { path: "cv", element: <RouteTitle titleKey="nav.cv" /> },
-          { path: "news", element: <RouteTitle titleKey="nav.notes" /> },
-          { path: "courses", element: <RouteTitle titleKey="nav.courses" /> },
-          { path: "contact/students", element: <RouteTitle titleKey="inbox.students.title" /> },
-          { path: "contact/recruiters", element: <RouteTitle titleKey="inbox.recruiters.title" /> },
-          { path: "*", element: <RouteTitle titleKey="error.notFound" /> },
+          {
+            element: <OwnerRoute />,
+            children: [
+              {
+                index: true,
+                lazy: () => import("../intranet/IntranetHome").then((module) => ({ Component: module.IntranetHome })),
+              },
+              {
+                path: "cv",
+                lazy: () => import("../intranet/CvEditor").then((module) => ({ Component: module.CvEditor })),
+              },
+              {
+                path: "news",
+                lazy: () => import("../intranet/NoteList").then((module) => ({ Component: module.NoteList })),
+              },
+              {
+                path: "news/:slug",
+                lazy: () => import("../intranet/NoteEditor").then((module) => ({ Component: module.NoteEditor })),
+              },
+              {
+                path: "courses",
+                lazy: () => import("../intranet/CourseList").then((module) => ({ Component: module.CourseList })),
+              },
+              {
+                path: "courses/:slug",
+                lazy: () => import("../intranet/CourseEditor").then((module) => ({ Component: module.CourseEditor })),
+              },
+              {
+                path: "courses/:slug/:lesson",
+                lazy: () => import("../intranet/LessonEditor").then((module) => ({ Component: module.LessonEditor })),
+              },
+              {
+                path: "contact/students",
+                lazy: () => import("../intranet/StudentInbox").then((module) => ({ Component: module.StudentInbox })),
+              },
+              {
+                path: "contact/recruiters",
+                lazy: () => import("../intranet/RecruiterInbox").then((module) => ({ Component: module.RecruiterInbox })),
+              },
+              { path: "*", element: <RouteTitle titleKey="error.notFound" /> },
+            ],
+          },
         ],
       },
       {

@@ -55,7 +55,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["ManagedCv"];
+                    };
                 };
             };
         };
@@ -712,6 +714,55 @@ export interface components {
             textEn: null | string;
             /** @default false */
             hidden: boolean;
+        };
+        ManagedProfile: {
+            /** Format: uuid */
+            id: string;
+            headlinePl: string;
+            headlineEn: string;
+            /** Format: int32 */
+            version: number | string;
+            hidden: boolean;
+        };
+        ManagedTextSection: {
+            /** Format: uuid */
+            id: string;
+            textPl: string;
+            textEn: string;
+            /** Format: int32 */
+            version: number | string;
+            hidden: boolean;
+        };
+        ManagedProject: {
+            /** Format: uuid */
+            id: string;
+            textPl: string;
+            textEn: string;
+            technologySlugs: string[];
+            /** Format: int32 */
+            version: number | string;
+            hidden: boolean;
+        };
+        ManagedSkill: {
+            /** Format: uuid */
+            id: string;
+            technologySlug: string;
+            level: string;
+            namePl: string;
+            nameEn: string;
+            catalogMissing: boolean;
+            /** Format: int32 */
+            version: number | string;
+            hidden: boolean;
+        };
+        ManagedCv: {
+            profile: null | components["schemas"]["ManagedProfile"];
+            positions: components["schemas"]["ManagedTextSection"][];
+            projects: components["schemas"]["ManagedProject"][];
+            educations: components["schemas"]["ManagedTextSection"][];
+            activities: components["schemas"]["ManagedTextSection"][];
+            languages: components["schemas"]["ManagedTextSection"][];
+            skills: components["schemas"]["ManagedSkill"][];
         };
     };
     responses: never;

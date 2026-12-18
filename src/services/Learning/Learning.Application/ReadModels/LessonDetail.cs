@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Learning.Application.ReadModels
 {
     public sealed record LessonDetail(
@@ -7,5 +9,13 @@ namespace Learning.Application.ReadModels
         string Html,
         int Order,
         string Visibility,
-        string? Level);
+        string? Level,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        string? TitlePl = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        string? TitleEn = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        string? BodyPl = null,
+        [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        string? BodyEn = null);
 }

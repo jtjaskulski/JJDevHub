@@ -105,6 +105,23 @@ namespace News.Api.Tests
         }
 
         [Fact]
+        public async Task Owner_sees_article_source()
+        {
+            await using NewsReadFactory factory = new();
+            factory.Queries.Add("notatka", "Tytul", "Title", "# Tresc", "# Body", "public", 2);
+
+            using HttpResponseMessage response = await factory.GetAsync("/articles/notatka", AuthRules.Owner, null);
+            string body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+            using JsonDocument document = JsonDocument.Parse(body);
+            document.RootElement.GetProperty("bodyPl").GetString().ShouldBe("# Tresc");
+            document.RootElement.GetProperty("bodyEn").GetString().ShouldBe("# Body");
+            document.RootElement.GetProperty("titlePl").GetString().ShouldBe("Tytul");
+            document.RootElement.GetProperty("titleEn").GetString().ShouldBe("Title");
+        }
+
+        [Fact]
         public async Task Guest_does_not_see_students_article()
         {
             await using NewsReadFactory factory = new();
@@ -267,7 +284,8 @@ namespace News.Api.Tests
             string slug,
             VisibilityScope scope,
             ContentLanguage language,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            bool includeSource = false)
         {
             cancellationToken.ThrowIfCancellationRequested();
             foreach (StoredArticle article in _articles)
@@ -282,7 +300,11 @@ namespace News.Api.Tests
                     article.Slug,
                     Text(article.TitlePl, article.TitleEn, language),
                     MarkdownHtml.Render(markdown),
-                    article.Visibility);
+                    article.Visibility,
+                    includeSource ? article.TitlePl : null,
+                    includeSource ? article.TitleEn : null,
+                    includeSource ? article.BodyPl : null,
+                    includeSource ? article.BodyEn : null);
                 return Task.FromResult<(ArticleDetail Detail, int Version)?>((detail, article.Version));
             }
 
