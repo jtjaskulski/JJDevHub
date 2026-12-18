@@ -1,0 +1,24 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
+
+const webDir = path.dirname(fileURLToPath(import.meta.url));
+const versionFile = path.resolve(webDir, "../../../versions/web.json");
+const version = JSON.parse(readFileSync(versionFile, "utf8")) as { version: string };
+
+if (!process.env.VITE_WEB_VERSION) {
+  process.env.VITE_WEB_VERSION = `web-v${version.version}`;
+}
+
+export default defineConfig({
+  envDir: webDir,
+  plugins: [tailwindcss(), react()],
+  test: {
+    name: "web",
+    environment: "jsdom",
+    include: ["src/**/*.test.ts", "src/**/*.test.tsx", "../shared/i18n/**/*.test.ts"],
+  },
+});

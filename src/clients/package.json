@@ -1,8 +1,11 @@
 {
   "name": "jjdevhub-clients",
   "private": true,
+  "type": "module",
   "packageManager": "pnpm@10.34.10",
   "devDependencies": {
+    "@vitest/coverage-v8": "5.1.2",
+    "jsdom": "31.3.0",
     "vitest": "5.1.2"
   }
 }

@@ -1,0 +1,17 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@theme inline {
+  --color-canvas: var(--jj-canvas);
+  --color-ink: var(--jj-ink);
+  --color-accent: var(--jj-accent);
+  --font-sans: var(--jj-font);
+  --spacing-xs: var(--jj-space-xs);
+  --spacing-sm: var(--jj-space-sm);
+  --spacing-md: var(--jj-space-md);
+  --spacing-lg: var(--jj-space-lg);
+  --spacing-xl: var(--jj-space-xl);
+  --spacing-xxl: var(--jj-space-xxl);
+  --spacing-xxxl: var(--jj-space-xxxl);
+  --radius-card: var(--jj-radius);
+}

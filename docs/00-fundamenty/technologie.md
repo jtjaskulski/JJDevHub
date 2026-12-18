@@ -131,8 +131,11 @@ Grafana i SonarQube stoją obok aplikacji. Ich licencja nie wchodzi do binarki u
 | `vite`, `@vitejs/plugin-react` | MIT | web |
 | `typescript` | Apache-2.0 | web i telefon |
 | `vitest`, `jsdom` | MIT | test widoku |
+| `@vitest/coverage-v8` | MIT | pokrycie widoku |
 | `@testing-library/react` | MIT | test widoku |
+| `@types/react`, `@types/react-dom`, `@types/node` | MIT | test widoku |
 | `tailwindcss`, `@tailwindcss/vite` | MIT | web |
+| `@fontsource-variable/inter` | OFL-1.1 | web |
 | `@tanstack/react-query` | MIT | odczyt |
 | `openapi-fetch`, `openapi-typescript` | MIT | klient |
 | `dompurify` | Apache-2.0 albo MPL-2.0; bierzemy wydanie Apache-2.0 | drugie czyszczenie HTML |

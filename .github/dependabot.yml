@@ -36,5 +36,4 @@ updates:
         update-types:
           - minor
           - patch
-  # npm /src/clients/web — dochodzi w 11-web/02-szkielet
   # npm /src/clients/mobile — dochodzi w 12-mobile/01-szkielet-expo
