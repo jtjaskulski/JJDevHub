@@ -128,6 +128,38 @@ it("unauthorized_response_invokes_the_handler", async () => {
   expect(calls).toBe(1);
 });
 
+it("recruiter_post_omits_authorization", async () => {
+  let authorization: string | null = "stale";
+  let path = "";
+  vi.stubGlobal("fetch", async (input: Request) => {
+    authorization = input.headers.get("Authorization");
+    path = new URL(input.url).pathname;
+    return new Response("{}", { status: 200, headers: { "content-type": "application/json" } });
+  });
+  bindAccessToken(() => "owner-token");
+  const client = createClient(baseUrl, "pl");
+  await client.contact.POST("/contact/inquiries/recruiter", {
+    params: { header: { "Idempotency-Key": "key-1" } },
+    body: { name: "Ada", email: "ada@example.com", message: "Czesc" },
+  });
+
+  expect(path).toBe("/contact/inquiries/recruiter");
+  expect(authorization).toBeNull();
+});
+
+it("recruiter_inbox_keeps_authorization", async () => {
+  let authorization: string | null = null;
+  vi.stubGlobal("fetch", async (input: Request) => {
+    authorization = input.headers.get("Authorization");
+    return new Response("[]", { status: 200, headers: { "content-type": "application/json" } });
+  });
+  bindAccessToken(() => "owner-token");
+  const client = createClient(baseUrl, "pl");
+  await client.contact.GET("/contact/inquiries/recruiters");
+
+  expect(authorization).toBe("Bearer owner-token");
+});
+
 function lesson() {
   return {
     slug: "intro",

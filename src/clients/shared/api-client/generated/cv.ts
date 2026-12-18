@@ -20,7 +20,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["PublicCv"];
+                    };
                 };
             };
         };
@@ -652,6 +654,51 @@ export interface components {
             technologySlugs: null | string[];
             /** @default false */
             hidden: boolean;
+        };
+        PublicCv: {
+            profile: null | components["schemas"]["PublicProfile"];
+            positions: components["schemas"]["PublicTextSection"][];
+            projects: components["schemas"]["PublicProject"][];
+            educations: components["schemas"]["PublicTextSection"][];
+            activities: components["schemas"]["PublicTextSection"][];
+            languages: components["schemas"]["PublicTextSection"][];
+            skills: components["schemas"]["PublicSkill"][];
+        };
+        PublicProfile: {
+            /** Format: uuid */
+            id: string;
+            headlinePl: string;
+            headlineEn: string;
+            /** Format: int32 */
+            version: number | string;
+        };
+        PublicProject: {
+            /** Format: uuid */
+            id: string;
+            textPl: string;
+            textEn: string;
+            technologySlugs: string[];
+            /** Format: int32 */
+            version: number | string;
+        };
+        PublicSkill: {
+            /** Format: uuid */
+            id: string;
+            technologySlug: string;
+            level: string;
+            namePl: string;
+            nameEn: string;
+            catalogMissing: boolean;
+            /** Format: int32 */
+            version: number | string;
+        };
+        PublicTextSection: {
+            /** Format: uuid */
+            id: string;
+            textPl: string;
+            textEn: string;
+            /** Format: int32 */
+            version: number | string;
         };
         RemoveSkillBody: Record<string, never>;
         SkillBody: {

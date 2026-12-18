@@ -20,6 +20,10 @@ const client = createClient(gatewayBase(), "pl");
 
 const ApiContext = createContext<ApiClient | null>(null);
 
+export function clearQueries(): void {
+  queryClient.clear();
+}
+
 export function ApiProvider({ children }: ApiProviderProps) {
   return (
     <QueryClientProvider client={queryClient}>

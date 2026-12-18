@@ -62,7 +62,7 @@ Wiersz dostaje datę, gdy sekcja `## Gotowe gdy` numeru jest spełniona i checki
 | [11-web/02-szkielet](../11-web/02-szkielet.md)                                       | 17.12.2026 |                                        |
 | [11-web/03-klient-openapi](../11-web/03-klient-openapi.md)                           | 18.12.2026 |                                        |
 | [11-web/04-logowanie-pkce](../11-web/04-logowanie-pkce.md)                           | 18.12.2026 |                                        |
-| [11-web/05-tresc-publiczna](../11-web/05-tresc-publiczna.md)                         |            |                                        |
+| [11-web/05-tresc-publiczna](../11-web/05-tresc-publiczna.md)                         | 18.12.2026 |                                        |
 | [11-web/06-intranet](../11-web/06-intranet.md)                                       |            |                                        |
 | [11-web/07-playwright](../11-web/07-playwright.md)                                   |            | `web-v0.1.0`                           |
 | [12-mobile/01-szkielet-expo](../12-mobile/01-szkielet-expo.md)                       |            |                                        |

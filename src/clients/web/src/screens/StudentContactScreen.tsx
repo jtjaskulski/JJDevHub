@@ -1,0 +1,47 @@
+import { type FormEvent, useState } from "react";
+import { useApiClient } from "@jjdevhub/api-client/ApiProvider";
+import { problemFromBody } from "@jjdevhub/api-client/client";
+import { useCommandMutation } from "@jjdevhub/api-client/query";
+import { translate } from "@jjdevhub/i18n/translate";
+import { usePageLocale } from "./ReadState";
+
+export function StudentContactScreen() {
+  const locale = usePageLocale();
+  const client = useApiClient();
+  const [message, setMessage] = useState("");
+  const mutation = useCommandMutation(["contact", "student"], async (body: { message: string }) => {
+    const result = await client.contact.POST("/contact/inquiries/student", {
+      params: { header: { "Idempotency-Key": crypto.randomUUID() } },
+      body: { message: body.message, topic: null },
+    });
+    if (!result.response.ok) {
+      throw problemFromBody(result.error, result.response.status);
+    }
+  });
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    mutation.mutate({ message });
+  }
+
+  const failure = mutation.isError ? <p>{translate(locale, "error.load")}</p> : null;
+  const form = mutation.isSuccess ? (
+    <p>{translate(locale, "contact.student.success")}</p>
+  ) : (
+    <form className="flex flex-col gap-lg" onSubmit={onSubmit}>
+      {failure}
+      <label>
+        {translate(locale, "contact.message")}
+        <textarea name="message" value={message} onChange={(event) => setMessage(event.target.value)} />
+      </label>
+      <button type="submit" disabled={mutation.isPending}>{translate(locale, "contact.submit")}</button>
+    </form>
+  );
+
+  return (
+    <>
+      <h1>{translate(locale, "contact.student.title")}</h1>
+      {form}
+    </>
+  );
+}

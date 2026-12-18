@@ -12,12 +12,12 @@ namespace Contact.Api.Endpoints
         {
             RouteGroupBuilder group = app.MapGroup("/inquiries");
             group.AddEndpointFilter<InquiryIdempotencyFilter>();
-            group.MapPost("/student", ReceiveStudentAsync)
+            IdempotencyOpenApi.Document(group.MapPost("/student", ReceiveStudentAsync)
                 .RequireAuthorization(AuthRules.Student)
-                .WithMetadata(new InquiryScope("receive-student-inquiry"));
-            group.MapPost("/recruiter", ReceiveRecruiterAsync)
+                .WithMetadata(new InquiryScope("receive-student-inquiry")));
+            IdempotencyOpenApi.Document(group.MapPost("/recruiter", ReceiveRecruiterAsync)
                 .AllowAnonymous()
-                .WithMetadata(new InquiryScope("receive-recruiter-inquiry"));
+                .WithMetadata(new InquiryScope("receive-recruiter-inquiry")));
         }
 
         private static async Task<IResult> ReceiveStudentAsync(

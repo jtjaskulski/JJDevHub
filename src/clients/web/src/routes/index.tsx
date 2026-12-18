@@ -3,7 +3,18 @@ import { Callback } from "../auth/callback";
 import { SessionGate } from "../auth/SessionGate";
 import { LangGate } from "../LangGate";
 import { RouteTitle } from "../RouteTitle";
+import { CourseScreen } from "../screens/CourseScreen";
+import { CoursesScreen } from "../screens/CoursesScreen";
+import { CvScreen } from "../screens/CvScreen";
+import { HomeScreen } from "../screens/HomeScreen";
+import { LessonScreen } from "../screens/LessonScreen";
+import { NoteScreen } from "../screens/NoteScreen";
+import { NotesScreen } from "../screens/NotesScreen";
+import { RecruiterContactScreen } from "../screens/RecruiterContactScreen";
+import { StudentContactScreen } from "../screens/StudentContactScreen";
+import { TechnologyScreen } from "../screens/TechnologyScreen";
 import { Shell } from "../Shell";
+import { StudentRoute } from "../StudentRoute";
 import { Login } from "./Login";
 import { Register } from "./Register";
 
@@ -46,16 +57,20 @@ export const routes: RouteObject[] = [
           {
             element: <Shell />,
             children: [
-              { index: true, element: <RouteTitle titleKey="nav.home" /> },
-              { path: "cv", element: <RouteTitle titleKey="nav.cv" /> },
-              { path: "technologies/:slug", element: <RouteTitle titleKey="/:lang/technologies/:slug" /> },
-              { path: "courses", element: <RouteTitle titleKey="nav.courses" /> },
-              { path: "courses/:slug", element: <RouteTitle titleKey="/:lang/courses/:slug" /> },
-              { path: "courses/:slug/:lesson", element: <RouteTitle titleKey="/:lang/courses/:slug/:lesson" /> },
-              { path: "notes", element: <RouteTitle titleKey="nav.notes" /> },
-              { path: "notes/:slug", element: <RouteTitle titleKey="/:lang/notes/:slug" /> },
-              { path: "contact", element: <RouteTitle titleKey="contact.recruiter.title" /> },
-              { path: "student/contact", element: <RouteTitle titleKey="contact.student.title" /> },
+              { index: true, element: <HomeScreen /> },
+              { path: "cv", element: <CvScreen /> },
+              { path: "technologies/:slug", element: <TechnologyScreen /> },
+              { path: "courses", element: <CoursesScreen /> },
+              { path: "courses/:slug", element: <CourseScreen /> },
+              { path: "courses/:slug/:lesson", element: <LessonScreen /> },
+              { path: "notes", element: <NotesScreen /> },
+              { path: "notes/:slug", element: <NoteScreen /> },
+              { path: "contact", element: <RecruiterContactScreen /> },
+              {
+                path: "student/contact",
+                element: <StudentRoute />,
+                children: [{ index: true, element: <StudentContactScreen /> }],
+              },
               { path: "*", element: <RouteTitle titleKey="error.notFound" /> },
             ],
           },

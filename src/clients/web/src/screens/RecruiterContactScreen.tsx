@@ -1,0 +1,57 @@
+import { type FormEvent, useState } from "react";
+import { useApiClient } from "@jjdevhub/api-client/ApiProvider";
+import { problemFromBody } from "@jjdevhub/api-client/client";
+import { useCommandMutation } from "@jjdevhub/api-client/query";
+import { translate } from "@jjdevhub/i18n/translate";
+import { usePageLocale } from "./ReadState";
+
+export function RecruiterContactScreen() {
+  const locale = usePageLocale();
+  const client = useApiClient();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const mutation = useCommandMutation(["contact", "recruiter"], async (body: { name: string; email: string; message: string }) => {
+    const result = await client.contact.POST("/contact/inquiries/recruiter", {
+      params: { header: { "Idempotency-Key": crypto.randomUUID() } },
+      body,
+    });
+    if (!result.response.ok) {
+      throw problemFromBody(result.error, result.response.status);
+    }
+  });
+
+  function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    mutation.mutate({ name, email, message });
+  }
+
+  const failure = mutation.isError ? <p>{translate(locale, "error.load")}</p> : null;
+  const form = mutation.isSuccess ? (
+    <p>{translate(locale, "contact.recruiter.success")}</p>
+  ) : (
+    <form className="flex flex-col gap-lg" onSubmit={onSubmit}>
+      {failure}
+      <label>
+        {translate(locale, "contact.name")}
+        <input name="name" value={name} onChange={(event) => setName(event.target.value)} />
+      </label>
+      <label>
+        {translate(locale, "contact.email")}
+        <input name="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+      </label>
+      <label>
+        {translate(locale, "contact.message")}
+        <textarea name="message" value={message} onChange={(event) => setMessage(event.target.value)} />
+      </label>
+      <button type="submit" disabled={mutation.isPending}>{translate(locale, "contact.submit")}</button>
+    </form>
+  );
+
+  return (
+    <>
+      <h1>{translate(locale, "contact.recruiter.title")}</h1>
+      {form}
+    </>
+  );
+}
