@@ -15,8 +15,12 @@ namespace News.Api.Endpoints
     {
         public static void Map(WebApplication app)
         {
-            app.MapGet("/articles", ListAsync).AllowAnonymous();
-            app.MapGet("/articles/{slug}", ReadAsync).AllowAnonymous();
+            app.MapGet("/articles", ListAsync)
+                .AllowAnonymous()
+                .Produces<IReadOnlyList<ArticleListItem>>(StatusCodes.Status200OK, "application/json");
+            app.MapGet("/articles/{slug}", ReadAsync)
+                .AllowAnonymous()
+                .Produces<ArticleDetail>(StatusCodes.Status200OK, "application/json");
             RouteGroupBuilder writes = app.MapGroup(string.Empty);
             writes.RequireAuthorization(AuthRules.Owner);
             RouteGroupBuilder posts = writes.MapGroup(string.Empty);

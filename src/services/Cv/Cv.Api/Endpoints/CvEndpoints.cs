@@ -10,7 +10,9 @@ namespace Cv.Api.Endpoints
     {
         public static void Map(WebApplication app)
         {
-            app.MapGet("/", ReadPublicAsync).AllowAnonymous();
+            app.MapGet("/", ReadPublicAsync)
+                .AllowAnonymous()
+                .Produces<PublicCv>(StatusCodes.Status200OK, "application/json");
             app.MapGet("/manage", ReadManagedAsync).RequireAuthorization(AuthRules.Owner);
         }
 

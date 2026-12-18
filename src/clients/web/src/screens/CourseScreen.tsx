@@ -1,0 +1,57 @@
+import { Link, useParams } from "react-router";
+import { useApiClient } from "@jjdevhub/api-client/ApiProvider";
+import { isApiProblem } from "@jjdevhub/api-client/client";
+import { useReadQuery } from "@jjdevhub/api-client/query";
+import { translate } from "@jjdevhub/i18n/translate";
+import { readResult } from "../readResult";
+import { usePageLocale } from "./ReadState";
+
+export function CourseScreen() {
+  const locale = usePageLocale();
+  const { lang, slug } = useParams();
+  const localePath = lang === "en" ? "/en" : "/pl";
+  const courseSlug = slug ?? "";
+  const client = useApiClient();
+  const course = useReadQuery(["course", courseSlug, locale], async () => {
+    const result = await client.learning.GET("/learning/courses/{slug}", {
+      params: { path: { slug: courseSlug } },
+    });
+    return readResult(result);
+  });
+  const lessons = useReadQuery(["course", courseSlug, "lessons", locale], async () => {
+    const result = await client.learning.GET("/learning/courses/{slug}/lessons", {
+      params: { path: { slug: courseSlug } },
+    });
+    return readResult(result);
+  });
+  if (course.isPending || lessons.isPending) {
+    return null;
+  }
+
+  if (isNotFound(course.error) || isNotFound(lessons.error)) {
+    return <p>{translate(locale, "error.notFound")}</p>;
+  }
+
+  if (course.isError || lessons.isError || course.data === undefined || lessons.data === undefined) {
+    return <p>{translate(locale, "error.load")}</p>;
+  }
+
+  return (
+    <>
+      <h1>{course.data.title}</h1>
+      {lessons.data.length === 0 ? <p>{translate(locale, "empty.list")}</p> : (
+        <ul>
+          {lessons.data.map((lesson) => (
+            <li key={lesson.slug}>
+              <Link to={`${localePath}/courses/${courseSlug}/${lesson.slug}`}>{lesson.title}</Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+function isNotFound(error: unknown): boolean {
+  return isApiProblem(error) && error.status === 404;
+}

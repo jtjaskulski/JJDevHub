@@ -42,6 +42,8 @@ it("web_source_has_no_hex_fetch_or_react_fc", () => {
   const fetchCall = "fetch" + "(";
   const reactFc = "React" + ".FC";
   const rawHtml = "dangerouslySetInner" + "HTML";
+  let rawHtmlCount = 0;
+  let rawHtmlFile = "";
   for (const file of listFiles(webDir)) {
     if (isTestFile(file) || file.endsWith(`${path.sep}styles.css`)) {
       continue;
@@ -53,8 +55,14 @@ it("web_source_has_no_hex_fetch_or_react_fc", () => {
     }
     expect(text.includes(fetchCall), file).toBe(false);
     expect(text.includes(reactFc), file).toBe(false);
-    expect(text.includes(rawHtml), file).toBe(false);
+    const found = text.split(rawHtml).length - 1;
+    rawHtmlCount += found;
+    if (found > 0) {
+      rawHtmlFile = file;
+    }
   }
+  expect(rawHtmlCount).toBe(1);
+  expect(rawHtmlFile.endsWith(`${path.sep}TrustedHtml.tsx`)).toBe(true);
 });
 
 it("web_has_a_single_css_file", () => {

@@ -55,7 +55,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["CourseListItem"][];
+                    };
                 };
             };
         };
@@ -111,7 +113,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["CourseDetail"];
+                    };
                 };
             };
         };
@@ -139,6 +143,43 @@ export interface paths {
                 };
             };
         };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/learning/courses/{slug}/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["LessonOutline"][];
+                    };
+                };
+            };
+        };
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -199,6 +240,43 @@ export interface paths {
                 };
             };
         };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/learning/technologies/{slug}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    slug: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["TechnologyPage"];
+                    };
+                };
+            };
+        };
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -430,6 +508,25 @@ export interface components {
             courseSlug: string;
             question: string;
         };
+        CourseByTechnology: {
+            slug: string;
+            technologySlug: string;
+            title: string;
+            visibility: string;
+            /** Format: int32 */
+            lessonCount: number | string;
+        };
+        CourseDetail: {
+            slug: string;
+            technologySlug: null | string;
+            title: string;
+            visibility: string;
+        };
+        CourseListItem: {
+            slug: string;
+            title: string;
+            visibility: string;
+        };
         LessonDetail: {
             slug: string;
             courseSlug: null | string;
@@ -439,6 +536,12 @@ export interface components {
             order: number | string;
             visibility: string;
             level: null | string;
+        };
+        LessonOutline: {
+            slug: string;
+            title: string;
+            /** Format: int32 */
+            order: number | string;
         };
         PublishCategoryRequest: {
             slug: string;
@@ -481,6 +584,11 @@ export interface components {
             visibility: string;
             /** Format: int32 */
             order: number | string;
+        };
+        TechnologyPage: {
+            slug: string;
+            name: string;
+            courses: components["schemas"]["CourseByTechnology"][];
         };
     };
     responses: never;

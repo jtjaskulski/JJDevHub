@@ -16,7 +16,7 @@ export function SessionGate() {
   }, [navigate, path]);
 
   useEffect(() => {
-    void restoreSession();
+    void restoreSession().catch(() => undefined);
   }, []);
 
   return <Outlet />;

@@ -51,6 +51,16 @@ export function useProjectionQuery<T>(mutationKey: readonly unknown[], queryFn: 
   return useQuery(projectionQueryOptions(mutationKey, queryFn));
 }
 
+export function useCommandMutation<TData, TVariables>(
+  mutationKey: readonly unknown[],
+  mutationFn: (variables: TVariables) => Promise<TData>,
+) {
+  return useMutation({
+    mutationKey,
+    mutationFn,
+  });
+}
+
 export function useCreateMutation<TData, TVariables>(
   mutationKey: readonly unknown[],
   mutationFn: (variables: TVariables) => Promise<TData>,

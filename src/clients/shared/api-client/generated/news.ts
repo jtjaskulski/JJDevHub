@@ -20,7 +20,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["ArticleListItem"][];
+                    };
                 };
             };
         };
@@ -76,7 +78,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["ArticleDetail"];
+                    };
                 };
             };
         };
@@ -154,6 +158,17 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ArticleDetail: {
+            slug: string;
+            title: string;
+            html: string;
+            visibility: string;
+        };
+        ArticleListItem: {
+            slug: string;
+            title: string;
+            visibility: string;
+        };
         CreateArticleRequest: {
             slug: string;
             titlePl: string;

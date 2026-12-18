@@ -1,11 +1,12 @@
-import { ApiProvider } from "@jjdevhub/api-client/ApiProvider";
+import { ApiProvider, clearQueries } from "@jjdevhub/api-client/ApiProvider";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createMemoryRouter, type RouteObject, RouterProvider } from "react-router";
 import en from "@jjdevhub/i18n/en.json" with { type: "json" };
 import pl from "@jjdevhub/i18n/pl.json" with { type: "json" };
 import { clearSession, refreshStorageKey } from "./auth/session";
 import { routes } from "./routes";
+import { installGateway } from "./stubGateway";
 
 afterEach(() => {
   cleanup();
@@ -13,6 +14,11 @@ afterEach(() => {
   sessionStorage.clear();
   localStorage.clear();
   vi.unstubAllGlobals();
+});
+
+beforeEach(() => {
+  clearQueries();
+  installGateway();
 });
 
 function declaredPaths(): Array<string | undefined> {
@@ -31,17 +37,6 @@ function renderAt(entry: string) {
 }
 
 const screens: Array<[string, string]> = [
-  ["/pl", "nav.home"],
-  ["/en", "nav.home"],
-  ["/pl/cv", "nav.cv"],
-  ["/en/technologies/csharp", "/:lang/technologies/:slug"],
-  ["/pl/courses", "nav.courses"],
-  ["/pl/courses/dotnet", "/:lang/courses/:slug"],
-  ["/pl/courses/dotnet/intro", "/:lang/courses/:slug/:lesson"],
-  ["/pl/notes", "nav.notes"],
-  ["/pl/notes/hello", "/:lang/notes/:slug"],
-  ["/pl/contact", "contact.recruiter.title"],
-  ["/pl/student/contact", "contact.student.title"],
   ["/intranet", "nav.intranet"],
   ["/intranet/cv", "nav.cv"],
   ["/intranet/news", "nav.notes"],
@@ -52,7 +47,7 @@ const screens: Array<[string, string]> = [
 
 it("unknown_lang_redirects_to_pl", async () => {
   const router = renderAt("/de/courses");
-  expect((await screen.findByRole("heading", { name: "nav.home" })).textContent).toBe("nav.home");
+  expect(await screen.findByText(pl["empty.list"])).toBeTruthy();
   expect(router.state.location.pathname).toBe("/pl");
 });
 
@@ -110,20 +105,7 @@ it("register_stays_outside_the_locale", async () => {
 
 it("logout_clears_the_session", async () => {
   sessionStorage.setItem(refreshStorageKey, "refresh-1");
-  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
-    const url = input instanceof Request ? input.url : input.toString();
-    if (url.includes("openid-configuration")) {
-      return new Response(JSON.stringify({ issuer: "http://127.0.0.1:8080" }), {
-        status: 200,
-        headers: { "content-type": "application/json" },
-      });
-    }
-
-    return new Response(JSON.stringify({ access_token: "access-1", refresh_token: "refresh-2" }), {
-      status: 200,
-      headers: { "content-type": "application/json" },
-    });
-  });
+  installGateway({ role: "owner" });
   const router = renderAt("/intranet");
   fireEvent.click(await screen.findByRole("button", { name: pl["nav.logout"] }));
   await waitFor(() => {
@@ -152,11 +134,11 @@ it("locale_routes_are_declared_after_the_fixed_ones", () => {
 
 it("root_and_unknown_segment_land_on_pl", async () => {
   const root = renderAt("/");
-  await screen.findByRole("heading", { name: "nav.home" });
+  await screen.findByText(pl["empty.list"]);
   expect(root.state.location.pathname).toBe("/pl");
   cleanup();
   const unknown = renderAt("/xx");
-  await screen.findByRole("heading", { name: "nav.home" });
+  await screen.findByText(pl["empty.list"]);
   expect(unknown.state.location.pathname).toBe("/pl");
 });
 

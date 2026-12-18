@@ -29,6 +29,8 @@ let readAccessToken: () => string | null = () => null;
 
 let handleUnauthorized: () => void = () => undefined;
 
+let readLocale: (() => string) | null = null;
+
 export function bindAccessToken(read: () => string | null): void {
   readAccessToken = read;
 }
@@ -37,9 +39,14 @@ export function bindUnauthorized(handle: () => void): void {
   handleUnauthorized = handle;
 }
 
+export function bindLocale(read: () => string): void {
+  readLocale = read;
+}
+
 export function resetSessionBinds(): void {
   readAccessToken = () => null;
   handleUnauthorized = () => undefined;
+  readLocale = null;
 }
 
 export function createClient(baseUrl: string, locale: string) {
@@ -86,13 +93,16 @@ export function isApiProblem(error: unknown): error is ApiProblem {
 function attachAuth(client: { use: (...middleware: Middleware[]) => void }): void {
   client.use({
     onRequest({ request }) {
-      const token = readAccessToken();
-      if (token === null || token.length === 0) {
-        return request;
+      const headers = new Headers(request.headers);
+      if (readLocale !== null) {
+        headers.set("Accept-Language", resolveLocale(readLocale()));
       }
 
-      const headers = new Headers(request.headers);
-      headers.set("Authorization", `Bearer ${token}`);
+      const token = readAccessToken();
+      if (!isRecruiterInquiry(request) && token !== null && token.length > 0) {
+        headers.set("Authorization", `Bearer ${token}`);
+      }
+
       return new Request(request, { headers });
     },
     onResponse({ response }) {
@@ -103,6 +113,14 @@ function attachAuth(client: { use: (...middleware: Middleware[]) => void }): voi
       return response;
     },
   });
+}
+
+function isRecruiterInquiry(request: Request): boolean {
+  if (request.method !== "POST") {
+    return false;
+  }
+
+  return new URL(request.url).pathname === "/contact/inquiries/recruiter";
 }
 
 function readBase(): string {

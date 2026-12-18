@@ -50,6 +50,14 @@ export function readAccessToken(): string | null {
   return accessToken;
 }
 
+export function readRole(): string | null {
+  if (accessToken === null) {
+    return null;
+  }
+
+  return roleClaim(accessToken);
+}
+
 export function loginPathAfterUnauthorized(pathname: string): string {
   clearSession();
   const next = returnPath(pathname);
@@ -185,4 +193,47 @@ function emit(): void {
   for (const listener of listeners) {
     listener();
   }
+}
+
+function roleClaim(token: string): string | null {
+  const payload = token.split(".")[1];
+  if (payload === undefined || payload.length === 0) {
+    return null;
+  }
+
+  try {
+    const parsed: unknown = JSON.parse(decodeBase64Url(payload));
+    if (!isRecord(parsed)) {
+      return null;
+    }
+
+    const role = parsed.role;
+    if (role !== "student" && role !== "owner") {
+      return null;
+    }
+
+    return role;
+  } catch (error) {
+    if (error instanceof SyntaxError || error instanceof DOMException) {
+      return null;
+    }
+
+    throw error;
+  }
+}
+
+function decodeBase64Url(value: string): string {
+  const base64 = value.replaceAll("-", "+").replaceAll("_", "/");
+  const padding = (4 - (base64.length % 4)) % 4;
+  const binary = atob(`${base64}${"=".repeat(padding)}`);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index);
+  }
+
+  return new TextDecoder().decode(bytes);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
 }
