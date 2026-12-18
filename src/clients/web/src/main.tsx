@@ -1,3 +1,4 @@
+import { ApiProvider } from "@jjdevhub/api-client/ApiProvider";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
@@ -16,6 +17,8 @@ if (rootElement === null) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <RouterProvider router={createBrowserRouter(routes)} />
+    <ApiProvider>
+      <RouterProvider router={createBrowserRouter(routes)} />
+    </ApiProvider>
   </StrictMode>,
 );

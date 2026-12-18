@@ -17,6 +17,14 @@ export default defineConfig({
           include: ["shared/theme/**/*.test.ts"],
         },
       },
+      {
+        test: {
+          name: "api-client",
+          root: clientsDir,
+          environment: "node",
+          include: ["shared/api-client/**/*.test.ts"],
+        },
+      },
       path.join(clientsDir, "web/vite.config.ts"),
     ],
     coverage: {
@@ -33,6 +41,7 @@ export default defineConfig({
         "**/*.test.tsx",
         "**/*.d.ts",
         "**/*.config.ts",
+        "**/api-client/generated/**",
       ],
     },
   },

@@ -34,7 +34,9 @@ namespace Learning.Api.Endpoints
 
         public static void MapRead(IEndpointRouteBuilder endpoints)
         {
-            endpoints.MapGet("/lessons/{slug}", ReadAsync).AllowAnonymous();
+            endpoints.MapGet("/lessons/{slug}", ReadAsync)
+                .AllowAnonymous()
+                .Produces<LessonDetail>(StatusCodes.Status200OK, "application/json");
         }
 
         private static async Task<IResult> PublishAsync(
