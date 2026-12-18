@@ -201,13 +201,46 @@ if [[ ${#csprojs[@]} -gt 0 && ! -f $root/global.json ]]; then
   exit 1
 fi
 
+lock_root_for() {
+  local dir=$1
+  local current=$dir
+  while true; do
+    if [[ -f $current/pnpm-lock.yaml ]]; then
+      if [[ $current == "$dir" || -f $current/pnpm-workspace.yaml ]]; then
+        printf '%s\n' "$current"
+        return 0
+      fi
+    fi
+    if [[ $current == "$root" || $current == "/" ]]; then
+      return 1
+    fi
+    current=$(dirname -- "$current")
+  done
+}
+
+remember_audit_dir() {
+  local candidate=$1
+  local known
+  if [[ ${#audit_dirs[@]} -gt 0 ]]; then
+    for known in "${audit_dirs[@]}"; do
+      if [[ $known == "$candidate" ]]; then
+        return 0
+      fi
+    done
+  fi
+  audit_dirs+=("$candidate")
+}
+
 status=0
+audit_dirs=()
 for package_json in "${packages[@]}"; do
   dir=$(dirname -- "$package_json")
-  if [[ ! -f $dir/pnpm-lock.yaml ]]; then
+  if ! lock_root=$(lock_root_for "$dir"); then
     echo "brak pnpm-lock.yaml przy ${package_json}" >&2
     status=1
+    continue
   fi
+  remember_audit_dir "$lock_root"
 done
 if [[ $status -ne 0 ]]; then
   exit 1
@@ -228,41 +261,42 @@ if [[ ${#csprojs[@]} -gt 0 ]]; then
   fi
 fi
 
-for package_json in "${packages[@]}"; do
-  dir=$(dirname -- "$package_json")
-  if ! command -v pnpm >/dev/null 2>&1; then
-    echo "brak pnpm" >&2
-    exit 1
-  fi
-  npm_json=$(mktemp)
-  npm_err=$(mktemp)
-  tmps+=("$npm_json" "$npm_err")
-  set +e
-  (
-    cd -- "$dir"
-    pnpm audit --audit-level high --json
-  ) >"$npm_json" 2>"$npm_err"
-  npm_code=$?
-  set -e
-  if [[ $npm_code -gt 1 ]]; then
-    echo "pnpm audit nie doszedł w ${dir}" >&2
-    cat "$npm_err" >&2
-    exit 1
-  fi
-  if [[ ! -s $npm_json ]]; then
-    if [[ $npm_code -ne 0 ]]; then
-      echo "pnpm audit bez raportu w ${dir}" >&2
+if [[ ${#audit_dirs[@]} -gt 0 ]]; then
+  for dir in "${audit_dirs[@]}"; do
+    if ! command -v pnpm >/dev/null 2>&1; then
+      echo "brak pnpm" >&2
       exit 1
     fi
-    continue
-  fi
-  if ! gate_report npm "$npm_json"; then
-    status=1
-  fi
-  if [[ $npm_code -ne 0 && $report_blocking -eq 0 ]]; then
-    echo "pnpm audit zwrócił ${npm_code} bez progu w raporcie: ${dir}" >&2
-    status=1
-  fi
-done
+    npm_json=$(mktemp)
+    npm_err=$(mktemp)
+    tmps+=("$npm_json" "$npm_err")
+    set +e
+    (
+      cd -- "$dir"
+      pnpm audit --audit-level high --json
+    ) >"$npm_json" 2>"$npm_err"
+    npm_code=$?
+    set -e
+    if [[ $npm_code -gt 1 ]]; then
+      echo "pnpm audit nie doszedł w ${dir}" >&2
+      cat "$npm_err" >&2
+      exit 1
+    fi
+    if [[ ! -s $npm_json ]]; then
+      if [[ $npm_code -ne 0 ]]; then
+        echo "pnpm audit bez raportu w ${dir}" >&2
+        exit 1
+      fi
+      continue
+    fi
+    if ! gate_report npm "$npm_json"; then
+      status=1
+    fi
+    if [[ $npm_code -ne 0 && $report_blocking -eq 0 ]]; then
+      echo "pnpm audit zwrócił ${npm_code} bez progu w raporcie: ${dir}" >&2
+      status=1
+    fi
+  done
+fi
 
 exit "$status"

@@ -58,7 +58,7 @@ Wiersz dostaje datę, gdy sekcja `## Gotowe gdy` numeru jest spełniona i checki
 | [10-testy/01-integracyjne](../10-testy/01-integracyjne.md)                           |            |                                        |
 | [10-testy/02-kontraktowe](../10-testy/02-kontraktowe.md)                             | 17.12.2026 |                                        |
 | [10-testy/03-wydajnosciowe](../10-testy/03-wydajnosciowe.md)                         | 17.12.2026 |                                        |
-| [11-web/01-motyw](../11-web/01-motyw.md)                                             |            |                                        |
+| [11-web/01-motyw](../11-web/01-motyw.md)                                             | 17.12.2026 |                                        |
 | [11-web/02-szkielet](../11-web/02-szkielet.md)                                       |            |                                        |
 | [11-web/03-klient-openapi](../11-web/03-klient-openapi.md)                           |            |                                        |
 | [11-web/04-logowanie-pkce](../11-web/04-logowanie-pkce.md)                           |            |                                        |

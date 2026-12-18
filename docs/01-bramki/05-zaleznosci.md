@@ -56,7 +56,7 @@ Brak `global.json` przy obecnym `.csproj` też zwraca `1`. Inaczej restore weźm
 
 Gdy nie ma `package.json`, `no material` dla npm. Gdy jest `package.json` bez `pnpm-lock.yaml` w tym samym katalogu, kod `1`. Gdy lockfile jest, `pnpm audit --audit-level high` w katalogu web i w katalogu telefonu. `high` u npm obejmuje wysoki i krytyczny.
 
-Katalog bez `package.json` nie jest błędem. Katalog klienta z `package.json` i bez lockfile'a jest błędem.
+Katalog bez `package.json` nie jest błędem. Katalog klienta z `package.json` i bez lockfile'a jest błędem. Członek workspace pnpm korzysta z lockfile'a korzenia: `pnpm-lock.yaml` leży obok `pnpm-workspace.yaml`, a `pnpm audit` leci raz z tego korzenia.
 
 ### 3. Dependabot
 
@@ -85,7 +85,7 @@ updates:
       day: monday
 ```
 
-Katalogi npm dopisuje się w numerze, który tworzy `package.json`. Na tym numerze w pliku są `nuget` i `github-actions`. Wpisy npm dochodzą w [szkielecie webu](../11-web/02-szkielet.md) i [Expo](../12-mobile/01-szkielet-expo.md), bo Dependabot pada na katalogu, którego nie ma. Ten numer zostawia w pliku komentarz z docelowymi ścieżkami, a żywe wpisy to NuGet i akcje.
+Katalogi npm dopisuje się w numerze, który tworzy `package.json`. Na tym numerze w pliku są `nuget` i `github-actions`. Ten numer zostawia w pliku komentarz z docelowymi ścieżkami, a żywe wpisy to NuGet i akcje. Wpis `/src/clients` dochodzi w [motywie](../11-web/01-motyw.md), a komentarze `/src/clients/web` i `/src/clients/mobile` zostają do [szkieletu webu](../11-web/02-szkielet.md) i [Expo](../12-mobile/01-szkielet-expo.md).
 
 To jest jedyny przypadek, w którym komentarz w YAML jest kontraktem: mówi, którego numeru brakuje. Nie wyłącza checka.
 
