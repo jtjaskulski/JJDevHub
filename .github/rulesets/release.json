@@ -48,6 +48,9 @@
             "context": "unit-tests"
           },
           {
+            "context": "web-e2e"
+          },
+          {
             "context": "format"
           },
           {

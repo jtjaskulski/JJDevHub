@@ -506,6 +506,10 @@ coverage/
 dist/
 *.tsbuildinfo
 
+# Playwright
+playwright-report/
+blob-report/
+
 # Expo
 .expo/
 .metro/

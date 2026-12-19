@@ -45,12 +45,12 @@ export function LessonScreen() {
   return (
     <ReadState query={query}>
       {(page) => (
-        <>
+        <article>
           <h1>{page.title}</h1>
           <TrustedHtml html={page.html} />
           {complete}
           {failure}
-        </>
+        </article>
       )}
     </ReadState>
   );

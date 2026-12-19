@@ -13,7 +13,15 @@ const palette = new Set<string>(Object.values(tokens.color));
 function listFiles(dir: string): string[] {
   const files: string[] = [];
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === "node_modules" || entry.name === "dist" || entry.name === "coverage") {
+    if (
+      entry.name === "node_modules" ||
+      entry.name === "dist" ||
+      entry.name === "coverage" ||
+      entry.name === "e2e" ||
+      entry.name === "test-results" ||
+      entry.name === "playwright-report" ||
+      entry.name === "blob-report"
+    ) {
       continue;
     }
     const full = path.join(dir, entry.name);
@@ -45,7 +53,7 @@ it("web_source_has_no_hex_fetch_or_react_fc", () => {
   let rawHtmlCount = 0;
   let rawHtmlFile = "";
   for (const file of listFiles(webDir)) {
-    if (isTestFile(file) || file.endsWith(`${path.sep}styles.css`)) {
+    if (isTestFile(file) || file.endsWith(`${path.sep}styles.css`) || file.endsWith(`${path.sep}playwright.config.ts`)) {
       continue;
     }
     const text = readFileSync(file, "utf8");

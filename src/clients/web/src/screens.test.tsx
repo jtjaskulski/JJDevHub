@@ -169,6 +169,16 @@ it("lesson_shows_the_title", async () => {
   expect(screen.getByText("Akapit")).toBeTruthy();
 });
 
+it("lesson_html_sits_in_article", async () => {
+  installGateway({ routes: lessonRoute("Wstęp", "<script>alert(1)</script><p>Akapit</p>") });
+  renderAt("/pl/courses/basics/intro");
+  expect(await screen.findByRole("heading", { name: "Wstęp" })).toBeTruthy();
+  const article = document.querySelector("article");
+  expect(article).not.toBeNull();
+  expect(article?.querySelector("script")).toBeNull();
+  expect(article?.textContent).toContain("Akapit");
+});
+
 it("notes_show_the_title", async () => {
   installGateway({
     routes: (url) => {
