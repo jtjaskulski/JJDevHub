@@ -101,7 +101,7 @@ if match is None or match.group("component") != "news" or match.group("version")
 PY
 
 for name in identity news learning cv contact gateway web mobile; do
-  python3 -c 'import json,sys; data=json.load(open(sys.argv[1])); raise SystemExit(0 if data.get("version")=="0.0.0" else 1)' "$root/versions/${name}.json"
+  python3 -c 'import json,re,sys; data=json.load(open(sys.argv[1])); version=data.get("version"); raise SystemExit(0 if isinstance(version,str) and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) else 1)' "$root/versions/${name}.json"
 done
 
 python3 - "$root" <<'PY'
@@ -129,6 +129,18 @@ path = pathlib.Path(sys.argv[1])
 path.write_text('{"version":"nope"}\n', encoding="utf-8")
 PY
 expect_code 1 bash "$tags_sh" --check --root "$dir"
+
+snapshot "$dir"
+python3 - "$dir" <<'PY'
+import json, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+(root / "versions" / "news.json").write_text('{"version":"0.1.0"}\n', encoding="utf-8")
+manifest_path = root / ".release-please-manifest.json"
+manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+manifest["src/services/News"] = "0.1.0"
+manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+PY
+expect_code 0 bash "$tags_sh" --check --root "$dir"
 
 snapshot "$dir"
 rm "$dir/versions/learning.json"

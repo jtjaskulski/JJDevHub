@@ -57,7 +57,7 @@ Osiem plików: `identity`, `news`, `learning`, `cv`, `contact`, `gateway`, `web`
 
 ### 1. Pliki wersji
 
-Każdy plik to JSON z polem `version`. Start to `0.0.0`. Check `release-tags` pada, gdy plik komponentu ze słownika nie istnieje, albo gdy JSON jest zły, albo gdy wersja nie pasuje do `^[0-9]+\.[0-9]+\.[0-9]+$`.
+Każdy plik to JSON z polem `version`. Start to `0.0.0`. Po pierwszym pull requeście wydania plik ma bieżący SemVer, na przykład `0.1.0`. Check `release-tags` pada, gdy plik komponentu ze słownika nie istnieje, albo gdy JSON jest zły, albo gdy wersja nie pasuje do `^[0-9]+\.[0-9]+\.[0-9]+$`. Check nie wymaga, żeby po wydaniu wersja została `0.0.0`.
 
 ### 2. Manifest
 
@@ -78,7 +78,7 @@ Manifest mapuje ścieżki:
 
 ### 3. Job na pull requeście
 
-`release-tags` na pull requeście nie tworzy tagu. Sprawdza pliki i, gdy tytuł to `feat` albo `fix` z zakresem komponentu, sprawdza, że release-please miałby co podbić. Samo podbicie dzieje się na `main`. Na pull requeście do `develop` check jest zielony, gdy pliki są poprawne. Nie wymaga podbicia wersji w tym samym pull requeście co kod: podbiciem jest osobny pull request release-please po wejściu na `main`. Inaczej każdy numer edytowałby wersję ręcznie i manifest byłby zbędny.
+`release-tags` na pull requeście nie tworzy tagu. Sprawdza pliki i, gdy tytuł to `feat` albo `fix` z zakresem komponentu, sprawdza, że release-please miałby co podbić. Samo podbicie dzieje się na `main`. Na pull requeście do `develop` check jest zielony, gdy pliki są poprawne. Pull request release-please na `main` też ma zielony check, gdy plik wersji ma już `0.1.0` albo późniejszy SemVer zgodny z manifestem. Nie wymaga podbicia wersji w tym samym pull requeście co kod: podbiciem jest osobny pull request release-please po wejściu na `main`. Inaczej każdy numer edytowałby wersję ręcznie i manifest byłby zbędny.
 
 Gdy w tytule jest zakres komponentu, którego pliku wersji nie ma, check pada.
 
@@ -105,6 +105,7 @@ Zmiana tylko w News nie tworzy tagu `identity-v…`.
 | Arrange | Act | Assert |
 | --- | --- | --- |
 | osiem plików `0.0.0` | `release-tags` w trybie sprawdzenia | kod `0`, brak tagu |
+| `versions/news.json` równe `0.1.0` i zgodny manifest | `release-tags` w trybie sprawdzenia | kod `0` |
 | tytuł `feat(cicd): x` | skrypt tytułu wersji | kod `1`, bo `cicd` nie jest komponentem |
 | diff tylko w `src/services/News/` | manifest | kandydatem jest wyłącznie `news` |
 
@@ -118,7 +119,7 @@ python3 -c "import json,pathlib; [json.load(open(p)) for p in pathlib.Path('vers
 actionlint .github/workflows/versions.yml
 ```
 
-Każdy plik ma `version` równe `0.0.0`.
+Na starcie numeru każdy plik ma `version` równe `0.0.0`. Po wydaniu plik ma bieżący SemVer. Check `release-tags` pilnuje wzorca wersji, nie tego, że numer został `0.0.0`.
 
 ## Umiesz wyjaśnić
 
