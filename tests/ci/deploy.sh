@@ -172,6 +172,12 @@ for permission in ("contents: read", "packages: read", "id-token: write", "attes
         die(f"deploy nie ma uprawnienia {permission}")
 if "packages: write" in deploy.split("permissions:", 1)[1].split("env:", 1)[0]:
     die("deploy ma zapis pakietów")
+if "/packages/container/" not in workflow:
+    die("brak GET pakietu")
+if "/visibility" in workflow:
+    die("workflow ustawia widoczność")
+if "visibility=public" in workflow:
+    die("workflow ustawia visibility=public")
 
 if "uses: ./.github/workflows/deploy.yml" not in versions:
     die("versions.yml nie woła deployu")
