@@ -1,5 +1,5 @@
 {
-  "src/services/Identity": "0.0.0",
+  "src/services/Identity": "0.1.0",
   "src/services/News": "0.0.0",
   "src/services/Learning": "0.0.0",
   "src/services/Cv": "0.0.0",
