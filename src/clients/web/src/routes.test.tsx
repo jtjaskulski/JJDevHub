@@ -37,13 +37,18 @@ function renderAt(entry: string) {
 }
 
 const screens: Array<[string, string]> = [
-  ["/intranet", "nav.intranet"],
-  ["/intranet/cv", "nav.cv"],
-  ["/intranet/news", "nav.notes"],
-  ["/intranet/courses", "nav.courses"],
-  ["/intranet/contact/students", "inbox.students.title"],
-  ["/intranet/contact/recruiters", "inbox.recruiters.title"],
+  ["/intranet", pl["nav.intranet"]],
+  ["/intranet/cv", pl["nav.cv"]],
+  ["/intranet/news", pl["nav.notes"]],
+  ["/intranet/courses", pl["nav.courses"]],
+  ["/intranet/contact/students", pl["inbox.students.title"]],
+  ["/intranet/contact/recruiters", pl["inbox.recruiters.title"]],
 ];
+
+function signInOwner() {
+  sessionStorage.setItem(refreshStorageKey, "refresh-1");
+  installGateway({ role: "owner" });
+}
 
 it("unknown_lang_redirects_to_pl", async () => {
   const router = renderAt("/de/courses");
@@ -84,9 +89,11 @@ it("lang_switch_is_absent_off_the_public_page", async () => {
   expect(screen.queryByRole("button", { name: pl["lang.pl"] })).toBeNull();
   expect(login.state.location.pathname).toBe("/login");
   cleanup();
+  signInOwner();
   const intranet = renderAt("/intranet");
-  await screen.findByRole("heading", { name: "nav.intranet" });
-  expect(screen.queryByRole("button")).toBeNull();
+  await screen.findByRole("heading", { name: pl["nav.intranet"] });
+  expect(screen.queryByRole("button", { name: en["lang.en"] })).toBeNull();
+  expect(screen.queryByRole("button", { name: pl["lang.pl"] })).toBeNull();
   expect(intranet.state.location.pathname).toBe("/intranet");
 });
 
@@ -116,8 +123,9 @@ it("logout_clears_the_session", async () => {
 });
 
 it("intranet_stays_outside_the_locale", async () => {
+  signInOwner();
   const router = renderAt("/intranet");
-  expect((await screen.findByRole("heading", { name: "nav.intranet" })).textContent).toBe("nav.intranet");
+  expect((await screen.findByRole("heading", { name: pl["nav.intranet"] })).textContent).toBe(pl["nav.intranet"]);
   expect(router.state.location.pathname).toBe("/intranet");
 });
 
@@ -147,12 +155,14 @@ it("unknown_tail_stays_on_the_locale", async () => {
   expect((await screen.findByRole("heading", { name: "error.notFound" })).textContent).toBe("error.notFound");
   expect(english.state.location.pathname).toBe("/en/missing");
   cleanup();
+  signInOwner();
   const intranet = renderAt("/intranet/missing");
   expect((await screen.findByRole("heading", { name: "error.notFound" })).textContent).toBe("error.notFound");
   expect(intranet.state.location.pathname).toBe("/intranet/missing");
 });
 
 it("dictionary_routes_render_the_shell", async () => {
+  signInOwner();
   for (const [entry, title] of screens) {
     cleanup();
     const router = renderAt(entry);

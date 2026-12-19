@@ -134,7 +134,8 @@ namespace News.Api.Endpoints
                 slug,
                 ActorScope.Of(actor),
                 RequestLanguage.Read(httpContext.Request.Headers.AcceptLanguage.ToString()),
-                cancellationToken);
+                cancellationToken,
+                actor.IsOwner);
             if (article is null)
             {
                 return ProblemResults.From(httpContext, new ResultError(ResultErrorKind.NotFound, "news.article.not_found"));

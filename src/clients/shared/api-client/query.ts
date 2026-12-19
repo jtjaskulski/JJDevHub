@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { isApiProblem } from "./client";
 
@@ -73,4 +74,11 @@ export function useCreateMutation<TData, TVariables>(
       await queryClient.invalidateQueries({ queryKey: [...mutationKey, "projection"] });
     },
   });
+}
+
+export function useInvalidateKey() {
+  const queryClient = useQueryClient();
+  return useCallback((queryKey: readonly unknown[]) => {
+    void queryClient.invalidateQueries({ queryKey: [...queryKey] });
+  }, [queryClient]);
 }

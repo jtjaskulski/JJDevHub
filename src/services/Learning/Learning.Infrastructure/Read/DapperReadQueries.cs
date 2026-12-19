@@ -122,7 +122,8 @@ namespace Learning.Infrastructure.Read
             string slug,
             VisibilityScope scope,
             ContentLanguage language,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            bool includeSource = false)
         {
             CourseDetailRow? row = await FindAsync<CourseDetailRow>(CourseSql, slug, scope, cancellationToken);
             if (row is null)
@@ -134,7 +135,9 @@ namespace Learning.Infrastructure.Read
                 row.Slug,
                 row.TechnologySlug,
                 Text(row.TitlePl, row.TitleEn, language),
-                row.Visibility);
+                row.Visibility,
+                includeSource ? row.TitlePl ?? "" : null,
+                includeSource ? row.TitleEn ?? "" : null);
             return (detail, row.Version);
         }
 
@@ -142,7 +145,8 @@ namespace Learning.Infrastructure.Read
             string slug,
             VisibilityScope scope,
             ContentLanguage language,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            bool includeSource = false)
         {
             LessonRow? row = await FindAsync<LessonRow>(LessonSql, slug, scope, cancellationToken);
             if (row is null)
@@ -158,7 +162,11 @@ namespace Learning.Infrastructure.Read
                 LessonHtml.Render(markdown),
                 row.SortOrder,
                 row.Visibility,
-                row.Level);
+                row.Level,
+                includeSource ? row.TitlePl ?? "" : null,
+                includeSource ? row.TitleEn ?? "" : null,
+                includeSource ? row.BodyPl ?? "" : null,
+                includeSource ? row.BodyEn ?? "" : null);
             return (detail, row.Version);
         }
 

@@ -149,7 +149,8 @@ namespace Learning.Api.Endpoints
                 slug,
                 ActorScope.Of(actor),
                 RequestLanguage.Read(httpContext.Request.Headers.AcceptLanguage.ToString()),
-                cancellationToken);
+                cancellationToken,
+                actor.IsOwner);
             if (lesson is null)
             {
                 return ProblemResults.From(httpContext, new ResultError(ResultErrorKind.NotFound, "learning.lesson.not_found"));

@@ -56,7 +56,8 @@ namespace News.Infrastructure.Read
             string slug,
             VisibilityScope scope,
             ContentLanguage language,
-            CancellationToken cancellationToken)
+            CancellationToken cancellationToken,
+            bool includeSource = false)
         {
             string[] visibilities = VisibilityScopeValues.Of(scope);
             await using NpgsqlConnection connection = await dataSource.OpenConnectionAsync(cancellationToken);
@@ -72,7 +73,11 @@ namespace News.Infrastructure.Read
                 row.Slug,
                 Text(row.TitlePl, row.TitleEn, language),
                 MarkdownHtml.Render(markdown),
-                row.Visibility);
+                row.Visibility,
+                includeSource ? row.TitlePl ?? "" : null,
+                includeSource ? row.TitleEn ?? "" : null,
+                includeSource ? row.BodyPl ?? "" : null,
+                includeSource ? row.BodyEn ?? "" : null);
             return (detail, row.Version);
         }
 

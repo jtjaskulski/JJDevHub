@@ -158,7 +158,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["StudentInquiryItem"][];
+                    };
                 };
             };
         };
@@ -193,7 +195,9 @@ export interface paths {
                     headers: {
                         [name: string]: unknown;
                     };
-                    content?: never;
+                    content: {
+                        "application/json": components["schemas"]["RecruiterInquiryItem"][];
+                    };
                 };
             };
         };
@@ -257,6 +261,25 @@ export interface components {
         StudentInquiryBody: {
             message?: null | string;
             topic?: null | string;
+        };
+        StudentInquiryItem: {
+            /** Format: uuid */
+            id: string;
+            studentId: string;
+            email: string;
+            topic: null | string;
+            message: string;
+            /** Format: date-time */
+            occurredAt: string;
+        };
+        RecruiterInquiryItem: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            email: string;
+            message: string;
+            /** Format: date-time */
+            occurredAt: string;
         };
     };
     responses: never;

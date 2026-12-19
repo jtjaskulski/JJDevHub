@@ -2,9 +2,11 @@ import { vi } from "vitest";
 
 export type Captured = {
   url: string;
+  search: string;
   method: string;
   authorization: string | null;
   idempotencyKey: string | null;
+  ifMatch: string | null;
   language: string | null;
   body: string;
 };
@@ -28,9 +30,11 @@ export function installGateway(options?: { role?: string | null; routes?: RouteH
     const body = request.method === "GET" || request.method === "HEAD" ? "" : await request.clone().text();
     calls.push({
       url: url.pathname,
+      search: url.search,
       method: request.method,
       authorization: request.headers.get("Authorization"),
       idempotencyKey: request.headers.get("Idempotency-Key"),
+      ifMatch: request.headers.get("If-Match"),
       language: request.headers.get("Accept-Language"),
       body,
     });

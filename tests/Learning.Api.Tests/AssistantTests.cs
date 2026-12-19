@@ -690,22 +690,24 @@ namespace Learning.Api.Tests
                 string slug,
                 VisibilityScope scope,
                 ContentLanguage language,
-                CancellationToken cancellationToken)
+                CancellationToken cancellationToken,
+                bool includeSource = false)
             {
                 Reads++;
-                return inner.FindCourseAsync(slug, scope, language, cancellationToken);
+                return inner.FindCourseAsync(slug, scope, language, cancellationToken, includeSource);
             }
 
             public Task<(LessonDetail Detail, int Version)?> FindLessonAsync(
                 string slug,
                 VisibilityScope scope,
                 ContentLanguage language,
-                CancellationToken cancellationToken)
+                CancellationToken cancellationToken,
+                bool includeSource = false)
             {
                 Reads++;
                 LessonReads++;
                 LessonSlugs.Add(slug);
-                return inner.FindLessonAsync(slug, scope, language, cancellationToken);
+                return inner.FindLessonAsync(slug, scope, language, cancellationToken, includeSource);
             }
 
             public Task<IReadOnlyList<LessonOutline>> ListLessonOutlinesAsync(

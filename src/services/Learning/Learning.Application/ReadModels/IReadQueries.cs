@@ -11,13 +11,15 @@ namespace Learning.Application.ReadModels
             string slug,
             VisibilityScope scope,
             ContentLanguage language,
-            CancellationToken cancellationToken);
+            CancellationToken cancellationToken,
+            bool includeSource = false);
 
         Task<(LessonDetail Detail, int Version)?> FindLessonAsync(
             string slug,
             VisibilityScope scope,
             ContentLanguage language,
-            CancellationToken cancellationToken);
+            CancellationToken cancellationToken,
+            bool includeSource = false);
 
         Task<IReadOnlyList<LessonOutline>> ListLessonOutlinesAsync(
             string courseSlug,
