@@ -206,23 +206,24 @@ jobs:
           name="${IMAGE_NAME}"
           kind=$(gh api "users/${OWNER}" --jq .type)
           if [[ $kind == Organization ]]; then
-            path="/orgs/${OWNER}/packages/container/${name}/visibility"
+            path="/orgs/${OWNER}/packages/container/${name}"
           elif [[ $kind == User ]]; then
-            path="/user/packages/container/${name}/visibility"
+            path="/users/${OWNER}/packages/container/${name}"
           else
             echo "nieznany właściciel pakietu" >&2
             exit 1
           fi
           ok=0
           for _ in 1 2 3 4 5 6; do
-            if gh api --method PUT -H "Accept: application/vnd.github+json" "$path" -f visibility=public; then
+            visibility=$(gh api -H "Accept: application/vnd.github+json" "$path" --jq .visibility || true)
+            if [[ $visibility == public ]]; then
               ok=1
               break
             fi
             sleep 5
           done
           if [[ $ok -ne 1 ]]; then
-            echo "nie da się ustawić widoczności obrazu" >&2
+            echo "pakiet ${name} nie jest publiczny" >&2
             exit 1
           fi
 
