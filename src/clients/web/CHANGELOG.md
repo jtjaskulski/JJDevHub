@@ -1,0 +1,24 @@
+# Changelog
+
+## 0.1.0 (2026-12-19)
+
+
+### Features
+
+* **web:** add owner intranet with if-match ([ee17fc0](https://github.com/jtjaskulski/JJDevHub/commit/ee17fc0194201d0458df99ebcf0a906b2ecca73e))
+* **web:** add owner intranet with if-match ([c4d246f](https://github.com/jtjaskulski/JJDevHub/commit/c4d246f3df8eac3d89837d00a5f3875318b94f32))
+* **web:** add the locale route shell ([174697a](https://github.com/jtjaskulski/JJDevHub/commit/174697ab66ab9fb028834f09989a4e76ccdb72ed))
+* **web:** add the locale route shell ([5625577](https://github.com/jtjaskulski/JJDevHub/commit/56255778cdf3fa3072b5867f3d26ec38a51f238a))
+* **web:** add the typed gateway client ([b18e98e](https://github.com/jtjaskulski/JJDevHub/commit/b18e98ec6b9a9b21b4a3fb223f9f5dcb9feaf145))
+* **web:** add the typed gateway client ([5e042c0](https://github.com/jtjaskulski/JJDevHub/commit/5e042c0c94f0b2158d064d58000d0259179cce0f))
+* **web:** cover the public lesson in playwright ([34f8764](https://github.com/jtjaskulski/JJDevHub/commit/34f8764ea4c0cd9848d5e7f03d8383cdbf0aa960))
+* **web:** cover the public lesson in playwright ([ea1ce7e](https://github.com/jtjaskulski/JJDevHub/commit/ea1ce7eb0a8becdcfea07d765b1819afdd3b28c4))
+* **web:** show public screens ([bb0e344](https://github.com/jtjaskulski/JJDevHub/commit/bb0e34406cfea52133d8d09fc51a82519a5a178e))
+* **web:** show public screens ([055d983](https://github.com/jtjaskulski/JJDevHub/commit/055d983eae7f396bb8480be456bd9b0a08a1b1a7))
+* **web:** sign in with authorization code PKCE ([05fa034](https://github.com/jtjaskulski/JJDevHub/commit/05fa0342df070f173ec6c142960ff0e77b4b37d2))
+* **web:** sign in with authorization code PKCE ([3a9dcfa](https://github.com/jtjaskulski/JJDevHub/commit/3a9dcfa900d1df196bdc089efb71bd89aefe1250))
+
+
+### Bug Fixes
+
+* **web:** corrected viteconfig ([0b1e6be](https://github.com/jtjaskulski/JJDevHub/commit/0b1e6bedf8ac10672d46e3c85bf829309578837e))
