@@ -35,7 +35,7 @@ Każdy numer, który dokłada kod, dokłada test. Test jednostkowy nie podnosi k
 Filtr lokalny bez kontenerów i bez obciążenia:
 
 ```text
-dotnet test --filter "Category!=Integration&Category!=Performance"
+dotnet test --filter "Category!=Integration&Category!=Performance&Category!=Contract"
 ```
 
 ## Wersja i deploy

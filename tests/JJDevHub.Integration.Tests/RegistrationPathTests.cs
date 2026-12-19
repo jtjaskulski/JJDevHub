@@ -1,3 +1,5 @@
+extern alias identity;
+
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -34,6 +36,7 @@ using LearningReader = Learning.Infrastructure.Adapters.PostgresOutboxReader;
 
 namespace JJDevHub.Integration.Tests
 {
+    [Collection(nameof(IntegrationCollection))]
     public sealed class RegistrationPathTests(KafkaBroker broker) : IClassFixture<KafkaBroker>
     {
         [Fact]
@@ -194,7 +197,7 @@ namespace JJDevHub.Integration.Tests
             return builder.ConnectionString;
         }
 
-        private sealed class RegistrationFactory(string connectionString) : WebApplicationFactory<Program>
+        private sealed class RegistrationFactory(string connectionString) : WebApplicationFactory<identity::Program>
         {
             protected override void ConfigureWebHost(IWebHostBuilder builder)
             {

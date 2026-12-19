@@ -1,5 +1,6 @@
 using JJDevHub.Gateway.Auth;
 using JJDevHub.Gateway.Security;
+using JJDevHub.Gateway.Stream;
 using JJDevHub.Gateway.Versions;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,11 +23,24 @@ builder.Services
     .RemoveAllResilienceHandlers();
 #pragma warning restore EXTEXP0001
 
+if (builder.Environment.IsDevelopment())
+{
+    builder.Services.AddOpenApi();
+}
+
 var app = builder.Build();
 
-GatewayHardening.Use(app);
+GatewayHardening.UseTransport(app);
+GatewayAuth.UseAuthentication(app);
+GatewayHardening.UseLimiter(app);
 app.MapDefaultEndpoints();
-GatewayAuth.Use(app);
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi().AllowAnonymous();
+}
+
+GatewayAuth.UseAuthorization(app);
+InquiryStreamForwarding.Use(app);
 
 app.MapGet("/version", (IConfiguration configuration) =>
 {
@@ -42,7 +56,7 @@ app.MapGet("/versions", async (
     HttpClient httpClient = httpClientFactory.CreateClient(VersionReport.HttpClientName);
     VersionReport report = await VersionReport.CollectAsync(httpClient, configuration, cancellationToken);
     return Results.Ok(report);
-}).AllowAnonymous();
+}).AllowAnonymous().Produces<VersionReport>(StatusCodes.Status200OK, "application/json");
 
 app.MapReverseProxy().AllowAnonymous();
 

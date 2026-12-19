@@ -1,0 +1,8 @@
+{
+  "name": "@jjdevhub/theme",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./tokens.ts"
+  }
+}

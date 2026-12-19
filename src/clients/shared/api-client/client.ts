@@ -1,0 +1,153 @@
+import { resolveLocale } from "@jjdevhub/i18n/locale";
+import createOpenApiClient from "openapi-fetch";
+import type { Middleware } from "openapi-fetch";
+import type * as contact from "./generated/contact";
+import type * as cv from "./generated/cv";
+import type * as gateway from "./generated/gateway";
+import type * as identity from "./generated/identity";
+import type * as learning from "./generated/learning";
+import type * as news from "./generated/news";
+
+const developmentBase = "http://127.0.0.1:8080";
+
+export type ApiProblem = {
+  type: string;
+  title: string;
+  status: number;
+};
+
+export function gatewayBase(): string {
+  const configured = readBase();
+  if (configured.length > 0) {
+    return configured.replace(/\/$/, "");
+  }
+
+  return developmentBase;
+}
+
+let readAccessToken: () => string | null = () => null;
+
+let handleUnauthorized: () => void = () => undefined;
+
+let readLocale: (() => string) | null = null;
+
+export function bindAccessToken(read: () => string | null): void {
+  readAccessToken = read;
+}
+
+export function bindUnauthorized(handle: () => void): void {
+  handleUnauthorized = handle;
+}
+
+export function bindLocale(read: () => string): void {
+  readLocale = read;
+}
+
+export function resetSessionBinds(): void {
+  readAccessToken = () => null;
+  handleUnauthorized = () => undefined;
+  readLocale = null;
+}
+
+export function createClient(baseUrl: string, locale: string) {
+  const headers = { "Accept-Language": resolveLocale(locale) };
+  const fetchRequest: typeof globalThis.fetch = (input, init) => globalThis.fetch(input, init);
+  const clients = {
+    gateway: createOpenApiClient<gateway.paths>({ baseUrl, headers, fetch: fetchRequest }),
+    learning: createOpenApiClient<learning.paths>({ baseUrl, headers, fetch: fetchRequest }),
+    news: createOpenApiClient<news.paths>({ baseUrl, headers, fetch: fetchRequest }),
+    cv: createOpenApiClient<cv.paths>({ baseUrl, headers, fetch: fetchRequest }),
+    contact: createOpenApiClient<contact.paths>({ baseUrl, headers, fetch: fetchRequest }),
+    identity: createOpenApiClient<identity.paths>({ baseUrl, headers, fetch: fetchRequest }),
+  };
+  for (const client of Object.values(clients)) {
+    attachAuth(client);
+  }
+
+  return clients;
+}
+
+export function problemFromBody(body: unknown, status: number): ApiProblem {
+  const record = isRecord(body) ? body : {};
+  const type = record.type;
+  const title = record.title;
+  return {
+    type: typeof type === "string" && type.length > 0 ? type : "about:blank",
+    title: typeof title === "string" ? title : "",
+    status,
+  };
+}
+
+export async function problemFrom(response: Response): Promise<ApiProblem> {
+  return problemFromBody(await readJson(response), response.status);
+}
+
+export function isApiProblem(error: unknown): error is ApiProblem {
+  if (!isRecord(error)) {
+    return false;
+  }
+
+  return typeof error.type === "string" && typeof error.title === "string" && typeof error.status === "number";
+}
+
+function attachAuth(client: { use: (...middleware: Middleware[]) => void }): void {
+  client.use({
+    onRequest({ request }) {
+      const headers = new Headers(request.headers);
+      if (readLocale !== null) {
+        headers.set("Accept-Language", resolveLocale(readLocale()));
+      }
+
+      const token = readAccessToken();
+      if (!isRecruiterInquiry(request) && token !== null && token.length > 0) {
+        headers.set("Authorization", `Bearer ${token}`);
+      }
+
+      return new Request(request, { headers });
+    },
+    onResponse({ response }) {
+      if (response.status === 401) {
+        handleUnauthorized();
+      }
+
+      return response;
+    },
+  });
+}
+
+function isRecruiterInquiry(request: Request): boolean {
+  if (request.method !== "POST") {
+    return false;
+  }
+
+  return new URL(request.url).pathname === "/contact/inquiries/recruiter";
+}
+
+function readBase(): string {
+  if (typeof import.meta.env === "undefined") {
+    return "";
+  }
+
+  const configured = import.meta.env.VITE_API_BASE;
+  if (typeof configured !== "string") {
+    return "";
+  }
+
+  return configured.trim();
+}
+
+async function readJson(response: Response): Promise<unknown> {
+  try {
+    return await response.json();
+  } catch (error) {
+    if (error instanceof SyntaxError) {
+      return null;
+    }
+
+    throw error;
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}

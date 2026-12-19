@@ -1,13 +1,24 @@
+using System.ClientModel;
+
 using Learning.Api;
+using Learning.Api.Assistant;
 using Learning.Api.Auth;
 using Learning.Api.Endpoints;
+using Learning.Api.GraphQL;
 using Learning.Application;
 using Learning.Application.Ports;
 using Learning.Infrastructure.Messaging;
 using Learning.Infrastructure.Persistence;
 using Learning.Infrastructure.Read;
+using Learning.Infrastructure.Telemetry;
 
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.AI;
+
+using OpenAI;
+using OpenAI.Chat;
+
+using OpenTelemetry.Trace;
 
 using Scalar.AspNetCore;
 
@@ -41,6 +52,8 @@ if (app.Environment.IsDevelopment())
 
 LearningEndpoints.Map(app);
 AuditEndpoints.Map(app);
+LearningGraphQl.Map(app);
+AssistantEndpoint.Map(app);
 await app.RunAsync();
 
 static bool IsMigrate(string[] args)
@@ -92,10 +105,34 @@ static void AddLearning(WebApplicationBuilder builder)
     }
 
     LearningAuth.Add(builder);
+    LearningGraphQl.Add(builder);
+    AddAssistant(builder);
+    builder.Services.AddOpenTelemetry()
+        .WithTracing(tracing => tracing.AddSource(LearningTelemetry.Name));
     if (builder.Environment.IsDevelopment())
     {
         builder.Services.AddOpenApi();
     }
+}
+
+static void AddAssistant(WebApplicationBuilder builder)
+{
+    string? endpoint = builder.Configuration["ASSISTANT_ENDPOINT"];
+    string? model = builder.Configuration["ASSISTANT_MODEL"];
+    string? apiKey = builder.Configuration["ASSISTANT_API_KEY"];
+    if (string.IsNullOrWhiteSpace(endpoint)
+        || string.IsNullOrWhiteSpace(model)
+        || string.IsNullOrWhiteSpace(apiKey)
+        || !Uri.TryCreate(endpoint, UriKind.Absolute, out Uri? created)
+        || created is null)
+    {
+        return;
+    }
+
+    Uri address = created;
+    builder.Services.AddChatClient(_ =>
+        new ChatClient(model, new ApiKeyCredential(apiKey), new OpenAIClientOptions { Endpoint = address })
+            .AsIChatClient());
 }
 
 static bool MigrateOnStartup(IConfiguration configuration)

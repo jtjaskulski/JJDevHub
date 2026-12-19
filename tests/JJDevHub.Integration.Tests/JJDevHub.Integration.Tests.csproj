@@ -7,6 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.Testing" />
     <PackageReference Include="Confluent.Kafka" />
     <PackageReference Include="EFCore.NamingConventions" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
@@ -28,11 +29,16 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\services\Identity\Identity.Api\Identity.Api.csproj" />
+    <ProjectReference Include="..\..\src\services\Identity\Identity.Api\Identity.Api.csproj" Aliases="identity" />
     <ProjectReference Include="..\..\src\services\Identity\Identity.Application\Identity.Application.csproj" />
     <ProjectReference Include="..\..\src\services\Identity\Identity.Infrastructure\Identity.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\apphost\JJDevHub.AppHost\JJDevHub.AppHost.csproj">
+      <IsAspireProjectResource>false</IsAspireProjectResource>
+    </ProjectReference>
+    <ProjectReference Include="..\..\src\services\Learning\Learning.Api\Learning.Api.csproj" Aliases="learning" />
     <ProjectReference Include="..\..\src\services\Learning\Learning.Application\Learning.Application.csproj" />
     <ProjectReference Include="..\..\src\services\Learning\Learning.Infrastructure\Learning.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\services\Learning\Learning.Projector\Learning.Projector.csproj" />
     <ProjectReference Include="..\..\src\services\Learning\Learning.Relay\Learning.Relay.csproj" />
     <ProjectReference Include="..\JJDevHub.Testing\JJDevHub.Testing.csproj" />
   </ItemGroup>

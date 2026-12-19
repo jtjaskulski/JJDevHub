@@ -42,6 +42,16 @@ string identityDockerfile = Required(builder.Configuration, "Identity:Dockerfile
 string identityProject = Required(builder.Configuration, "Identity:Project");
 string identityAssembly = Required(builder.Configuration, "Identity:Assembly");
 string identityBaseImage = Required(builder.Configuration, "Identity:BaseImage");
+string newsName = Required(builder.Configuration, "News:Name");
+string newsRelayName = Required(builder.Configuration, "News:RelayName");
+string newsProjectorName = Required(builder.Configuration, "News:ProjectorName");
+string cvName = Required(builder.Configuration, "Cv:Name");
+string cvRelayName = Required(builder.Configuration, "Cv:RelayName");
+string cvProjectorName = Required(builder.Configuration, "Cv:ProjectorName");
+string contactName = Required(builder.Configuration, "Contact:Name");
+string contactRelayName = Required(builder.Configuration, "Contact:RelayName");
+string contactProjectorName = Required(builder.Configuration, "Contact:ProjectorName");
+string contactPushName = Required(builder.Configuration, "Contact:PushName");
 int gatewayPort = RequiredPort(builder.Configuration, "Gateway:Port");
 string gatewayHost = Required(builder.Configuration, "Gateway:Host");
 string telemetryName = Required(builder.Configuration, "Telemetry:Name");
@@ -89,11 +99,28 @@ IResourceBuilder<PostgresServerResource> postgres = builder.AddPostgres("postgre
 IResourceBuilder<ParameterResource> learningWritePassword = DatabasePassword(builder, "learning_write");
 IResourceBuilder<ParameterResource> learningReadPassword = DatabasePassword(builder, "learning_read");
 IResourceBuilder<ParameterResource> identityWritePassword = DatabasePassword(builder, "identity_write");
+IResourceBuilder<ParameterResource> newsWritePassword = DatabasePassword(builder, "news_write");
+IResourceBuilder<ParameterResource> newsReadPassword = DatabasePassword(builder, "news_read");
+IResourceBuilder<ParameterResource> cvWritePassword = DatabasePassword(builder, "cv_write");
+IResourceBuilder<ParameterResource> cvReadPassword = DatabasePassword(builder, "cv_read");
+IResourceBuilder<ParameterResource> contactWritePassword = DatabasePassword(builder, "contact_write");
+IResourceBuilder<ParameterResource> contactReadPassword = DatabasePassword(builder, "contact_read");
 foreach (string databaseName in DatabaseNames())
 {
     postgres = postgres.WithEnvironment(
         PasswordEnvironment(databaseName),
-        PasswordFor(builder, databaseName, learningWritePassword, learningReadPassword, identityWritePassword));
+        PasswordFor(
+            builder,
+            databaseName,
+            learningWritePassword,
+            learningReadPassword,
+            identityWritePassword,
+            newsWritePassword,
+            newsReadPassword,
+            cvWritePassword,
+            cvReadPassword,
+            contactWritePassword,
+            contactReadPassword));
 }
 
 postgres.PublishAsDockerComposeService((_, service) => BindPostgres(service));
@@ -141,6 +168,30 @@ IResourceBuilder<IResourceWithConnectionString> identityWrite = builder.AddConne
     "identity-write",
     ReferenceExpression.Create(
         $"Host={postgres.Resource.Host};Port={postgres.Resource.Port};Username=identity_write_owner;Password={identityWritePassword};Database=identity_write"));
+IResourceBuilder<IResourceWithConnectionString> newsWrite = builder.AddConnectionString(
+    "news-write",
+    ReferenceExpression.Create(
+        $"Host={postgres.Resource.Host};Port={postgres.Resource.Port};Username=news_write_owner;Password={newsWritePassword};Database=news_write"));
+IResourceBuilder<IResourceWithConnectionString> newsRead = builder.AddConnectionString(
+    "news-read",
+    ReferenceExpression.Create(
+        $"Host={postgres.Resource.Host};Port={postgres.Resource.Port};Username=news_read_owner;Password={newsReadPassword};Database=news_read"));
+IResourceBuilder<IResourceWithConnectionString> cvWrite = builder.AddConnectionString(
+    "cv-write",
+    ReferenceExpression.Create(
+        $"Host={postgres.Resource.Host};Port={postgres.Resource.Port};Username=cv_write_owner;Password={cvWritePassword};Database=cv_write"));
+IResourceBuilder<IResourceWithConnectionString> cvRead = builder.AddConnectionString(
+    "cv-read",
+    ReferenceExpression.Create(
+        $"Host={postgres.Resource.Host};Port={postgres.Resource.Port};Username=cv_read_owner;Password={cvReadPassword};Database=cv_read"));
+IResourceBuilder<IResourceWithConnectionString> contactWrite = builder.AddConnectionString(
+    "contact-write",
+    ReferenceExpression.Create(
+        $"Host={postgres.Resource.Host};Port={postgres.Resource.Port};Username=contact_write_owner;Password={contactWritePassword};Database=contact_write"));
+IResourceBuilder<IResourceWithConnectionString> contactRead = builder.AddConnectionString(
+    "contact-read",
+    ReferenceExpression.Create(
+        $"Host={postgres.Resource.Host};Port={postgres.Resource.Port};Username=contact_read_owner;Password={contactReadPassword};Database=contact_read"));
 
 IResourceBuilder<ProjectResource> learningApi = builder.AddProject<Projects.Learning_Api>(learningName)
     .WithReference(learningWrite)
@@ -196,6 +247,85 @@ builder.AddProject<Projects.Identity_Relay>("identity-relay")
     .WaitFor(kafka)
     .WaitForCompletion(kafkaInit);
 
+IResourceBuilder<ProjectResource> newsApi = builder.AddProject<Projects.News_Api>(newsName)
+    .WithReference(newsWrite)
+    .WithReference(newsRead)
+    .WithEnvironment("SERVICE_VERSION", serviceVersion)
+    .WithEnvironment("OTEL_SERVICE_NAME", newsName)
+    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
+    .WaitFor(postgres)
+    .WaitFor(kafka)
+    .WaitForCompletion(kafkaInit);
+
+builder.AddProject<Projects.News_Relay>(newsRelayName)
+    .WithReference(newsWrite)
+    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
+    .WithEnvironment("Relay__PollIntervalMs", "500")
+    .WaitFor(postgres)
+    .WaitFor(kafka)
+    .WaitForCompletion(kafkaInit);
+
+builder.AddProject<Projects.News_Projector>(newsProjectorName)
+    .WithReference(newsRead)
+    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
+    .WaitFor(postgres)
+    .WaitFor(kafka)
+    .WaitForCompletion(kafkaInit);
+
+IResourceBuilder<ProjectResource> cvApi = builder.AddProject<Projects.Cv_Api>(cvName)
+    .WithReference(cvWrite)
+    .WithReference(cvRead)
+    .WithEnvironment("SERVICE_VERSION", serviceVersion)
+    .WithEnvironment("OTEL_SERVICE_NAME", cvName)
+    .WaitFor(postgres);
+
+builder.AddProject<Projects.Cv_Relay>(cvRelayName)
+    .WithReference(cvWrite)
+    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
+    .WaitFor(postgres)
+    .WaitFor(kafka)
+    .WaitForCompletion(kafkaInit);
+
+builder.AddProject<Projects.Cv_Projector>(cvProjectorName)
+    .WithReference(cvRead)
+    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
+    .WaitFor(postgres)
+    .WaitFor(kafka)
+    .WaitForCompletion(kafkaInit);
+
+IResourceBuilder<ProjectResource> contactApi = builder.AddProject<Projects.Contact_Api>(contactName)
+    .WithReference(contactWrite)
+    .WithReference(contactRead)
+    .WithEnvironment("SERVICE_VERSION", serviceVersion)
+    .WithEnvironment("OTEL_SERVICE_NAME", contactName)
+    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
+    .WaitFor(postgres)
+    .WaitFor(kafka)
+    .WaitForCompletion(kafkaInit);
+
+builder.AddProject<Projects.Contact_Relay>(contactRelayName)
+    .WithReference(contactWrite)
+    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
+    .WithEnvironment("Relay__PollIntervalMs", "500")
+    .WaitFor(postgres)
+    .WaitFor(kafka)
+    .WaitForCompletion(kafkaInit);
+
+builder.AddProject<Projects.Contact_Projector>(contactProjectorName)
+    .WithReference(contactRead)
+    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
+    .WaitFor(postgres)
+    .WaitFor(kafka)
+    .WaitForCompletion(kafkaInit);
+
+builder.AddProject<Projects.Contact_Push>(contactPushName)
+    .WithReference(contactWrite)
+    .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
+    .WithEnvironment("Push__Enabled", "false")
+    .WaitFor(postgres)
+    .WaitFor(kafka)
+    .WaitForCompletion(kafkaInit);
+
 learningApi
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WaitFor(kafka)
@@ -207,6 +337,9 @@ IResourceBuilder<ProjectResource> gatewayApi = builder.AddProject<Projects.JJDev
     .PublishAsDockerFile(container => ConfigureGatewayImage(container));
 
 learningApi.WithEnvironment("Auth__Authority", identityApi.GetEndpoint("http"));
+newsApi.WithEnvironment("Auth__Authority", identityApi.GetEndpoint("http"));
+cvApi.WithEnvironment("Auth__Authority", identityApi.GetEndpoint("http"));
+contactApi.WithEnvironment("Auth__Authority", identityApi.GetEndpoint("http"));
 identityApi.WithEnvironment("Auth__Authority", identityApi.GetEndpoint("http"));
 identityApi.WithEnvironment("Auth__Issuer", identityApi.GetEndpoint("http"));
 gatewayApi.WithEnvironment("Auth__Authority", identityApi.GetEndpoint("http"));
@@ -547,7 +680,13 @@ static IResourceBuilder<ParameterResource> PasswordFor(
     string databaseName,
     IResourceBuilder<ParameterResource> learningWritePassword,
     IResourceBuilder<ParameterResource> learningReadPassword,
-    IResourceBuilder<ParameterResource> identityWritePassword)
+    IResourceBuilder<ParameterResource> identityWritePassword,
+    IResourceBuilder<ParameterResource> newsWritePassword,
+    IResourceBuilder<ParameterResource> newsReadPassword,
+    IResourceBuilder<ParameterResource> cvWritePassword,
+    IResourceBuilder<ParameterResource> cvReadPassword,
+    IResourceBuilder<ParameterResource> contactWritePassword,
+    IResourceBuilder<ParameterResource> contactReadPassword)
 {
     if (databaseName == "learning_write")
     {
@@ -562,6 +701,36 @@ static IResourceBuilder<ParameterResource> PasswordFor(
     if (databaseName == "identity_write")
     {
         return identityWritePassword;
+    }
+
+    if (databaseName == "news_write")
+    {
+        return newsWritePassword;
+    }
+
+    if (databaseName == "news_read")
+    {
+        return newsReadPassword;
+    }
+
+    if (databaseName == "cv_write")
+    {
+        return cvWritePassword;
+    }
+
+    if (databaseName == "cv_read")
+    {
+        return cvReadPassword;
+    }
+
+    if (databaseName == "contact_write")
+    {
+        return contactWritePassword;
+    }
+
+    if (databaseName == "contact_read")
+    {
+        return contactReadPassword;
     }
 
     return DatabasePassword(builder, databaseName);

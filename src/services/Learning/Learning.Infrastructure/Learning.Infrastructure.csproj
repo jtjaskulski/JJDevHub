@@ -9,6 +9,7 @@
     <ProjectReference Include="..\Learning.Contracts\Learning.Contracts.csproj" />
     <ProjectReference Include="..\Learning.Domain\Learning.Domain.csproj" />
     <ProjectReference Include="..\..\..\shared\JJDevHub.Shared.Kernel\JJDevHub.Shared.Kernel.csproj" />
+    <ProjectReference Include="..\..\..\shared\JJDevHub.Content\JJDevHub.Content.csproj" />
     <ProjectReference Include="..\..\..\shared\JJDevHub.Audit\JJDevHub.Audit.csproj" />
   </ItemGroup>
 
@@ -17,8 +18,6 @@
     <PackageReference Include="Confluent.Kafka" />
     <PackageReference Include="Dapper" />
     <PackageReference Include="EFCore.NamingConventions" />
-    <PackageReference Include="HtmlSanitizer" />
-    <PackageReference Include="Markdig" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">

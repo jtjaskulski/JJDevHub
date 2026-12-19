@@ -44,27 +44,27 @@ Wiersz dostaje datę, gdy sekcja `## Gotowe gdy` numeru jest spełniona i checki
 | [05-tozsamosc/05-saga-rejestracji](../05-tozsamosc/05-saga-rejestracji.md)           | 11.12.2026 |                                        |
 | [05-tozsamosc/06-twardnienie-api](../05-tozsamosc/06-twardnienie-api.md)             | 11.12.2026 | `identity-v0.1.0`                      |
 | [06-news/01-agregat-i-zdarzenie](../06-news/01-agregat-i-zdarzenie.md)               | 11.12.2026 |                                        |
-| [06-news/02-strumien](../06-news/02-strumien.md)                                     |            |                                        |
-| [06-news/03-zapis](../06-news/03-zapis.md)                                           |            |                                        |
-| [06-news/04-odczyt-markdown](../06-news/04-odczyt-markdown.md)                       |            | `news-v0.1.0`                          |
-| [07-cv/01-sekcje](../07-cv/01-sekcje.md)                                             |            |                                        |
-| [07-cv/02-kopia-technologii](../07-cv/02-kopia-technologii.md)                       |            |                                        |
-| [07-cv/03-strona-publiczna](../07-cv/03-strona-publiczna.md)                         |            | `cv-v0.1.0`                            |
-| [08-contact/01-dwa-zapytania](../08-contact/01-dwa-zapytania.md)                     |            |                                        |
-| [08-contact/02-skrzynki-sse](../08-contact/02-skrzynki-sse.md)                       |            |                                        |
+| [06-news/02-strumien](../06-news/02-strumien.md)                                     | 11.12.2026 |                                        |
+| [06-news/03-zapis](../06-news/03-zapis.md)                                           | 11.12.2026 |                                        |
+| [06-news/04-odczyt-markdown](../06-news/04-odczyt-markdown.md)                       | 11.12.2026 | `news-v0.1.0`                          |
+| [07-cv/01-sekcje](../07-cv/01-sekcje.md)                                             | 11.12.2026 |                                        |
+| [07-cv/02-kopia-technologii](../07-cv/02-kopia-technologii.md)                       | 11.12.2026 |                                        |
+| [07-cv/03-strona-publiczna](../07-cv/03-strona-publiczna.md)                         | 11.12.2026 | `cv-v0.1.0`                            |
+| [08-contact/01-dwa-zapytania](../08-contact/01-dwa-zapytania.md)                     | 15.12.2026 |                                        |
+| [08-contact/02-skrzynki-sse](../08-contact/02-skrzynki-sse.md)                       | 15.12.2026 |                                        |
 | [08-contact/03-push](../08-contact/03-push.md)                                       |            | `contact-v0.1.0`                       |
 | [09-rozszerzenia-api/01-graphql](../09-rozszerzenia-api/01-graphql.md)               |            |                                        |
-| [09-rozszerzenia-api/02-asystent](../09-rozszerzenia-api/02-asystent.md)             |            |                                        |
+| [09-rozszerzenia-api/02-asystent](../09-rozszerzenia-api/02-asystent.md)             | 16.12.2026 |                                        |
 | [10-testy/01-integracyjne](../10-testy/01-integracyjne.md)                           |            |                                        |
-| [10-testy/02-kontraktowe](../10-testy/02-kontraktowe.md)                             |            |                                        |
-| [10-testy/03-wydajnosciowe](../10-testy/03-wydajnosciowe.md)                         |            |                                        |
-| [11-web/01-motyw](../11-web/01-motyw.md)                                             |            |                                        |
-| [11-web/02-szkielet](../11-web/02-szkielet.md)                                       |            |                                        |
-| [11-web/03-klient-openapi](../11-web/03-klient-openapi.md)                           |            |                                        |
-| [11-web/04-logowanie-pkce](../11-web/04-logowanie-pkce.md)                           |            |                                        |
-| [11-web/05-tresc-publiczna](../11-web/05-tresc-publiczna.md)                         |            |                                        |
-| [11-web/06-intranet](../11-web/06-intranet.md)                                       |            |                                        |
-| [11-web/07-playwright](../11-web/07-playwright.md)                                   |            | `web-v0.1.0`                           |
+| [10-testy/02-kontraktowe](../10-testy/02-kontraktowe.md)                             | 17.12.2026 |                                        |
+| [10-testy/03-wydajnosciowe](../10-testy/03-wydajnosciowe.md)                         | 17.12.2026 |                                        |
+| [11-web/01-motyw](../11-web/01-motyw.md)                                             | 17.12.2026 |                                        |
+| [11-web/02-szkielet](../11-web/02-szkielet.md)                                       | 17.12.2026 |                                        |
+| [11-web/03-klient-openapi](../11-web/03-klient-openapi.md)                           | 18.12.2026 |                                        |
+| [11-web/04-logowanie-pkce](../11-web/04-logowanie-pkce.md)                           | 18.12.2026 |                                        |
+| [11-web/05-tresc-publiczna](../11-web/05-tresc-publiczna.md)                         | 18.12.2026 |                                        |
+| [11-web/06-intranet](../11-web/06-intranet.md)                                       | 19.12.2026 |                                        |
+| [11-web/07-playwright](../11-web/07-playwright.md)                                   | 19.12.2026 | `web-v0.1.0`                           |
 | [12-mobile/01-szkielet-expo](../12-mobile/01-szkielet-expo.md)                       |            |                                        |
 | [12-mobile/02-logowanie](../12-mobile/02-logowanie.md)                               |            |                                        |
 | [12-mobile/03-ekrany](../12-mobile/03-ekrany.md)                                     |            |                                        |

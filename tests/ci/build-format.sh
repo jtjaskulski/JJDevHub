@@ -67,7 +67,10 @@ public static class SampleType
 
 log=$(mktemp)
 set +e
-dotnet format "$work/Sample.csproj" --verify-no-changes >"$log" 2>&1
+(
+  cd "$work"
+  dotnet format Sample.csproj --verify-no-changes >"$log" 2>&1
+)
 code=$?
 set -e
 if [[ $code -ne 2 ]]; then
@@ -78,5 +81,15 @@ fi
 if ! grep -q 'WHITESPACE' "$log"; then
   echo "brak diagnostyki WHITESPACE" >&2
   cat "$log" >&2
+  exit 1
+fi
+
+if ! grep -q 'Category!=Integration&Category!=Performance&Category!=Contract' "$gate"; then
+  echo "filtr jednostkowy nie wyklucza Category=Contract" >&2
+  exit 1
+fi
+
+if ! grep -q 'Category=Integration|Category=Contract' "$gate"; then
+  echo "filtr integracyjny nie bierze Category=Contract" >&2
   exit 1
 fi

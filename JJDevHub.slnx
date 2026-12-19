@@ -26,13 +26,41 @@
     <Project Path="src/services/Learning/Learning.Projector/Learning.Projector.csproj" />
     <Project Path="src/services/Learning/Learning.Contracts/Learning.Contracts.csproj" />
   </Folder>
+  <Folder Name="/src/services/Cv/">
+    <Project Path="src/services/Cv/Cv.Application/Cv.Application.csproj" />
+    <Project Path="src/services/Cv/Cv.Domain/Cv.Domain.csproj" />
+    <Project Path="src/services/Cv/Cv.Api/Cv.Api.csproj" />
+    <Project Path="src/services/Cv/Cv.Infrastructure/Cv.Infrastructure.csproj" />
+    <Project Path="src/services/Cv/Cv.Contracts/Cv.Contracts.csproj" />
+    <Project Path="src/services/Cv/Cv.Relay/Cv.Relay.csproj" />
+    <Project Path="src/services/Cv/Cv.Projector/Cv.Projector.csproj" />
+  </Folder>
   <Folder Name="/src/services/News/">
+    <Project Path="src/services/News/News.Application/News.Application.csproj" />
     <Project Path="src/services/News/News.Domain/News.Domain.csproj" />
+    <Project Path="src/services/News/News.Api/News.Api.csproj" />
+    <Project Path="src/services/News/News.Infrastructure/News.Infrastructure.csproj" />
+    <Project Path="src/services/News/News.Contracts/News.Contracts.csproj" />
+    <Project Path="src/services/News/News.Relay/News.Relay.csproj" />
+    <Project Path="src/services/News/News.Projector/News.Projector.csproj" />
+  </Folder>
+  <Folder Name="/src/services/Contact/">
+    <Project Path="src/services/Contact/Contact.Application/Contact.Application.csproj" />
+    <Project Path="src/services/Contact/Contact.Domain/Contact.Domain.csproj" />
+    <Project Path="src/services/Contact/Contact.Api/Contact.Api.csproj" />
+    <Project Path="src/services/Contact/Contact.Infrastructure/Contact.Infrastructure.csproj" />
+    <Project Path="src/services/Contact/Contact.Contracts/Contact.Contracts.csproj" />
+    <Project Path="src/services/Contact/Contact.Relay/Contact.Relay.csproj" />
+    <Project Path="src/services/Contact/Contact.Projector/Contact.Projector.csproj" />
+    <Project Path="src/services/Contact/Contact.Push/Contact.Push.csproj" />
   </Folder>
   <Folder Name="/src/shared/">
     <Project Path="src/shared/JJDevHub.Shared.Kernel/JJDevHub.Shared.Kernel.csproj" />
     <Project Path="src/shared/JJDevHub.Auth/JJDevHub.Auth.csproj" />
     <Project Path="src/shared/JJDevHub.Audit/JJDevHub.Audit.csproj" />
+    <Project Path="src/shared/JJDevHub.EventStore/JJDevHub.EventStore.csproj" />
+    <Project Path="src/shared/JJDevHub.EventStore.Postgres/JJDevHub.EventStore.Postgres.csproj" />
+    <Project Path="src/shared/JJDevHub.Content/JJDevHub.Content.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Identity.Api.Tests/Identity.Api.Tests.csproj" />
@@ -41,17 +69,38 @@
     <Project Path="tests/Identity.Infrastructure.Tests/Identity.Infrastructure.Tests.csproj" />
     <Project Path="tests/JJDevHub.Gateway.Tests/JJDevHub.Gateway.Tests.csproj" />
     <Project Path="tests/JJDevHub.Integration.Tests/JJDevHub.Integration.Tests.csproj" />
+    <Project Path="tests/JJDevHub.Performance.Tests/JJDevHub.Performance.Tests.csproj" />
     <Project Path="tests/JJDevHub.Testing/JJDevHub.Testing.csproj" />
     <Project Path="tests/JJDevHub.ServiceDefaults.Tests/JJDevHub.ServiceDefaults.Tests.csproj" />
     <Project Path="tests/JJDevHub.Shared.Kernel.Tests/JJDevHub.Shared.Kernel.Tests.csproj" />
     <Project Path="tests/JJDevHub.Audit.Tests/JJDevHub.Audit.Tests.csproj" />
+    <Project Path="tests/JJDevHub.Content.Tests/JJDevHub.Content.Tests.csproj" />
+    <Project Path="tests/JJDevHub.EventStore.Tests/JJDevHub.EventStore.Tests.csproj" />
+    <Project Path="tests/Cv.Api.Tests/Cv.Api.Tests.csproj" />
+    <Project Path="tests/Cv.Application.Tests/Cv.Application.Tests.csproj" />
+    <Project Path="tests/Cv.ContractTests/Cv.ContractTests.csproj" />
+    <Project Path="tests/Cv.Domain.Tests/Cv.Domain.Tests.csproj" />
+    <Project Path="tests/Cv.Projector.Tests/Cv.Projector.Tests.csproj" />
+    <Project Path="tests/Cv.Relay.Tests/Cv.Relay.Tests.csproj" />
     <Project Path="tests/Learning.Api.Tests/Learning.Api.Tests.csproj" />
     <Project Path="tests/Learning.Application.Tests/Learning.Application.Tests.csproj" />
+    <Project Path="tests/Learning.ContractTests/Learning.ContractTests.csproj" />
     <Project Path="tests/Learning.Infrastructure.Tests/Learning.Infrastructure.Tests.csproj" />
     <Project Path="tests/Learning.Relay.Tests/Learning.Relay.Tests.csproj" />
     <Project Path="tests/Learning.Projector.Tests/Learning.Projector.Tests.csproj" />
     <Project Path="tests/Learning.Domain.Tests/Learning.Domain.Tests.csproj" />
     <Project Path="tests/Learning.Contracts.Tests/Learning.Contracts.Tests.csproj" />
     <Project Path="tests/News.Domain.Tests/News.Domain.Tests.csproj" />
+    <Project Path="tests/News.Application.Tests/News.Application.Tests.csproj" />
+    <Project Path="tests/News.Api.Tests/News.Api.Tests.csproj" />
+    <Project Path="tests/News.Relay.Tests/News.Relay.Tests.csproj" />
+    <Project Path="tests/News.Projector.Tests/News.Projector.Tests.csproj" />
+    <Project Path="tests/Contact.Domain.Tests/Contact.Domain.Tests.csproj" />
+    <Project Path="tests/Contact.Application.Tests/Contact.Application.Tests.csproj" />
+    <Project Path="tests/Contact.Api.Tests/Contact.Api.Tests.csproj" />
+    <Project Path="tests/Contact.Relay.Tests/Contact.Relay.Tests.csproj" />
+    <Project Path="tests/Contact.Infrastructure.Tests/Contact.Infrastructure.Tests.csproj" />
+    <Project Path="tests/Contact.Projector.Tests/Contact.Projector.Tests.csproj" />
+    <Project Path="tests/Contact.Push.Tests/Contact.Push.Tests.csproj" />
   </Folder>
 </Solution>

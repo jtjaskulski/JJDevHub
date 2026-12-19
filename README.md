@@ -61,13 +61,14 @@ Event sourcing mają News (`Article`) i Cv (`Profile`, `Position`, `Project`, `E
 
 ## Projekty
 
-Usługa z domeną ma projekty `Domain`, `Application`, `Infrastructure`, `Api`, `Contracts`, `Relay` i `Projector`. Ścieżka to `src/services/<Nazwa>/`. `<Nazwa>` przyjmuje `Identity`, `News`, `Learning`, `Cv`, `Contact`.
+Usługa z domeną ma projekty `Domain`, `Application`, `Infrastructure`, `Api`, `Contracts`, `Relay` i `Projector`. Ścieżka to `src/services/<Nazwa>/`. `<Nazwa>` przyjmuje `Identity`, `News`, `Learning`, `Cv`, `Contact`. Contact ma dodatkowo proces `Contact.Push`.
 
 | Nazwa | Ścieżka |
 | --- | --- |
 | `JJDevHub.Shared.Kernel` | `src/shared/JJDevHub.Shared.Kernel` |
 | `JJDevHub.Audit` | `src/shared/JJDevHub.Audit` |
 | `JJDevHub.EventStore` | `src/shared/JJDevHub.EventStore` |
+| `JJDevHub.Content` | `src/shared/JJDevHub.Content` |
 | `JJDevHub.ServiceDefaults` | `src/service-defaults/JJDevHub.ServiceDefaults` |
 | `JJDevHub.AppHost` | `src/apphost/JJDevHub.AppHost` |
 | `JJDevHub.Gateway` | `src/gateway/JJDevHub.Gateway` |
@@ -101,11 +102,11 @@ Broker to `apache/kafka:4.4.0` w trybie KRaft, zasób `kafka`. `auto.create.topi
 | `news.articles` | slug | fakty notatki |
 | `identity.registration` | identyfikator sagi | prośba rejestracji |
 | `learning.enrollment` | identyfikator sagi | potwierdzenie albo odmowa zapisu studenta |
-| `cv.sections` | identyfikator sekcji | fakty sekcji CV |
+| `cv.sections` | identyfikator sekcji | fakty sekcji CV, trzy partycje, bez kompaktowania |
 | `contact.integration` | identyfikator zapytania | dwa fakty push |
 | `audit.events` | identyfikator encji | skrót wpisu audytu, jedna partycja |
 
-Grupy konsumentów: `<usługa>-projector`, a dla Contact dodatkowo `contact-sse` i `contact-push`. Cv składa stronę z kopii ostatniego stanu na `learning.integration`.
+Grupy konsumentów: `<usługa>-projector`, a dla Contact dodatkowo `contact-sse` i `contact-push`. Kopia technologii w Cv czyta `learning.integration` w grupie `cv-learning`. Cv składa stronę z kopii ostatniego stanu na `learning.integration`.
 
 ## Tożsamość
 
@@ -150,7 +151,7 @@ Na laptopie `aspire run` stawia Postgresa, Kafkę, `otel-lgtm` i projekty, któr
 Test bez kontenera i bez obciążenia:
 
 ```text
-dotnet test --filter "Category!=Integration&Category!=Performance"
+dotnet test --filter "Category!=Integration&Category!=Performance&Category!=Contract"
 ```
 
 ## Praca

@@ -1,10 +1,10 @@
 using JJDevHub.Shared.Kernel;
 
+using Learning.Application.Integration;
 using Learning.Application.Ports;
 using Learning.Application.UseCases.Commands;
 using Learning.Contracts;
 using Learning.Contracts.Catalog;
-using Learning.Contracts.Integration;
 using Learning.Domain;
 
 namespace Learning.Application.UseCases.Handlers
@@ -84,7 +84,7 @@ namespace Learning.Application.UseCases.Handlers
             await EnqueueAsync(
                 KafkaTopics.Integration,
                 slug,
-                new IntegrationStateV1(IntegrationStateV1.TechnologyKind, slug, namePl, nameEn, false, occurredAt),
+                TechnologyIntegration.State(technology, occurredAt),
                 occurredAt,
                 cancellationToken);
         }

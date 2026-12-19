@@ -8,6 +8,8 @@ namespace Learning.Api.Auth
 {
     public static class LearningAuth
     {
+        public const string Assistant = "assistant";
+
         public static void Add(WebApplicationBuilder builder)
         {
             string authority = RequiredAuthority(builder.Configuration);
@@ -24,6 +26,11 @@ namespace Learning.Api.Auth
                 {
                     policy.RequireAuthenticatedUser();
                     policy.RequireClaim(AuthRules.Role, AuthRules.Student);
+                });
+                options.AddPolicy(Assistant, policy =>
+                {
+                    policy.RequireAuthenticatedUser();
+                    policy.RequireRole(AuthRules.Student, AuthRules.Owner);
                 });
             });
             builder.Services.AddScoped<ICurrentActor, HttpCurrentActor>();

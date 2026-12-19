@@ -46,7 +46,7 @@ namespace Learning.Contracts.Tests
             Roundtrip(new LessonPublishedV2("where", "csharp", "Where", "Where", "public", 4, At, "core"));
             Roundtrip(new LessonPublishedV2("select", "csharp", "Select", "Select", "public", 5, At, null));
             Roundtrip(new LessonRevisedV1("where", "Where", "Where", "# where", "# where", "private", 5, At));
-            Roundtrip(new IntegrationStateV1(IntegrationStateV1.TechnologyKind, "linq", "LINQ", "LINQ", false, At));
+            Roundtrip(new IntegrationStateV1(IntegrationStateV1.TechnologyKind, "linq", "LINQ", "LINQ", false, At, 1));
         }
 
         [Fact]
@@ -100,7 +100,7 @@ namespace Learning.Contracts.Tests
             ContractJson.Serialize(new LessonPublishedV1("where", "csharp", "Where", "Where", "public", 1, At)).ShouldContain("\"order\":1");
             ContractJson.Serialize(new LessonPublishedV2("where", "csharp", "Where", "Where", "public", 1, At, "extra")).ShouldContain("\"level\":\"extra\"");
             ContractJson.Serialize(new LessonRevisedV1("where", "Where", "Where", "a", "b", "private", 2, At)).ShouldContain("\"bodyPl\":\"a\"");
-            ContractJson.Serialize(new IntegrationStateV1(IntegrationStateV1.CourseKind, "csharp", "C#", "C#", true, At)).ShouldContain("\"deleted\":true");
+            ContractJson.Serialize(new IntegrationStateV1(IntegrationStateV1.CourseKind, "csharp", "C#", "C#", true, At, 1)).ShouldContain("\"deleted\":true");
             ContractJson.Serialize(new EnrollmentConfirmedV1(Guid.Empty, "student", At)).ShouldContain("\"subject\":\"student\"");
             EventName.For<EnrollmentConfirmedV1>().ShouldBe("learning.enrollment-confirmed.v1");
             EventName.For<EnrollmentRejectedV1>().ShouldBe("learning.enrollment-rejected.v1");
@@ -173,8 +173,8 @@ namespace Learning.Contracts.Tests
         [Fact]
         public void Integration_state_has_no_lesson_fields()
         {
-            var technology = new IntegrationStateV1(IntegrationStateV1.TechnologyKind, "linq", "LINQ", "LINQ", false, At);
-            var course = new IntegrationStateV1(IntegrationStateV1.CourseKind, "csharp", "C#", "C#", true, At);
+            var technology = new IntegrationStateV1(IntegrationStateV1.TechnologyKind, "linq", "LINQ", "LINQ", false, At, 1);
+            var course = new IntegrationStateV1(IntegrationStateV1.CourseKind, "csharp", "C#", "C#", true, At, 1);
 
             string technologyJson = ContractJson.Serialize(technology);
             string courseJson = ContractJson.Serialize(course);
@@ -182,6 +182,7 @@ namespace Learning.Contracts.Tests
             IntegrationStateV1.TechnologyKind.ShouldBe("technology");
             IntegrationStateV1.CourseKind.ShouldBe("course");
             technologyJson.ShouldContain("\"kind\":\"technology\"");
+            technologyJson.ShouldContain("\"stateVersion\":1");
             courseJson.ShouldContain("\"kind\":\"course\"");
             courseJson.ShouldContain("\"deleted\":true");
             technologyJson.ShouldNotContain("body");

@@ -50,6 +50,7 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 | `Aspire.Hosting.PostgreSQL` | 13.6.5 | MIT | bazy |
 | `Aspire.Hosting.Docker` | 13.6.5 | MIT | compose |
 | `Aspire.AppHost.Sdk` | 13.6.5 | MIT | szkielet |
+| `Aspire.Hosting.Testing` | 13.6.5 | MIT | test AppHosta |
 | `OpenTelemetry.Api` | 1.20.1 | Apache-2.0 | propagacja śladu w Learning |
 | `OpenTelemetry.Extensions.Hosting` | 1.20.1 | Apache-2.0 | szkielet |
 | `OpenTelemetry.Exporter.OpenTelemetryProtocol` | 1.20.1 | Apache-2.0 | szkielet |
@@ -82,6 +83,7 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 | `Microsoft.AspNetCore.Authentication.JwtBearer` | 10.0.14 | MIT | usługi |
 | `AspNetCore.HealthChecks.NpgSql` | 9.0.0 | Apache-2.0 | probe |
 | `HotChocolate.AspNetCore` | 16.7.3 | MIT | GraphQL |
+| `HotChocolate.AspNetCore.Authorization` | 16.7.3 | MIT | GraphQL |
 | `HotChocolate.Data` | 16.7.3 | MIT | GraphQL |
 | `Microsoft.Extensions.AI` | 10.11.0 | MIT | asystent |
 | `Microsoft.Extensions.AI.OpenAI` | 10.11.0 | MIT | asystent |
@@ -96,9 +98,11 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 | `Microsoft.AspNetCore.Mvc.Testing` | 10.0.14 | MIT | testy |
 | `Microsoft.Extensions.TimeProvider.Testing` | 10.11.0 | MIT | testy |
 | `TngTech.ArchUnitNET.xUnitV3` | 0.13.5 | Apache-2.0 | testy |
-| `PactNet` | 5.0.1 | MIT | kontrakt |
+| `PactNet` | 5.1.0 | MIT | kontrakt |
 | `Aspire.Hosting.Redis` | 13.6.5 | MIT | cache, faza klastra |
 | `Aspire.StackExchange.Redis` | z linii 13.6.5 | MIT | cache, faza klastra |
+
+PactNet wchodzi jako 5.1.0. Ta wersja weryfikuje pakt samej wiadomości: w 5.0.1 silnik buduje adres `message://` i porównanie pól nie startuje. Licencja zostaje MIT.
 
 `Microsoft.Bcl.Cryptography` 10.0.16 jest bezpośrednią referencją Identity, Learning, bramy i helpera testów JWT, bo OpenIddict i `JwtBearer` wciągają 10.0.2, a ta wersja ma poradnik GHSA-jhxf-6qff-p2jg. Zostajemy na linii 10.0, nie na 11.
 
@@ -127,8 +131,11 @@ Grafana i SonarQube stoją obok aplikacji. Ich licencja nie wchodzi do binarki u
 | `vite`, `@vitejs/plugin-react` | MIT | web |
 | `typescript` | Apache-2.0 | web i telefon |
 | `vitest`, `jsdom` | MIT | test widoku |
+| `@vitest/coverage-v8` | MIT | pokrycie widoku |
 | `@testing-library/react` | MIT | test widoku |
+| `@types/react`, `@types/react-dom`, `@types/node` | MIT | test widoku |
 | `tailwindcss`, `@tailwindcss/vite` | MIT | web |
+| `@fontsource-variable/inter` | OFL-1.1 | web |
 | `@tanstack/react-query` | MIT | odczyt |
 | `openapi-fetch`, `openapi-typescript` | MIT | klient |
 | `dompurify` | Apache-2.0 albo MPL-2.0; bierzemy wydanie Apache-2.0 | drugie czyszczenie HTML |

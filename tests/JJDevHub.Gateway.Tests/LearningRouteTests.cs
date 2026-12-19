@@ -44,5 +44,43 @@ namespace JJDevHub.Gateway.Tests
 
             found.ShouldBeTrue();
         }
+
+        [Fact]
+        public void Graphql_route_targets_learning()
+        {
+            using var factory = new WebApplicationFactory<Program>();
+            IProxyConfigProvider provider = factory.Services.GetRequiredService<IProxyConfigProvider>();
+            IProxyConfig config = provider.GetConfig();
+            RouteConfig? graphql = null;
+            foreach (RouteConfig route in config.Routes)
+            {
+                if (route.RouteId == "graphql")
+                {
+                    graphql = route;
+                }
+            }
+
+            if (graphql is null)
+            {
+                throw new InvalidOperationException("Brak trasy graphql.");
+            }
+
+            graphql.ClusterId.ShouldBe("learning");
+            graphql.Match.Path.ShouldBe("/graphql/{**catch-all}");
+            bool removes = false;
+            IReadOnlyList<IReadOnlyDictionary<string, string>>? transforms = graphql.Transforms;
+            if (transforms is not null)
+            {
+                foreach (IReadOnlyDictionary<string, string> transform in transforms)
+                {
+                    if (transform.ContainsKey("PathRemovePrefix"))
+                    {
+                        removes = true;
+                    }
+                }
+            }
+
+            removes.ShouldBeFalse();
+        }
     }
 }

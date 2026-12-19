@@ -1,0 +1,90 @@
+// @vitest-environment node
+
+import { expect, it } from "vitest";
+import en from "./en.json" with { type: "json" };
+import pl from "./pl.json" with { type: "json" };
+
+const dictionary = [
+  "nav.home",
+  "nav.cv",
+  "nav.courses",
+  "nav.notes",
+  "nav.contact",
+  "nav.login",
+  "nav.register",
+  "nav.logout",
+  "nav.intranet",
+  "nav.about",
+  "lang.pl",
+  "lang.en",
+  "footer.versionLabel",
+  "version.identity",
+  "version.news",
+  "version.learning",
+  "version.cv",
+  "version.contact",
+  "version.gateway",
+  "version.missing",
+  "auth.email",
+  "auth.password",
+  "auth.invite",
+  "auth.submitLogin",
+  "auth.submitRegister",
+  "auth.error",
+  "auth.registerPending",
+  "auth.registerReady",
+  "auth.registerFailed",
+  "contact.name",
+  "contact.email",
+  "contact.message",
+  "contact.submit",
+  "contact.recruiter.title",
+  "contact.recruiter.success",
+  "contact.student.title",
+  "contact.student.success",
+  "contact.student.forbidden",
+  "inbox.students.title",
+  "inbox.recruiters.title",
+  "inbox.empty",
+  "about.title",
+  "empty.list",
+  "error.load",
+  "error.notFound",
+  "visibility.public",
+  "visibility.students",
+  "visibility.private",
+  "editor.save",
+  "editor.conflict",
+  "editor.reload",
+  "lesson.complete",
+] as const;
+
+function sortedKeys(catalog: object): string[] {
+  return Object.keys(catalog).sort();
+}
+
+function assertSentences(catalog: Record<string, unknown>) {
+  for (const value of Object.values(catalog)) {
+    expect(typeof value).toBe("string");
+    if (typeof value !== "string") {
+      continue;
+    }
+    expect(value.length).toBeGreaterThan(0);
+    expect(value).toBe(value.trim());
+    expect(value.includes("{")).toBe(false);
+  }
+}
+
+it("chrome_keys_match_in_both_locales", () => {
+  expect(sortedKeys(pl)).toEqual(sortedKeys(en));
+});
+
+it("chrome_keys_equal_the_dictionary", () => {
+  expect(sortedKeys(pl)).toEqual([...dictionary].sort());
+});
+
+it("chrome_values_are_sentences", () => {
+  assertSentences(pl);
+  assertSentences(en);
+  expect(pl).not.toEqual(en);
+});

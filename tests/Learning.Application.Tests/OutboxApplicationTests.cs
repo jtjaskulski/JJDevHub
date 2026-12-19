@@ -60,7 +60,7 @@ namespace Learning.Application.Tests
             catalog.OccurredAt.ShouldBe(At);
             integration.OccurredAt.ShouldBe(At);
             catalog.Payload.ShouldBe(new CoursePublishedV1("basics", "dotnet", "Podstawy", "Basics", "public", At));
-            integration.Payload.ShouldBe(new IntegrationStateV1(IntegrationStateV1.CourseKind, "basics", "Podstawy", "Basics", false, At));
+            integration.Payload.ShouldBe(new IntegrationStateV1(IntegrationStateV1.CourseKind, "basics", "Podstawy", "Basics", false, At, 1));
         }
 
         [Fact]
@@ -126,7 +126,7 @@ namespace Learning.Application.Tests
             integration.OccurredAt.ShouldBe(At);
             catalog.TraceParent.ShouldBeNull();
             catalog.Payload.ShouldBe(new TechnologyPublishedV1("dotnet", "C#", "C#", "languages", At));
-            integration.Payload.ShouldBe(new IntegrationStateV1(IntegrationStateV1.TechnologyKind, "dotnet", "C#", "C#", false, At));
+            integration.Payload.ShouldBe(new IntegrationStateV1(IntegrationStateV1.TechnologyKind, "dotnet", "C#", "C#", false, At, 1));
         }
 
         [Fact]

@@ -64,7 +64,8 @@ namespace Learning.Infrastructure.Tests
                 "Podstawy",
                 "Basics",
                 false,
-                integrationEvent.OccurredAt));
+                integrationEvent.OccurredAt,
+                1));
             AssertSameInstant(courseEvent.OccurredAt, catalog.OccurredAt);
             AssertSameInstant(integrationEvent.OccurredAt, integration.OccurredAt);
         }
@@ -175,7 +176,8 @@ namespace Learning.Infrastructure.Tests
                 "C#",
                 "C#",
                 false,
-                integrationEvent.OccurredAt));
+                integrationEvent.OccurredAt,
+                1));
             AssertSameInstant(integrationEvent.OccurredAt, integration.OccurredAt);
         }
 
@@ -359,6 +361,7 @@ namespace Learning.Infrastructure.Tests
         {
             var services = new ServiceCollection();
             services.AddLearningApplication();
+            LearningPostgres.AddOwner(services);
             services.AddLearningPersistence(connectionString);
             services.AddScoped<IUnitOfWork, RollbackBeforeCommit>();
             return services.BuildServiceProvider();

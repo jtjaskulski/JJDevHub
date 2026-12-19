@@ -403,26 +403,45 @@ namespace Learning.Projector.Tests
                 cancellationToken);
         }
 
-        private static async Task SeekEndAsync(IConsumer<string, string> consumer, CancellationToken cancellationToken)
+        private static Task SeekEndAsync(IConsumer<string, string> consumer, CancellationToken cancellationToken)
         {
             DateTimeOffset deadline = DateTimeOffset.UtcNow.AddSeconds(20);
-            while (consumer.Assignment.Count == 0)
+            while (DateTimeOffset.UtcNow <= deadline)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                if (DateTimeOffset.UtcNow > deadline)
+                TopicPartition[] partitions = consumer.Assignment.ToArray();
+                if (partitions.Length == 0)
                 {
-                    throw new InvalidOperationException("Brak przypisania partycji.");
+                    consumer.Consume(TimeSpan.FromMilliseconds(200));
+                    continue;
+                }
+
+                if (TrySeekEnd(consumer, partitions))
+                {
+                    return Task.CompletedTask;
                 }
 
                 consumer.Consume(TimeSpan.FromMilliseconds(200));
             }
 
-            foreach (TopicPartition partition in consumer.Assignment)
-            {
-                consumer.Seek(new TopicPartitionOffset(partition, Offset.End));
-            }
+            throw new InvalidOperationException("Brak przypisania partycji.");
+        }
 
-            await Task.CompletedTask;
+        private static bool TrySeekEnd(IConsumer<string, string> consumer, TopicPartition[] partitions)
+        {
+            try
+            {
+                foreach (TopicPartition partition in partitions)
+                {
+                    consumer.Seek(new TopicPartitionOffset(partition, Offset.End));
+                }
+
+                return true;
+            }
+            catch (KafkaException exception) when (exception.Error.Code == ErrorCode.Local_State)
+            {
+                return false;
+            }
         }
 
         private static async Task<List<ConsumeResult<string, string>>> TakeAsync(

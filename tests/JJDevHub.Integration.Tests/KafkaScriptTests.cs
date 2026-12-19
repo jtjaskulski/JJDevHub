@@ -2,6 +2,7 @@ using Shouldly;
 
 namespace JJDevHub.Integration.Tests
 {
+    [Collection(nameof(IntegrationCollection))]
     public sealed class KafkaScriptTests
     {
         [Fact]
@@ -13,6 +14,7 @@ namespace JJDevHub.Integration.Tests
                 "learning.catalog",
                 "learning.integration",
                 "news.articles",
+                "news.articles.dlq",
                 "identity.registration",
                 "learning.enrollment",
                 "cv.sections",
@@ -69,7 +71,7 @@ namespace JJDevHub.Integration.Tests
 
         private static string Partitions(string topic)
         {
-            if (topic is "learning.catalog" or "learning.integration" or "learning.enrollment")
+            if (topic is "learning.catalog" or "learning.integration" or "learning.enrollment" or "cv.sections")
             {
                 return "--partitions 3";
             }

@@ -148,9 +148,10 @@ Broker ma jedną nazwę zasobu: `kafka`. `auto.create.topics.enable` jest wyłą
 | `learning.catalog` | slug | fakty katalogu, retention zwykła |
 | `learning.integration` | slug | kompaktowany, ostatni stan technologii i kursu |
 | `news.articles` | slug | fakty notatki |
+| `news.articles.dlq` | slug | wiadomość notatki, której projektor nie umie złożyć, jedna partycja, retencja zwykła |
 | `identity.registration` | identyfikator sagi | prośba rejestracji, bez wyniku |
 | `learning.enrollment` | identyfikator sagi | potwierdzenie albo odmowa zapisu studenta |
-| `cv.sections` | identyfikator sekcji | fakty sekcji CV, bez kompaktowania |
+| `cv.sections` | identyfikator sekcji | fakty sekcji CV, trzy partycje, bez kompaktowania |
 | `contact.integration` | identyfikator zapytania | dwa fakty push |
 | `audit.events` | identyfikator encji | skrót wpisu audytu, jedna partycja |
 | `learning.catalog.dlq` | slug | wiadomość katalogu, której konsument nie umie przetworzyć, jedna partycja, retencja zwykła |
@@ -171,10 +172,25 @@ Nazwy faktów, które są stałe od numeru, który je wprowadza:
 | `identity.registration-requested.v1` | Identity |
 | `learning.enrollment-confirmed.v1` | Learning |
 | `learning.enrollment-rejected.v1` | Learning |
+| `cv.profile-created.v1` | Cv |
+| `cv.profile-revised.v1` | Cv |
+| `cv.position-created.v1` | Cv |
+| `cv.position-revised.v1` | Cv |
+| `cv.project-created.v1` | Cv |
+| `cv.project-revised.v1` | Cv |
+| `cv.education-created.v1` | Cv |
+| `cv.education-revised.v1` | Cv |
+| `cv.activity-created.v1` | Cv |
+| `cv.activity-revised.v1` | Cv |
+| `cv.skill-created.v1` | Cv |
+| `cv.skill-revised.v1` | Cv |
+| `cv.skill-removed.v1` | Cv |
+| `cv.language-created.v1` | Cv |
+| `cv.language-revised.v1` | Cv |
 | `contact.student-inquiry-received.v1` | Contact |
 | `contact.recruiter-inquiry-received.v1` | Contact |
 
-Nagłówki wiadomości: `message-id`, `message-type`, `schema-version`, `correlation-id`, `traceparent`, `producer`.
+Nagłówki wiadomości: `message-id`, `message-type`, `schema-version`, `correlation-id`, `traceparent`, `producer`. Notatka dokłada `stream-version`, wersję strumienia po dopisaniu.
 
 Grupy konsumentów: `<usługa>-projector`, a dla Contact dodatkowo `contact-sse` i `contact-push`.
 

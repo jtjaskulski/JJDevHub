@@ -1,6 +1,10 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
+
+using JJDevHub.Auth;
+using JJDevHub.Testing;
 
 using Learning.Domain;
 
@@ -113,6 +117,29 @@ namespace Learning.Api.Tests
             html.ShouldContain("Console.WriteLine");
             document.RootElement.TryGetProperty("bodyPl", out _).ShouldBeFalse();
             body.ShouldNotContain(PrivateBody);
+        }
+
+        [Fact]
+        public async Task Owner_sees_lesson_source()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            await using var factory = new LearningApiFactory();
+            await factory.AddLessonAsync(
+                LearningApiFactory.LessonOf("intro", Visibility.Public, PublicBody, 1),
+                cancellationToken);
+            using HttpClient client = factory.CreateClient();
+            using var request = new HttpRequestMessage(HttpMethod.Get, "/lessons/intro");
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", JwksStub.Shared.Issue(AuthRules.Owner, "owner"));
+
+            using HttpResponseMessage response = await client.SendAsync(request, cancellationToken);
+            string body = await response.Content.ReadAsStringAsync(cancellationToken);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+            using JsonDocument document = JsonDocument.Parse(body);
+            document.RootElement.GetProperty("bodyPl").GetString().ShouldBe(PublicBody);
+            document.RootElement.GetProperty("bodyEn").GetString().ShouldBe("# Title");
+            document.RootElement.GetProperty("titlePl").GetString().ShouldBe("Wstęp");
+            document.RootElement.GetProperty("titleEn").GetString().ShouldBe("Intro");
         }
 
         [Fact]

@@ -1,0 +1,20 @@
+{
+  "name": "jjdevhub-clients",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "scripts": {
+    "openapi": "pnpm --filter @jjdevhub/web openapi"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "5.1.2",
+    "jsdom": "31.3.0",
+    "openapi-typescript": "7.13.0",
+    "vitest": "5.1.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "openapi-typescript>typescript": "5.9.3"
+    }
+  }
+}

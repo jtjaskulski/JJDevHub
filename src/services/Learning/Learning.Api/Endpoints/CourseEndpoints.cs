@@ -25,8 +25,15 @@ namespace Learning.Api.Endpoints
 
         public static void MapRead(IEndpointRouteBuilder endpoints)
         {
-            endpoints.MapGet("/courses", ListAsync).AllowAnonymous();
-            endpoints.MapGet("/courses/{slug}", ReadAsync).AllowAnonymous();
+            endpoints.MapGet("/courses", ListAsync)
+                .AllowAnonymous()
+                .Produces<IReadOnlyList<CourseListItem>>(StatusCodes.Status200OK, "application/json");
+            endpoints.MapGet("/courses/{slug}", ReadAsync)
+                .AllowAnonymous()
+                .Produces<CourseDetail>(StatusCodes.Status200OK, "application/json");
+            endpoints.MapGet("/courses/{slug}/lessons", ListLessonsAsync)
+                .AllowAnonymous()
+                .Produces<IReadOnlyList<LessonOutline>>(StatusCodes.Status200OK, "application/json");
         }
 
         private static async Task<IResult> PublishAsync(
@@ -110,13 +117,41 @@ namespace Learning.Api.Endpoints
                 slug,
                 ActorScope.Of(actor),
                 RequestLanguage.Read(httpContext.Request.Headers.AcceptLanguage.ToString()),
-                cancellationToken);
+                cancellationToken,
+                actor.IsOwner);
             if (course is null)
             {
                 return ProblemResults.From(httpContext, new ResultError(ResultErrorKind.NotFound, "learning.course.missing"));
             }
 
             return new ReadResult(course.Value.Detail, EntityTag.Format(course.Value.Version));
+        }
+
+        private static async Task<IResult> ListLessonsAsync(
+            string slug,
+            [FromServices] IReadQueries read,
+            ICurrentActor actor,
+            HttpContext httpContext,
+            CancellationToken cancellationToken)
+        {
+            VisibilityScope scope = ActorScope.Of(actor);
+            ContentLanguage language = RequestLanguage.Read(httpContext.Request.Headers.AcceptLanguage.ToString());
+            (CourseDetail Detail, int Version)? course = await read.FindCourseAsync(
+                slug,
+                scope,
+                language,
+                cancellationToken);
+            if (course is null)
+            {
+                return ProblemResults.From(httpContext, new ResultError(ResultErrorKind.NotFound, "learning.course.missing"));
+            }
+
+            IReadOnlyList<LessonOutline> lessons = await read.ListLessonOutlinesAsync(
+                slug,
+                scope,
+                language,
+                cancellationToken);
+            return Results.Ok(lessons);
         }
 
         private sealed class Revised : IResult

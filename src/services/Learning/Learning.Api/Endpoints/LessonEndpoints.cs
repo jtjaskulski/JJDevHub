@@ -34,7 +34,9 @@ namespace Learning.Api.Endpoints
 
         public static void MapRead(IEndpointRouteBuilder endpoints)
         {
-            endpoints.MapGet("/lessons/{slug}", ReadAsync).AllowAnonymous();
+            endpoints.MapGet("/lessons/{slug}", ReadAsync)
+                .AllowAnonymous()
+                .Produces<LessonDetail>(StatusCodes.Status200OK, "application/json");
         }
 
         private static async Task<IResult> PublishAsync(
@@ -147,7 +149,8 @@ namespace Learning.Api.Endpoints
                 slug,
                 ActorScope.Of(actor),
                 RequestLanguage.Read(httpContext.Request.Headers.AcceptLanguage.ToString()),
-                cancellationToken);
+                cancellationToken,
+                actor.IsOwner);
             if (lesson is null)
             {
                 return ProblemResults.From(httpContext, new ResultError(ResultErrorKind.NotFound, "learning.lesson.not_found"));

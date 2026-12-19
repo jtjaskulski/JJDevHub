@@ -1,6 +1,8 @@
 using JJDevHub.Testing;
 
 using Learning.Application.Ports;
+using Learning.Application.ReadModels;
+using Learning.Infrastructure.Read;
 
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -74,6 +76,7 @@ namespace Learning.Api.Tests
                 builder.UseSetting("ConnectionStrings:learning-read", _readConnection);
                 builder.ConfigureLogging(logging => logging.AddFilter("Npgsql", LogLevel.Debug));
                 builder.ConfigureServices(services => services.AddSingleton<ILoggerProvider>(Sql));
+                builder.ConfigureTestServices(CountCourseReads);
             }
 
             builder.UseSetting("Learning:MigrateOnStartup", _migrate ? "true" : "false");
@@ -99,6 +102,16 @@ namespace Learning.Api.Tests
                 services.RemoveAll<IIdempotencyStore>();
                 services.AddSingleton<IIdempotencyStore, MemoryIdempotencyStore>();
             });
+        }
+
+        private static void CountCourseReads(IServiceCollection services)
+        {
+            services.AddSingleton<CourseReadCounter>();
+            services.RemoveAll<IReadQueries>();
+            services.AddSingleton<IReadQueries>(provider =>
+                new CountingReadQueries(
+                    ActivatorUtilities.CreateInstance<DapperReadQueries>(provider),
+                    provider.GetRequiredService<CourseReadCounter>()));
         }
     }
 }

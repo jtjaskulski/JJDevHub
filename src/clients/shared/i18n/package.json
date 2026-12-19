@@ -1,0 +1,11 @@
+{
+  "name": "@jjdevhub/i18n",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./locale": "./locale.ts",
+    "./translate": "./translate.ts",
+    "./pl.json": "./pl.json",
+    "./en.json": "./en.json"
+  }
+}

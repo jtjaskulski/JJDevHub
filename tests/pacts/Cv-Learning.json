@@ -1,0 +1,36 @@
+{
+  "consumer": {
+    "name": "Cv"
+  },
+  "interactions": [
+    {
+      "contents": {
+        "content": {
+          "deleted": false,
+          "kind": "technology",
+          "nameEn": ".NET",
+          "namePl": "C#",
+          "slug": "dotnet",
+          "stateVersion": 1
+        },
+        "contentType": "application/json",
+        "encoded": false
+      },
+      "description": "technology dotnet integration state",
+      "pending": false,
+      "type": "Asynchronous/Messages"
+    }
+  ],
+  "metadata": {
+    "pactRust": {
+      "ffi": "0.5.13",
+      "models": "1.3.18"
+    },
+    "pactSpecification": {
+      "version": "4.0"
+    }
+  },
+  "provider": {
+    "name": "Learning"
+  }
+}

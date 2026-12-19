@@ -51,21 +51,38 @@ namespace JJDevHub.Testing
 
         public string Issue(string role, string subject)
         {
-            return Issue(role, subject, Authority, AuthRules.Audience, DateTimeOffset.UtcNow.AddMinutes(15));
+            return Issue(role, subject, Authority, AuthRules.Audience, DateTimeOffset.UtcNow.AddMinutes(15), null);
+        }
+
+        public string Issue(string role, string subject, string email)
+        {
+            return Issue(role, subject, Authority, AuthRules.Audience, DateTimeOffset.UtcNow.AddMinutes(15), email);
         }
 
         public string Issue(string role, string subject, string issuer, string audience, DateTimeOffset expires)
         {
+            return Issue(role, subject, issuer, audience, expires, null);
+        }
+
+        public string Issue(string role, string subject, string issuer, string audience, DateTimeOffset expires, string? email)
+        {
             var credentials = new SigningCredentials(new RsaSecurityKey(_rsa) { KeyId = "test" }, SecurityAlgorithms.RsaSha256);
             var handler = new JwtSecurityTokenHandler();
             handler.OutboundClaimTypeMap.Clear();
+            var claims = new List<Claim>
+            {
+                new(AuthRules.Subject, subject),
+                new(AuthRules.Role, role),
+            };
+            if (!string.IsNullOrWhiteSpace(email))
+            {
+                claims.Add(new Claim("email", email));
+            }
+
             var token = new JwtSecurityToken(
                 issuer,
                 audience,
-                [
-                    new Claim(AuthRules.Subject, subject),
-                    new Claim(AuthRules.Role, role),
-                ],
+                claims,
                 expires.UtcDateTime.AddMinutes(-15),
                 expires.UtcDateTime,
                 credentials);

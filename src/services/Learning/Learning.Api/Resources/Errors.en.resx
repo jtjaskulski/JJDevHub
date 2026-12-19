@@ -29,4 +29,6 @@
   <data name="learning.unhandled" xml:space="preserve"><value>The request failed.</value></data>
   <data name="learning.precondition.required" xml:space="preserve"><value>If-Match is required.</value></data>
   <data name="learning.precondition.failed" xml:space="preserve"><value>If-Match does not match the current version.</value></data>
+  <data name="learning.assistant.question_blank" xml:space="preserve"><value>Question is blank.</value></data>
+  <data name="learning.assistant.unavailable" xml:space="preserve"><value>The assistant is unavailable.</value></data>
 </root>

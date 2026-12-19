@@ -24,6 +24,16 @@ updates:
         update-types:
           - minor
           - patch
-  # npm /src/clients — dochodzi w 11-web/01-motyw
-  # npm /src/clients/web — dochodzi w 11-web/02-szkielet
+  - package-ecosystem: npm
+    directory: /src/clients
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      npm:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
   # npm /src/clients/mobile — dochodzi w 12-mobile/01-szkielet-expo

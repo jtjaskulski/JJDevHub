@@ -1,6 +1,5 @@
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 
 using Learning.Application;
 using Learning.Application.Ports;
@@ -9,8 +8,6 @@ namespace Learning.Api.Endpoints
 {
     public sealed class IdempotencyFilter : IEndpointFilter
     {
-        private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
-
         public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
         {
             HttpContext httpContext = context.HttpContext;
@@ -54,20 +51,7 @@ namespace Learning.Api.Endpoints
                 return false;
             }
 
-            string? raw = httpContext.Request.Headers["Idempotency-Key"].ToString();
-            if (string.IsNullOrWhiteSpace(raw))
-            {
-                return false;
-            }
-
-            string candidate = raw.Trim();
-            if (candidate.Length is 0 or > 200)
-            {
-                return false;
-            }
-
-            key = candidate;
-            return true;
+            return IdempotencyHash.TryNormalize(httpContext.Request.Headers["Idempotency-Key"].ToString(), out key);
         }
 
         private static string HashRequest(EndpointFilterInvocationContext context, IdempotencyScope scope)
@@ -76,7 +60,7 @@ namespace Learning.Api.Endpoints
             {
                 if (argument is IIdempotentRequest request)
                 {
-                    byte[] json = JsonSerializer.SerializeToUtf8Bytes(request, request.GetType(), Json);
+                    byte[] json = IdempotencyHash.Utf8Json(request);
                     return Convert.ToHexString(SHA256.HashData(Material(json, context.HttpContext, scope)));
                 }
             }

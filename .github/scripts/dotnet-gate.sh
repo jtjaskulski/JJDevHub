@@ -81,13 +81,14 @@ test_total() {
 
 run_filtered_tests() {
   local filter=$1
+  shift
   local log code total failed_line failed
   if ! has_test_project; then
     no_material
   fi
   log=$(mktemp)
   set +e
-  dotnet test --solution JJDevHub.slnx -c Release --filter "$filter" >"$log" 2>&1
+  dotnet test --solution JJDevHub.slnx -c Release --filter "$filter" "$@" >"$log" 2>&1
   code=$?
   set -e
   cat "$log"
@@ -134,7 +135,7 @@ case $job in
       --output "$root/artifacts/coverage/coverage.cobertura.xml" \
       --output-format cobertura \
       --nologo \
-      -- dotnet test --solution JJDevHub.slnx -c Release --filter 'Category!=Integration&Category!=Performance' --ignore-exit-code 8
+      -- dotnet test --solution JJDevHub.slnx -c Release --filter 'Category!=Integration&Category!=Performance&Category!=Contract' --ignore-exit-code 8
     ;;
   format)
     if ! has_any '*.csproj' && ! has_any '*.cs'; then
@@ -147,7 +148,7 @@ case $job in
     run_filtered_tests 'Category=Integration|Category=Contract'
     ;;
   performance)
-    run_filtered_tests 'Category=Performance'
+    run_filtered_tests 'Category=Performance' --output Detailed --show-stdout all
     ;;
   *)
     echo "nieznany job: ${job}" >&2

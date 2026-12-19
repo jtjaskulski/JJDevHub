@@ -31,3 +31,17 @@ jobs:
 
       - name: Build
         run: bash .github/scripts/dotnet-gate.sh build
+
+      - name: Setup pnpm
+        if: hashFiles('src/clients/web/package.json') != ''
+        run: corepack enable
+
+      - name: Zależności klientów
+        if: hashFiles('src/clients/web/package.json') != ''
+        working-directory: src/clients
+        run: pnpm install --frozen-lockfile
+
+      - name: Build webu
+        if: hashFiles('src/clients/web/package.json') != ''
+        working-directory: src/clients
+        run: pnpm --filter @jjdevhub/web exec vite build

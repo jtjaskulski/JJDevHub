@@ -19,6 +19,7 @@ namespace Learning.Api.Endpoints
             LessonEndpoints.MapCompletion(app);
             CourseEndpoints.MapRead(app);
             LessonEndpoints.MapRead(app);
+            TechnologyEndpoints.MapRead(app);
         }
     }
 }
