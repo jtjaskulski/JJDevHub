@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2](https://github.com/jtjaskulski/JJDevHub/compare/gateway-v0.1.1...gateway-v0.1.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **gateway:** route clusters to the container port ([673643f](https://github.com/jtjaskulski/JJDevHub/commit/673643f02ae975b9ec5b4ea37f5b3618fdace558))
+* **gateway:** route clusters to the container port ([4eec831](https://github.com/jtjaskulski/JJDevHub/commit/4eec83150533d43ce6fe474f43cb23ee2555eaf5))
+
 ## [0.1.1](https://github.com/jtjaskulski/JJDevHub/compare/gateway-v0.1.0...gateway-v0.1.1) (2026-12-21)
 
 
