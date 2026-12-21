@@ -20,7 +20,7 @@ Na k3s Traefik i ServiceLB są wyłączone z tego samego powodu, w [numerze mani
 
 ### Konfiguracja tras w kodzie i w pliku
 
-Trasy produktu są w `appsettings.json` bez sekretów: klaster wskazuje nazwę usługi (`http://learning`), a nie adres laptopa. Problem, który zamyka, to trasa dopisana tylko w pamięci osoby, która stawia środowisko. Odpada trasa wyklinana na maszynie. Koszt: nowa usługa to zmiana tego pliku i AppHosta w numerze, który usługę dodaje.
+Trasy produktu są w `appsettings.json` bez sekretów: klaster wskazuje usługę na porcie kontenera (`http://learning:8080`), a nie adres laptopa. Problem, który zamyka, to trasa dopisana tylko w pamięci osoby, która stawia środowisko. Odpada trasa wyklinana na maszynie. Koszt: nowa usługa to zmiana tego pliku i AppHosta w numerze, który usługę dodaje.
 
 ### Wersja z środowiska
 
