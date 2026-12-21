@@ -89,7 +89,7 @@ namespace JJDevHub.Gateway.Security
                 options.AddPolicy(WebPolicy, policy =>
                 {
                     policy.WithOrigins(origins)
-                        .WithMethods(HttpMethods.Get, HttpMethods.Post, HttpMethods.Put)
+                        .WithMethods(HttpMethods.Get, HttpMethods.Post, HttpMethods.Put, HttpMethods.Delete)
                         .WithHeaders(
                             "Authorization",
                             "Content-Type",
