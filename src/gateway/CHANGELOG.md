@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/jtjaskulski/JJDevHub/compare/gateway-v0.1.0...gateway-v0.1.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **gateway:** allow DELETE in CORS policy ([09a8e6b](https://github.com/jtjaskulski/JJDevHub/commit/09a8e6b5d619f9a676780b209bc40009e4b358f2))
+* **gateway:** allow DELETE in CORS policy ([ff74c8e](https://github.com/jtjaskulski/JJDevHub/commit/ff74c8e6d2dcbe4e80e43c2e814121155825839b))
+
 ## 0.1.0 (2026-12-19)
 
 
