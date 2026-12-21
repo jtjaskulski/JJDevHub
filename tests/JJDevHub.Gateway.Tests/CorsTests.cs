@@ -124,6 +124,27 @@ namespace JJDevHub.Gateway.Tests
             allowedHeaders.Contains('*').ShouldBeFalse();
         }
 
+        [Fact]
+        public async Task Preflight_allows_delete()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            await using var factory = new HardeningGatewayFactory();
+            using HttpClient client = factory.CreateClient();
+            using var request = new HttpRequestMessage(HttpMethod.Options, "/contact/devices");
+            request.Headers.TryAddWithoutValidation("Origin", "http://localhost:5173");
+            request.Headers.TryAddWithoutValidation("Access-Control-Request-Method", "DELETE");
+            request.Headers.TryAddWithoutValidation(
+                "Access-Control-Request-Headers",
+                "authorization,content-type");
+
+            using HttpResponseMessage response = await client.SendAsync(request, cancellationToken);
+            string allowedMethods = string.Join(',', response.Headers.GetValues("Access-Control-Allow-Methods"));
+
+            response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+            response.Headers.GetValues("Access-Control-Allow-Origin").Single().ShouldBe("http://localhost:5173");
+            allowedMethods.Contains("DELETE", StringComparison.OrdinalIgnoreCase).ShouldBeTrue();
+        }
+
         private static HttpRequestMessage OriginGet(string origin)
         {
             var request = new HttpRequestMessage(HttpMethod.Get, "/versions");
