@@ -51,6 +51,7 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 | `Aspire.Hosting.Docker` | 13.6.5 | MIT | compose |
 | `Aspire.AppHost.Sdk` | 13.6.5 | MIT | szkielet |
 | `Aspire.Hosting.Testing` | 13.6.5 | MIT | test AppHosta |
+| `YamlDotNet` | 18.1.2 | MIT | pin przechodni Aspire |
 | `OpenTelemetry.Api` | 1.20.1 | Apache-2.0 | propagacja śladu w Learning |
 | `OpenTelemetry.Extensions.Hosting` | 1.20.1 | Apache-2.0 | szkielet |
 | `OpenTelemetry.Exporter.OpenTelemetryProtocol` | 1.20.1 | Apache-2.0 | szkielet |
@@ -105,6 +106,8 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 PactNet wchodzi jako 5.1.0. Ta wersja weryfikuje pakt samej wiadomości: w 5.0.1 silnik buduje adres `message://` i porównanie pól nie startuje. Licencja zostaje MIT.
 
 `Microsoft.Bcl.Cryptography` 10.0.16 jest bezpośrednią referencją Identity, Learning, bramy i helpera testów JWT, bo OpenIddict i `JwtBearer` wciągają 10.0.2, a ta wersja ma poradnik GHSA-jhxf-6qff-p2jg. Zostajemy na linii 10.0, nie na 11.
+
+`YamlDotNet` 18.1.2 jest bezpośrednią referencją AppHosta i testu integracyjnego, bo `Aspire.Hosting` 13.6.5 wciąga 18.1.0, a ta wersja ma poradnik GHSA-r5w3-c3gf-w53h. Linia Aspire zostaje 13.6.5: nowsze `Aspire.Hosting` nadal żąda `YamlDotNet` od 18.1.0. `CentralPackageTransitivePinningEnabled` zostaje `false`.
 
 Probe Kafki nie bierze paczki `AspNetCore.HealthChecks.Kafka`. Check tej paczki w wersji 9.0.0 publikuje wiadomość na topic, a broker nie tworzy topiców sam. Sprawdzenie w Learning czyta metadata bootstrap servers, timeout wynosi dwie sekundy i nie wysyła rekordu.
 
