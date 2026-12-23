@@ -1,0 +1,2 @@
+api Identity.Api Identity.Api.dll mcr.microsoft.com/dotnet/aspnet:10.0.16 identity
+relay Identity.Relay Identity.Relay.dll mcr.microsoft.com/dotnet/runtime:10.0.16 identity-relay
