@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/jtjaskulski/JJDevHub/compare/news-v0.1.0...news-v0.1.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **cicd:** queue main releases and register service images ([5214e7e](https://github.com/jtjaskulski/JJDevHub/commit/5214e7e325a4dc97b64e4b3e6e9c22c6c0339d2c))
+* **cicd:** queue main releases and register service images ([a2e0e4e](https://github.com/jtjaskulski/JJDevHub/commit/a2e0e4efcebf7b0c7ef67af19c944de0383f0560))
+
 ## 0.1.0 (2026-12-23)
 
 
