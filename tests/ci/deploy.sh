@@ -162,6 +162,8 @@ if "push-to-registry: true" not in workflow:
     die("atestacja nie jedzie do rejestru")
 if "docker push" not in workflow:
     die("brak docker push")
+if 'if docker push "$ref"' not in workflow:
+    die("push do GHCR nie jest ponawiany")
 if "--no-build" not in workflow:
     die("deploy buduje obraz")
 if "cat /etc/jjdevhub/compose.env" in workflow or "compose.env |" in workflow:

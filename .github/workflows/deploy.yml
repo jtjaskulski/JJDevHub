@@ -188,7 +188,18 @@ jobs:
             args+=(--build-arg "BASE_IMAGE=${BASE}")
           fi
           docker build "${args[@]}" --tag "$ref" .
-          docker push "$ref"
+          ok=0
+          for _ in 1 2 3 4 5 6; do
+            if docker push "$ref"; then
+              ok=1
+              break
+            fi
+            sleep 5
+          done
+          if [[ $ok -ne 1 ]]; then
+            echo "push obrazu nie przeszedł" >&2
+            exit 1
+          fi
           digest=$(docker image inspect "$ref" --format '{{range .RepoDigests}}{{.}}{{"\n"}}{{end}}' | awk -v prefix="${image}@" 'index($0, prefix) == 1 { sub(/^.*@/, ""); print; exit }')
           if [[ ! $digest =~ ^sha256:[0-9a-f]{64}$ ]]; then
             echo "brak digestu" >&2
