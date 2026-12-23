@@ -7,6 +7,7 @@ import pl from "@jjdevhub/i18n/pl.json" with { type: "json" };
 import { clearSession, refreshStorageKey } from "./auth/session";
 import { routes } from "./routes";
 import { installGateway } from "./stubGateway";
+import { webVersion } from "./webVersion";
 
 afterEach(() => {
   cleanup();
@@ -61,7 +62,7 @@ it("footer_shows_baked_web_version", async () => {
   const footer = await screen.findByRole("contentinfo");
   const text = footer.textContent ?? "";
   const labelAt = text.indexOf(pl["footer.versionLabel"]);
-  const versionAt = text.indexOf("web-v0.0.0");
+  const versionAt = text.indexOf(webVersion());
   expect(labelAt).toBeGreaterThanOrEqual(0);
   expect(versionAt).toBeGreaterThan(labelAt);
 });
@@ -169,7 +170,7 @@ it("dictionary_routes_render_the_shell", async () => {
     const heading = await screen.findByRole("heading", { name: title });
     expect(heading.textContent).toBe(title);
     expect(screen.getByRole("navigation")).toBeTruthy();
-    expect(screen.getByRole("contentinfo").textContent).toContain("web-v0.0.0");
+    expect(screen.getByRole("contentinfo").textContent).toContain(webVersion());
     expect(router.state.location.pathname).toBe(entry);
   }
 });
