@@ -284,7 +284,7 @@ jobs:
     environment: production
     timeout-minutes: 20
     concurrency:
-      group: deploy-${{ needs.publish.outputs.component }}
+      group: deploy-production
       cancel-in-progress: false
     permissions:
       contents: read
@@ -440,9 +440,10 @@ jobs:
                 exit 1
               fi
             done
-            if [[ $COMPONENT == cv ]]; then
-              body=$(curl --fail --silent --show-error http://127.0.0.1:8080/versions)
-              python3 - "$body" "$COMPONENT" "$TAG" <<'PY'
+            case $COMPONENT in
+              identity|news|learning|cv|contact)
+                body=$(curl --fail --silent --show-error http://127.0.0.1:8080/versions)
+                python3 - "$body" "$COMPONENT" "$TAG" <<'PY'
           import json
           import sys
 
@@ -452,7 +453,8 @@ jobs:
               print(f"pole {field} nie jest tagiem", file=sys.stderr)
               raise SystemExit(1)
           PY
-            fi
+                ;;
+            esac
             exit 0
           fi
           live=0

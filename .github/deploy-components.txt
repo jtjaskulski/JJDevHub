@@ -1,7 +1,16 @@
 gateway JJDevHub.Gateway JJDevHub.Gateway.dll
+identity Identity.Api Identity.Api.dll
+identity Identity.Relay Identity.Relay.dll
+news News.Api News.Api.dll
+news News.Relay News.Relay.dll
+news News.Projector News.Projector.dll
 learning Learning.Api Learning.Api.dll
 learning Learning.Relay Learning.Relay.dll
 learning Learning.Projector Learning.Projector.dll
 cv Cv.Api Cv.Api.dll
 cv Cv.Relay Cv.Relay.dll
 cv Cv.Projector Cv.Projector.dll
+contact Contact.Api Contact.Api.dll
+contact Contact.Relay Contact.Relay.dll
+contact Contact.Projector Contact.Projector.dll
+contact Contact.Push Contact.Push.dll

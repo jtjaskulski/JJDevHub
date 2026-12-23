@@ -76,6 +76,11 @@ if (app.Environment.IsDevelopment())
 }
 
 NewsAuth.Use(app);
+app.MapGet("/version", (IConfiguration configuration) =>
+{
+    string version = configuration["SERVICE_VERSION"] ?? "";
+    return Results.Text(version);
+}).AllowAnonymous();
 ArticleEndpoints.Map(app);
 await app.RunAsync();
 
