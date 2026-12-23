@@ -2,3 +2,6 @@ gateway JJDevHub.Gateway JJDevHub.Gateway.dll
 learning Learning.Api Learning.Api.dll
 learning Learning.Relay Learning.Relay.dll
 learning Learning.Projector Learning.Projector.dll
+cv Cv.Api Cv.Api.dll
+cv Cv.Relay Cv.Relay.dll
+cv Cv.Projector Cv.Projector.dll
