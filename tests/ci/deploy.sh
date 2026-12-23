@@ -3,6 +3,7 @@ set -euo pipefail
 
 root=$(cd -- "$(dirname -- "$0")/../.." && pwd)
 component_sh=$root/.github/scripts/deploy-component.sh
+matrix_sh=$root/.github/scripts/deploy-matrix.sh
 version_sh=$root/.github/scripts/set-service-version.sh
 verify_sh=$root/.github/scripts/verify-attestation.sh
 workflow=$root/.github/workflows/deploy.yml
@@ -55,6 +56,7 @@ expect_out() {
 expect_out 'component has no image yet' "$component_sh" web-v0.1.0 "$root"
 expect_out 'gateway JJDevHub.Gateway JJDevHub.Gateway.dll' "$component_sh" gateway-v0.1.0 "$root"
 expect_out $'learning Learning.Api Learning.Api.dll\nlearning Learning.Relay Learning.Relay.dll\nlearning Learning.Projector Learning.Projector.dll' "$component_sh" learning-v0.1.0 "$root"
+expect_out $'cv Cv.Api Cv.Api.dll\ncv Cv.Relay Cv.Relay.dll\ncv Cv.Projector Cv.Projector.dll' "$component_sh" cv-v0.1.0 "$root"
 if ! grep -qx 'api Learning.Api Learning.Api.dll mcr.microsoft.com/dotnet/aspnet:10.0.16 learning' "$root/deploy/components/learning.txt"; then
   fail "api nie jest na aspnet"
 fi
@@ -63,6 +65,22 @@ if ! grep -qx 'relay Learning.Relay Learning.Relay.dll mcr.microsoft.com/dotnet/
 fi
 if ! grep -qx 'projector Learning.Projector Learning.Projector.dll mcr.microsoft.com/dotnet/runtime:10.0.16 learning-projector' "$root/deploy/components/learning.txt"; then
   fail "projektor nie jest na runtime"
+fi
+if ! grep -qx 'api Cv.Api Cv.Api.dll mcr.microsoft.com/dotnet/aspnet:10.0.16 cv' "$root/deploy/components/cv.txt"; then
+  fail "cv api nie jest na aspnet"
+fi
+if ! grep -qx 'relay Cv.Relay Cv.Relay.dll mcr.microsoft.com/dotnet/runtime:10.0.16 cv-relay' "$root/deploy/components/cv.txt"; then
+  fail "cv relay nie jest na runtime"
+fi
+if ! grep -qx 'projector Cv.Projector Cv.Projector.dll mcr.microsoft.com/dotnet/runtime:10.0.16 cv-projector' "$root/deploy/components/cv.txt"; then
+  fail "cv projektor nie jest na runtime"
+fi
+cv_matrix=$(bash "$matrix_sh" cv "$root/deploy/components/cv.txt")
+if [[ $cv_matrix != *'"image":"jjdevhub-cv-api"'* || $cv_matrix != *'"image":"jjdevhub-cv-relay"'* || $cv_matrix != *'"image":"jjdevhub-cv-projector"'* ]]; then
+  fail "macierz cv ma złą nazwę obrazu" "$cv_matrix"
+fi
+if [[ $cv_matrix != *'"service":"cv"'* || $cv_matrix != *'"service":"cv-relay"'* || $cv_matrix != *'"service":"cv-projector"'* ]]; then
+  fail "macierz cv ma złą nazwę usługi" "$cv_matrix"
 fi
 run_script 1 "$component_sh" nope-v1.0.0 "$root"
 run_script 1 "$component_sh" gateway-v1 "$root"
@@ -117,12 +135,13 @@ fi
 run_script 1 "$version_sh" "$env_file" gateway-latest
 rm -f "$env_file" "${env_file}.err"
 
-python3 - "$workflow" "$versions" <<'PY'
+python3 - "$workflow" "$versions" "$root/src/apphost/JJDevHub.AppHost/appsettings.json" <<'PY'
 import pathlib
 import sys
 
 workflow = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
 versions = pathlib.Path(sys.argv[2]).read_text(encoding="utf-8")
+apphost = pathlib.Path(sys.argv[3]).read_text(encoding="utf-8")
 
 def die(message):
     raise SystemExit(message)
@@ -185,6 +204,12 @@ if "workflow_run" in versions:
     die("versions.yml ma workflow_run")
 if "bash tests/ci/deploy.sh" not in versions:
     die("suchy przebieg deployu nie jest w release-tags")
+if "brak sprawdzenia zdrowia" in workflow:
+    die("deploy.yml nie sprawdza zdrowia komponentu")
+if 'if [[ $COMPONENT == cv ]]; then' not in workflow:
+    die("deploy.yml nie sprawdza wersji cv")
+if "jjdevhub-cv-api:dev" not in apphost:
+    die("macierz cv nie zgadza się z AppHostem")
 PY
 
 zero=$(printf 'sha256:%064d' 0)

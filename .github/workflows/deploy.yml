@@ -408,7 +408,7 @@ jobs:
       - name: Zdrowie
         run: |
           set -euo pipefail
-          if [[ $COMPONENT == learning ]]; then
+          if [[ $COMPONENT != gateway ]]; then
             mapfile -t services < <(awk '{ print $1 }' images.txt)
             for service in "${services[@]}"; do
               running=0
@@ -429,11 +429,20 @@ jobs:
                 exit 1
               fi
             done
+            if [[ $COMPONENT == cv ]]; then
+              body=$(curl --fail --silent --show-error http://127.0.0.1:8080/versions)
+              python3 - "$body" "$COMPONENT" "$TAG" <<'PY'
+          import json
+          import sys
+
+          payload, field, tag = sys.argv[1:]
+          data = json.loads(payload)
+          if data.get(field) != tag:
+              print(f"pole {field} nie jest tagiem", file=sys.stderr)
+              raise SystemExit(1)
+          PY
+            fi
             exit 0
-          fi
-          if [[ $COMPONENT != gateway ]]; then
-            echo "brak sprawdzenia zdrowia dla ${COMPONENT}" >&2
-            exit 1
           fi
           live=0
           for _ in 1 2 3 4 5 6 7 8 9 10; do
