@@ -34,6 +34,11 @@ app.UseExceptionHandler();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapDefaultEndpoints();
+app.MapGet("/version", (IConfiguration configuration) =>
+{
+    string version = configuration["SERVICE_VERSION"] ?? "";
+    return Results.Text(version);
+}).AllowAnonymous();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous();

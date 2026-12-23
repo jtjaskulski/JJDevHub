@@ -12,6 +12,10 @@ on:
 
 permissions: {}
 
+concurrency:
+  group: versions-${{ github.event_name == 'push' && 'main' || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   release-tags:
     name: release-tags
@@ -66,6 +70,15 @@ jobs:
           config-file: .github/release-please-config.json
           manifest-file: .release-please-manifest.json
           token: ${{ secrets.GITHUB_TOKEN }}
+          skip-github-pull-request: true
+
+      - name: Pull request wydania
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        with:
+          config-file: .github/release-please-config.json
+          manifest-file: .release-please-manifest.json
+          token: ${{ secrets.GITHUB_TOKEN }}
+          skip-github-release: true
 
       - name: Tagi
         id: tags
