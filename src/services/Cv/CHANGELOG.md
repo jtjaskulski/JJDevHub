@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.1](https://github.com/jtjaskulski/JJDevHub/compare/cv-v0.1.0...cv-v0.1.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **cv:** register images for production deploy ([a5740c9](https://github.com/jtjaskulski/JJDevHub/commit/a5740c9e57e22a2d46d3f11afd584ebb00fdc34f))
+* **cv:** register images for production deploy ([ad4fb79](https://github.com/jtjaskulski/JJDevHub/commit/ad4fb7916fca554e96c1ce92dd76d41ede8d1a25))
+
 ## 0.1.0 (2026-12-23)
 
 
