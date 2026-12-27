@@ -12,7 +12,10 @@ RUN pnpm install --frozen-lockfile
 WORKDIR /work/src/clients/web
 ENV VITE_WEB_VERSION=${WEB_VERSION}
 RUN pnpm exec vite build
-FROM nginxinc/nginx-unprivileged:1.27.3-alpine AS final
+FROM nginx/nginx-unprivileged:1.31.11-alpine AS final
+USER root
+RUN apk upgrade --no-cache
 COPY deploy/docker/web.nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /work/src/clients/web/dist /usr/share/nginx/html
+USER 101
 EXPOSE 8080
