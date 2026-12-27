@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.3](https://github.com/jtjaskulski/JJDevHub/compare/gateway-v0.1.2...gateway-v0.1.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **infra:** drop stale glibc pin after base image rebuild ([16f3383](https://github.com/jtjaskulski/JJDevHub/commit/16f338356eff96b5853d448ed22f2b549bc6af0f))
+* **web:** register the production image for deploy ([401f03b](https://github.com/jtjaskulski/JJDevHub/commit/401f03b44f96f41e0f845863c38a511b973f6be9))
+* **web:** register the production image for deploy ([9f1013a](https://github.com/jtjaskulski/JJDevHub/commit/9f1013aaaf3cf35dab2581639d905b20ead05e6b))
+
 ## [0.1.2](https://github.com/jtjaskulski/JJDevHub/compare/gateway-v0.1.1...gateway-v0.1.2) (2026-12-21)
 
 
