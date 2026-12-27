@@ -9,6 +9,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   resetSessionBinds();
 });
 
@@ -89,6 +90,23 @@ it("client_source_has_no_service_host_or_secret", () => {
 
   expect(clientText.includes("react")).toBe(false);
   expect(gatewayBase()).toBe(baseUrl);
+});
+
+it("production_gateway_base_is_not_localhost", () => {
+  vi.stubEnv("DEV", false);
+  vi.stubEnv("PROD", true);
+  vi.stubEnv("VITE_API_BASE", "");
+
+  expect(gatewayBase()).toBe("");
+  expect(gatewayBase()).not.toBe(baseUrl);
+});
+
+it("configured_api_base_wins_in_production", () => {
+  vi.stubEnv("DEV", false);
+  vi.stubEnv("PROD", true);
+  vi.stubEnv("VITE_API_BASE", "https://jjdevhub.com/");
+
+  expect(gatewayBase()).toBe("https://jjdevhub.com");
 });
 
 it("authorization_header_comes_from_memory", async () => {
