@@ -397,6 +397,8 @@ jobs:
               raise SystemExit("pusta lista obrazów")
           if "learning" in seen and "learning-migrate" not in seen:
               seen["learning-migrate"] = seen["learning"]
+          if "identity" in seen and "identity-migrate" not in seen:
+              seen["identity-migrate"] = seen["identity"]
           lines = ["services:"]
           for service in sorted(seen):
               lines.append(f"  {service}:")

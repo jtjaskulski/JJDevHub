@@ -11,7 +11,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="EFCore.NamingConventions" />
     <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
     <PackageReference Include="OpenIddict.AspNetCore" />
     <PackageReference Include="OpenIddict.EntityFrameworkCore" />
     <PackageReference Include="Shouldly" />
@@ -21,6 +24,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\services\Identity\Identity.Api\Identity.Api.csproj" />
+    <ProjectReference Include="..\..\src\services\Identity\Identity.Infrastructure\Identity.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\shared\JJDevHub.Auth\JJDevHub.Auth.csproj" />
     <ProjectReference Include="..\JJDevHub.Testing\JJDevHub.Testing.csproj" />
     <ProjectReference Include="..\..\src\services\Identity\Identity.Application\Identity.Application.csproj" />
