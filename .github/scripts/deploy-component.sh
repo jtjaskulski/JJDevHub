@@ -84,7 +84,12 @@ while IFS= read -r line || [[ -n $line ]]; do
     echo "komponent spoza słownika: ${name}" >&2
     exit 1
   fi
-  if [[ ! $project =~ ^[A-Za-z0-9.]+$ || ! $assembly =~ ^[A-Za-z0-9.]+\.dll$ ]]; then
+  if [[ $name == web ]]; then
+    if [[ $project != web || $assembly != spa ]]; then
+      echo "zła nazwa obrazu: ${name}" >&2
+      exit 1
+    fi
+  elif [[ ! $project =~ ^[A-Za-z0-9.]+$ || ! $assembly =~ ^[A-Za-z0-9.]+\.dll$ ]]; then
     echo "zła nazwa obrazu: ${name}" >&2
     exit 1
   fi

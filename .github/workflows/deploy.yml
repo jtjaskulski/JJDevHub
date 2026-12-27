@@ -161,7 +161,12 @@ jobs:
         id: push
         run: |
           set -euo pipefail
-          if [[ ! $PROJECT =~ ^[A-Za-z0-9.]+$ || ! $ASSEMBLY =~ ^[A-Za-z0-9.]+\.dll$ ]]; then
+          if [[ $COMPONENT == web ]]; then
+            if [[ $PROJECT != web || $ASSEMBLY != spa ]]; then
+              echo "zła nazwa projektu" >&2
+              exit 1
+            fi
+          elif [[ ! $PROJECT =~ ^[A-Za-z0-9.]+$ || ! $ASSEMBLY =~ ^[A-Za-z0-9.]+\.dll$ ]]; then
             echo "zła nazwa projektu" >&2
             exit 1
           fi
@@ -175,17 +180,24 @@ jobs:
           fi
           image="ghcr.io/${OWNER}/${IMAGE_NAME}"
           ref="${image}:${TAG}"
-          args=(
-            --file deploy/docker/Dockerfile
-            --build-arg "PROJECT=${PROJECT}"
-            --build-arg "ASSEMBLY=${ASSEMBLY}"
-          )
-          if [[ -n $BASE ]]; then
-            if [[ ! $BASE =~ ^mcr\.microsoft\.com/dotnet/(aspnet|runtime):[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-              echo "zły obraz bazowy" >&2
-              exit 1
+          if [[ $COMPONENT == web ]]; then
+            args=(
+              --file deploy/docker/web.Dockerfile
+              --build-arg "WEB_VERSION=${TAG}"
+            )
+          else
+            args=(
+              --file deploy/docker/Dockerfile
+              --build-arg "PROJECT=${PROJECT}"
+              --build-arg "ASSEMBLY=${ASSEMBLY}"
+            )
+            if [[ -n $BASE ]]; then
+              if [[ ! $BASE =~ ^mcr\.microsoft\.com/dotnet/(aspnet|runtime):[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+                echo "zły obraz bazowy" >&2
+                exit 1
+              fi
+              args+=(--build-arg "BASE_IMAGE=${BASE}")
             fi
-            args+=(--build-arg "BASE_IMAGE=${BASE}")
           fi
           docker build "${args[@]}" --tag "$ref" .
           ok=0
@@ -441,6 +453,13 @@ jobs:
               fi
             done
             case $COMPONENT in
+              web)
+                body=$(curl --fail --silent --show-error http://127.0.0.1:8080/pl)
+                if [[ $body != *'id="root"'* ]]; then
+                  echo "brama nie oddaje webu" >&2
+                  exit 1
+                fi
+                ;;
               identity|news|learning|cv|contact)
                 body=$(curl --fail --silent --show-error http://127.0.0.1:8080/versions)
                 python3 - "$body" "$COMPONENT" "$TAG" <<'PY'
