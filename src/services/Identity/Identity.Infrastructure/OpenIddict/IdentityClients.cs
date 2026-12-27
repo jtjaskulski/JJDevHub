@@ -12,7 +12,7 @@ namespace Identity.Infrastructure.OpenIddict
 
         internal const string WebRedirect = "http://localhost:5173/callback";
 
-        internal const string WebProductionRedirect = "https://hub.jjdevhub.com/callback";
+        internal const string WebProductionRedirect = "https://jjdevhub.com/callback";
 
         internal const string MobileRedirect = "jjdevhub://callback";
 

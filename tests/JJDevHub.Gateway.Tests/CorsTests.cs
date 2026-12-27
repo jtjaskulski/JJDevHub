@@ -46,11 +46,11 @@ namespace JJDevHub.Gateway.Tests
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
             await using var factory = new HardeningGatewayFactory();
             using HttpClient client = factory.CreateClient();
-            using HttpRequestMessage request = OriginGet("https://hub.jjdevhub.com");
+            using HttpRequestMessage request = OriginGet("https://jjdevhub.com");
 
             using HttpResponseMessage response = await client.SendAsync(request, cancellationToken);
 
-            response.Headers.GetValues("Access-Control-Allow-Origin").Single().ShouldBe("https://hub.jjdevhub.com");
+            response.Headers.GetValues("Access-Control-Allow-Origin").Single().ShouldBe("https://jjdevhub.com");
             response.Headers.GetValues("Access-Control-Allow-Credentials").Single().ShouldBe("true");
         }
 
@@ -61,13 +61,13 @@ namespace JJDevHub.Gateway.Tests
             await using var factory = new HardeningGatewayFactory(environment: "Production");
             using HttpClient client = factory.CreateClient();
             using HttpRequestMessage localhostRequest = OriginGet("http://localhost:5173");
-            using HttpRequestMessage productRequest = OriginGet("https://hub.jjdevhub.com");
+            using HttpRequestMessage productRequest = OriginGet("https://jjdevhub.com");
 
             using HttpResponseMessage localhost = await client.SendAsync(localhostRequest, cancellationToken);
             using HttpResponseMessage product = await client.SendAsync(productRequest, cancellationToken);
 
             localhost.Headers.Contains("Access-Control-Allow-Origin").ShouldBeFalse();
-            product.Headers.GetValues("Access-Control-Allow-Origin").Single().ShouldBe("https://hub.jjdevhub.com");
+            product.Headers.GetValues("Access-Control-Allow-Origin").Single().ShouldBe("https://jjdevhub.com");
         }
 
         [Fact]
@@ -90,10 +90,10 @@ namespace JJDevHub.Gateway.Tests
             productionHardening.GetProperty("AuthPermitLimit").GetInt32().ShouldBe(30);
             productionHardening.GetProperty("AuthWindowSeconds").GetInt32().ShouldBe(10);
             productionHardening.GetProperty("AllowedOrigins").GetArrayLength().ShouldBe(1);
-            productionHardening.GetProperty("AllowedOrigins")[0].GetString().ShouldBe("https://hub.jjdevhub.com");
+            productionHardening.GetProperty("AllowedOrigins")[0].GetString().ShouldBe("https://jjdevhub.com");
             developmentHardening.GetProperty("AuthPermitLimit").GetInt32().ShouldBeGreaterThan(0);
             developmentHardening.GetProperty("AllowedOrigins").GetArrayLength().ShouldBe(2);
-            developmentHardening.GetProperty("AllowedOrigins")[0].GetString().ShouldBe("https://hub.jjdevhub.com");
+            developmentHardening.GetProperty("AllowedOrigins")[0].GetString().ShouldBe("https://jjdevhub.com");
             developmentHardening.GetProperty("AllowedOrigins")[1].GetString().ShouldBe("http://localhost:5173");
         }
 

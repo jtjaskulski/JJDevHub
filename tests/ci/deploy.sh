@@ -261,6 +261,8 @@ if "jjdevhub-web:dev" not in apphost:
     die("macierz web nie zgadza się z AppHostem")
 if "web)" not in workflow:
     die("deploy.yml nie sprawdza zdrowia webu")
+if "bundle webu woła localhost" not in workflow:
+    die("deploy.yml nie sprawdza bundla webu")
 if "/var/lib/jjdevhub/*.image.yml" not in workflow:
     die("deploy.yml nie składa overlayów wszystkich komponentów")
 if '-f "/var/lib/jjdevhub/${COMPONENT}.image.yml"' in workflow:

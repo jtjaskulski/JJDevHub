@@ -1,4 +1,4 @@
-import { gatewayBase } from "./client";
+import { gatewayHref } from "./client";
 
 export const webClientId = "jjdevhub-web";
 
@@ -98,7 +98,7 @@ async function postToken(fields: Record<string, string>): Promise<TokenPair | To
 }
 
 function gatewayUrl(path: string): string {
-  return new URL(path, `${gatewayBase()}/`).toString();
+  return gatewayHref(path);
 }
 
 async function readBody(response: Response): Promise<unknown> {
