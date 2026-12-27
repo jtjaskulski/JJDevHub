@@ -67,9 +67,10 @@ fi
 
 images=(
   'gateway JJDevHub.Gateway JJDevHub.Gateway.dll src/gateway/JJDevHub.Gateway/JJDevHub.Gateway.csproj'
+  'web web spa src/clients/web/package.json'
 )
 
-if [[ ! -f $root/deploy/docker/Dockerfile ]]; then
+if [[ ! -f $root/deploy/docker/Dockerfile && ! -f $root/deploy/docker/web.Dockerfile ]]; then
   printf 'no material\n'
   exit 0
 fi
@@ -96,7 +97,7 @@ dockerfile_changed=0
 while IFS= read -r path || [[ -n ${path:-} ]]; do
   path=${path%$'\r'}
   path=${path#./}
-  if [[ $path == deploy/docker/Dockerfile || $path == .dockerignore ]]; then
+  if [[ $path == deploy/docker/Dockerfile || $path == deploy/docker/web.Dockerfile || $path == deploy/docker/web.nginx.conf || $path == deploy/docker/web.Dockerfile.dockerignore || $path == .dockerignore ]]; then
     dockerfile_changed=1
   fi
 done <<<"$diff_output"

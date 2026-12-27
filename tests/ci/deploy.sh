@@ -53,7 +53,7 @@ expect_out() {
   fi
 }
 
-expect_out 'component has no image yet' "$component_sh" web-v0.1.0 "$root"
+expect_out 'web web spa' "$component_sh" web-v0.1.0 "$root"
 expect_out 'gateway JJDevHub.Gateway JJDevHub.Gateway.dll' "$component_sh" gateway-v0.1.0 "$root"
 expect_out $'identity Identity.Api Identity.Api.dll\nidentity Identity.Relay Identity.Relay.dll' "$component_sh" identity-v0.1.0 "$root"
 expect_out $'news News.Api News.Api.dll\nnews News.Relay News.Relay.dll\nnews News.Projector News.Projector.dll' "$component_sh" news-v0.1.0 "$root"
@@ -247,6 +247,10 @@ if "jjdevhub-identity:dev" not in apphost:
     die("macierz identity nie zgadza się z AppHostem")
 if "jjdevhub-contact:dev" not in apphost:
     die("macierz contact nie zgadza się z AppHostem")
+if "jjdevhub-web:dev" not in apphost:
+    die("macierz web nie zgadza się z AppHostem")
+if "web)" not in workflow:
+    die("deploy.yml nie sprawdza zdrowia webu")
 PY
 
 zero=$(printf 'sha256:%064d' 0)

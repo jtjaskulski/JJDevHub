@@ -27,6 +27,7 @@ namespace JJDevHub.Gateway.Tests
             Address(clusters, "learning").ShouldBe("http://learning:8080");
             Address(clusters, "cv").ShouldBe("http://cv:8080");
             Address(clusters, "contact").ShouldBe("http://contact:8080");
+            Address(clusters, "web").ShouldBe("http://web:8080");
         }
 
         private static string Address(JsonElement clusters, string name)

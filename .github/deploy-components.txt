@@ -14,3 +14,4 @@ contact Contact.Api Contact.Api.dll
 contact Contact.Relay Contact.Relay.dll
 contact Contact.Projector Contact.Projector.dll
 contact Contact.Push Contact.Push.dll
+web web spa
