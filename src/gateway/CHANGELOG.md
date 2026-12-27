@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.4](https://github.com/jtjaskulski/JJDevHub/compare/gateway-v0.1.3...gateway-v0.1.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* **web:** call the apex gateway from the production bundle ([fe62723](https://github.com/jtjaskulski/JJDevHub/commit/fe62723f063e69c708fc2ee50748c7f1807d87dd))
+* **web:** call the apex gateway from the production bundle ([9822d0a](https://github.com/jtjaskulski/JJDevHub/commit/9822d0ab45dd73c6b65e51bb30a5aa373fe39a10))
+
 ## [0.1.3](https://github.com/jtjaskulski/JJDevHub/compare/gateway-v0.1.2...gateway-v0.1.3) (2026-12-27)
 
 
