@@ -102,6 +102,10 @@ string contactProjectorBaseImage = Required(builder.Configuration, "Contact:Proj
 string contactPushBaseImage = Required(builder.Configuration, "Contact:PushBaseImage");
 int gatewayPort = RequiredPort(builder.Configuration, "Gateway:Port");
 string gatewayHost = Required(builder.Configuration, "Gateway:Host");
+string webName = Required(builder.Configuration, "Web:Name");
+string webImage = Required(builder.Configuration, "Web:Image");
+string webDockerfile = Required(builder.Configuration, "Web:Dockerfile");
+string webVersion = Required(builder.Configuration, "Web:Version");
 string telemetryName = Required(builder.Configuration, "Telemetry:Name");
 string telemetryScheme = Required(builder.Configuration, "Telemetry:Scheme");
 string telemetryImage = Required(builder.Configuration, "Telemetry:Image");
@@ -533,9 +537,15 @@ learningApi
     .WaitFor(kafka)
     .WaitForCompletion(kafkaInit);
 
+IResourceBuilder<ContainerResource> web = builder.AddDockerfile(webName, repositoryRoot, webDockerfile)
+    .WithBuildArg("WEB_VERSION", webVersion)
+    .WithHttpEndpoint(targetPort: 8080, name: "http", isProxied: false)
+    .PublishAsDockerComposeService((resource, service) => BindWebOnCompose(resource, service));
+
 IResourceBuilder<ProjectResource> gatewayApi = builder.AddProject<Projects.JJDevHub_Gateway>(gatewayName)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
     .WithEnvironment("OTEL_SERVICE_NAME", gatewayName)
+    .WaitFor(web)
     .PublishAsDockerFile(container => ConfigureGatewayImage(container));
 
 learningApi.WithEnvironment("Auth__Authority", identityApi.GetEndpoint("http"));
@@ -880,6 +890,22 @@ void BindGatewayOnLoopback(DockerComposeServiceResource resource, Service servic
     service.Environment["OTEL_EXPORTER_OTLP_PROTOCOL"] = "grpc";
     service.Environment["Auth__Authority"] = "http://" + identityName;
     service.DependsOn[telemetryName] = new ServiceDependency { Condition = "service_started" };
+    service.DependsOn[webName] = new ServiceDependency { Condition = "service_started" };
+}
+
+void BindWebOnCompose(DockerComposeServiceResource _, Service service)
+{
+    service.Image = webImage;
+    service.Build = new Build
+    {
+        Context = repositoryRoot,
+        Dockerfile = webDockerfile,
+        Args = new Dictionary<string, string>
+        {
+            ["WEB_VERSION"] = webVersion,
+        },
+    };
+    service.Ports = [];
 }
 
 void BindTelemetryOnLoopback(Service service)

@@ -67,12 +67,20 @@ jobs:
             [[ -z $line ]] && continue
             read -r projekt project assembly <<<"$line"
             tag="jjdevhub-${projekt}:${GITHUB_SHA}"
-            docker build \
-              --file deploy/docker/Dockerfile \
-              --build-arg "PROJECT=${project}" \
-              --build-arg "ASSEMBLY=${assembly}" \
-              --tag "$tag" \
-              .
+            if [[ $projekt == web ]]; then
+              docker build \
+                --file deploy/docker/web.Dockerfile \
+                --build-arg "WEB_VERSION=web-v0.0.0" \
+                --tag "$tag" \
+                .
+            else
+              docker build \
+                --file deploy/docker/Dockerfile \
+                --build-arg "PROJECT=${project}" \
+                --build-arg "ASSEMBLY=${assembly}" \
+                --tag "$tag" \
+                .
+            fi
             trivy image \
               --severity HIGH,CRITICAL \
               --exit-code 1 \
@@ -130,12 +138,20 @@ jobs:
             [[ -z $line ]] && continue
             read -r projekt project assembly <<<"$line"
             tag="jjdevhub-${projekt}:${GITHUB_SHA}"
-            docker build \
-              --file deploy/docker/Dockerfile \
-              --build-arg "PROJECT=${project}" \
-              --build-arg "ASSEMBLY=${assembly}" \
-              --tag "$tag" \
-              .
+            if [[ $projekt == web ]]; then
+              docker build \
+                --file deploy/docker/web.Dockerfile \
+                --build-arg "WEB_VERSION=web-v0.0.0" \
+                --tag "$tag" \
+                .
+            else
+              docker build \
+                --file deploy/docker/Dockerfile \
+                --build-arg "PROJECT=${project}" \
+                --build-arg "ASSEMBLY=${assembly}" \
+                --tag "$tag" \
+                .
+            fi
             out="sbom-${projekt}.spdx.json"
             syft "docker:${tag}" -o "spdx-json=${out}"
             if [[ ! -s $out ]]; then
@@ -200,12 +216,20 @@ jobs:
             [[ -z $line ]] && continue
             read -r projekt project assembly <<<"$line"
             tag="jjdevhub-${projekt}:${GITHUB_SHA}"
-            docker build \
-              --file deploy/docker/Dockerfile \
-              --build-arg "PROJECT=${project}" \
-              --build-arg "ASSEMBLY=${assembly}" \
-              --tag "$tag" \
-              .
+            if [[ $projekt == web ]]; then
+              docker build \
+                --file deploy/docker/web.Dockerfile \
+                --build-arg "WEB_VERSION=web-v0.0.0" \
+                --tag "$tag" \
+                .
+            else
+              docker build \
+                --file deploy/docker/Dockerfile \
+                --build-arg "PROJECT=${project}" \
+                --build-arg "ASSEMBLY=${assembly}" \
+                --tag "$tag" \
+                .
+            fi
             docker save "$tag" -o "image-subjects/image-${projekt}.tar"
           done < "${RUNNER_TEMP}/images.txt"
 
