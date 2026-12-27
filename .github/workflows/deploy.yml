@@ -410,10 +410,23 @@ jobs:
       - name: Uruchomienie
         run: |
           set -euo pipefail
+          overlays=()
+          shopt -s nullglob
+          for overlay in /var/lib/jjdevhub/*.image.yml; do
+            overlays+=(-f "$overlay")
+          done
+          if [[ ${#overlays[@]} -eq 0 ]]; then
+            echo "brak overlay obrazu" >&2
+            exit 1
+          fi
+          if [[ ! -f /var/lib/jjdevhub/${COMPONENT}.image.yml ]]; then
+            echo "brak overlay ${COMPONENT}" >&2
+            exit 1
+          fi
           docker compose \
             -p jjdevhub \
             -f aspire-output/docker-compose.yaml \
-            -f "/var/lib/jjdevhub/${COMPONENT}.image.yml" \
+            "${overlays[@]}" \
             --env-file /etc/jjdevhub/compose.env \
             up -d --no-build --no-recreate postgres
           mapfile -t services < <(awk '{ print $1 }' images.txt)
@@ -424,13 +437,22 @@ jobs:
           docker compose \
             -p jjdevhub \
             -f aspire-output/docker-compose.yaml \
-            -f "/var/lib/jjdevhub/${COMPONENT}.image.yml" \
+            "${overlays[@]}" \
             --env-file /etc/jjdevhub/compose.env \
             up -d --no-build --remove-orphans "${services[@]}"
 
       - name: Zdrowie
         run: |
           set -euo pipefail
+          overlays=()
+          shopt -s nullglob
+          for overlay in /var/lib/jjdevhub/*.image.yml; do
+            overlays+=(-f "$overlay")
+          done
+          if [[ ${#overlays[@]} -eq 0 ]]; then
+            echo "brak overlay obrazu" >&2
+            exit 1
+          fi
           if [[ $COMPONENT != gateway ]]; then
             mapfile -t services < <(awk '{ print $1 }' images.txt)
             for service in "${services[@]}"; do
@@ -439,7 +461,7 @@ jobs:
                 if docker compose \
                   -p jjdevhub \
                   -f aspire-output/docker-compose.yaml \
-                  -f "/var/lib/jjdevhub/${COMPONENT}.image.yml" \
+                  "${overlays[@]}" \
                   --env-file /etc/jjdevhub/compose.env \
                   ps --status running --format '{{.Service}}' | grep -qx "$service"; then
                   running=1
