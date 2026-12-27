@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.3](https://github.com/jtjaskulski/JJDevHub/compare/identity-v0.1.2...identity-v0.1.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **identity:** reject pem path that is a directory ([6e434d3](https://github.com/jtjaskulski/JJDevHub/commit/6e434d34629653810f1c01e9f638215f4849117f))
+* **identity:** reject pem path that is a directory ([dcf7398](https://github.com/jtjaskulski/JJDevHub/commit/dcf739809041935416f46be1a03cf366d36098e7))
+
 ## [0.1.2](https://github.com/jtjaskulski/JJDevHub/compare/identity-v0.1.1...identity-v0.1.2) (2026-12-27)
 
 
