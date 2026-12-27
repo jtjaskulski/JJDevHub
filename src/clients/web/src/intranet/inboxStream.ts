@@ -1,7 +1,7 @@
-import { gatewayBase } from "@jjdevhub/api-client/client";
+import { gatewayHref } from "@jjdevhub/api-client/client";
 
 export function inboxStreamUrl(token: string): string {
-  const url = new URL("/contact/inquiries/stream", `${gatewayBase()}/`);
+  const url = new URL(gatewayHref("/contact/inquiries/stream"));
   url.searchParams.set("access_token", token);
   return url.toString();
 }
