@@ -1,4 +1,4 @@
-import { bindAccessToken, gatewayBase } from "@jjdevhub/api-client/client";
+import { bindAccessToken, gatewayBase, gatewayHref } from "@jjdevhub/api-client/client";
 import {
   discoverEndSession,
   exchangeAuthorizationCode,
@@ -77,6 +77,43 @@ export async function beginLogin(next: string | null): Promise<string> {
     challenge,
     state,
   });
+}
+
+export function authorizeReturnUrl(authorize: string): string {
+  const url = new URL(authorize, "http://127.0.0.1");
+  return url.pathname + url.search;
+}
+
+export function localAuthorizeReturn(value: string | null): string | null {
+  if (value === null || !value.startsWith("/connect/authorize")) {
+    return null;
+  }
+
+  if (value.startsWith("//") || value.includes("\\") || value.includes("://")) {
+    return null;
+  }
+
+  return value;
+}
+
+export function postAccountLogin(email: string, password: string, returnUrl: string): void {
+  const form = document.createElement("form");
+  form.method = "post";
+  form.action = gatewayHref("/identity/account/login");
+  form.acceptCharset = "utf-8";
+  appendHidden(form, "email", email);
+  appendHidden(form, "password", password);
+  appendHidden(form, "returnUrl", returnUrl);
+  document.body.append(form);
+  form.submit();
+}
+
+function appendHidden(form: HTMLFormElement, name: string, value: string): void {
+  const input = document.createElement("input");
+  input.type = "hidden";
+  input.name = name;
+  input.value = value;
+  form.append(input);
 }
 
 export function completeLogin(code: string, state: string): Promise<LoginResult> {

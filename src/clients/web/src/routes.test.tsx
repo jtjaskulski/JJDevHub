@@ -101,7 +101,7 @@ it("lang_switch_is_absent_off_the_public_page", async () => {
 it("login_stays_outside_the_locale", async () => {
   const router = renderAt("/login");
   expect((await screen.findByRole("heading", { name: pl["nav.login"] })).textContent).toBe(pl["nav.login"]);
-  expect(screen.queryByLabelText(pl["auth.password"])).toBeNull();
+  expect(screen.getByLabelText(pl["auth.password"])).toBeTruthy();
   expect(router.state.location.pathname).toBe("/login");
 });
 
