@@ -2,6 +2,7 @@ using System.Net;
 
 using Aspire.Hosting;
 using Aspire.Hosting.ApplicationModel;
+using Aspire.Hosting.Dotnet;
 using Aspire.Hosting.Testing;
 
 using Shouldly;
@@ -23,7 +24,7 @@ namespace JJDevHub.Integration.Tests
                     ["Parameters:service-version=0.0.0-test"],
                     cancellationToken);
             DropLaptopVolume(Required(builder, "postgres"));
-            ProjectResource identity = RequiredProject(builder, "identity");
+            DotnetProjectResource identity = RequiredProject(builder, "identity");
             builder.CreateResourceBuilder(identity)
                 .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
                 .WithEnvironment("Identity__EphemeralKeys", "true");
@@ -61,9 +62,9 @@ namespace JJDevHub.Integration.Tests
             postgres.Annotations.Remove(named);
         }
 
-        private static ProjectResource RequiredProject(IDistributedApplicationTestingBuilder builder, string name)
+        private static DotnetProjectResource RequiredProject(IDistributedApplicationTestingBuilder builder, string name)
         {
-            if (Required(builder, name) is ProjectResource project)
+            if (Required(builder, name) is DotnetProjectResource project)
             {
                 return project;
             }
