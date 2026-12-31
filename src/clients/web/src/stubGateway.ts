@@ -13,7 +13,7 @@ export type Captured = {
 
 export const calls: Captured[] = [];
 
-type RouteHandler = (url: URL, request: Request) => Response | null;
+type RouteHandler = (url: URL, request: Request) => Response | Promise<Response> | null;
 
 export function unsignedToken(role: string): string {
   const header = btoa(JSON.stringify({ alg: "none" })).replaceAll("=", "");

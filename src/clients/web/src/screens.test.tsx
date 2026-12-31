@@ -106,6 +106,25 @@ it("home_empty_page_shows_hero_and_contact_cta", async () => {
   expect(screen.queryByText(pl["empty.list"])).toBeNull();
 });
 
+it("home_shows_hero_before_cv_arrives", async () => {
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  installGateway({
+    routes: (url) => {
+      if (url.pathname !== "/cv") {
+        return null;
+      }
+      return held.then(() => json(emptyCv()));
+    },
+  });
+  renderAt("/pl");
+  expect(await screen.findByRole("heading", { name: pl["home.heroFallback"] })).toBeTruthy();
+  expect(screen.getAllByRole("link", { name: pl["home.ctaContact"] }).length).toBeGreaterThan(0);
+  release();
+});
+
 it("theme_switch_sets_night_on_the_document", async () => {
   document.documentElement.dataset.theme = "day";
   renderAt("/pl");
@@ -425,8 +444,15 @@ it("lesson_complete_stays_pressed_after_replay", async () => {
   expect(screen.queryByText(pl["error.load"])).toBeNull();
 });
 
-it("footer_draws_six_version_rows", async () => {
+it("public_home_hides_the_version_footer", async () => {
   renderAt("/pl");
+  expect(await screen.findByRole("heading", { name: pl["home.heroFallback"] })).toBeTruthy();
+  expect(screen.queryByRole("contentinfo")).toBeNull();
+  expect(screen.queryByText(pl["footer.versionLabel"])).toBeNull();
+});
+
+it("footer_draws_six_version_rows", async () => {
+  renderAt("/login");
   await screen.findByText("identity-v0.1.0");
   const items = screen.getAllByRole("listitem");
   const labels = [
@@ -452,6 +478,29 @@ it("footer_draws_six_version_rows", async () => {
   }
 });
 
+it("footer_pending_does_not_claim_missing_deploy", async () => {
+  let release: () => void = () => undefined;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  installGateway({
+    routes: (url) => {
+      if (url.pathname !== "/versions") {
+        return null;
+      }
+      return held.then(() => json(versions()));
+    },
+  });
+  renderAt("/login");
+  await screen.findByRole("heading", { name: pl["nav.login"] });
+  const footer = screen.getByRole("contentinfo");
+  expect(footer.querySelector("ul")?.getAttribute("aria-busy")).toBe("true");
+  expect(footer.textContent).not.toContain(pl["version.missing"]);
+  release();
+  expect(await screen.findByText("identity-v0.1.0")).toBeTruthy();
+  expect(footer.querySelector("ul")?.getAttribute("aria-busy")).toBe("false");
+});
+
 it("footer_missing_field_uses_version_missing", async () => {
   installGateway({
     routes: (url) => {
@@ -463,7 +512,7 @@ it("footer_missing_field_uses_version_missing", async () => {
       return json(report);
     },
   });
-  renderAt("/pl");
+  renderAt("/login");
   await screen.findByText("identity-v0.1.0");
   const items = screen.getAllByRole("listitem");
   expect(items).toHaveLength(6);

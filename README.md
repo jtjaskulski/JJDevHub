@@ -120,7 +120,7 @@ Adres publiczny zaczyna się od `/:lang`, gdzie `lang` to `pl` albo `en`: skrót
 
 Telefon (Expo, React Native) ma ekrany o tych samych nazwach rzeczy. Edytory zostają w intranecie webu. Contact wysyła dwa pushe na telefon właściciela: studenci i rekruterzy.
 
-Wygląd: paleta dnia i nocy w `src/clients/shared/theme/tokens.ts` (dzień tło `#ffffff`, atrament `#0d0e14`, akcent `#7a5cff`; noc tło `#0b0c12`). Krój Inter, kod JetBrains Mono. Heks stoi w tym pliku tokenów. Teksty chromu są w `src/clients/shared/i18n/pl.json` i `en.json`, z tym samym zestawem kluczy. Stopka webu pokazuje `web-vX.Y.Z`. Ekran O aplikacji pokazuje `mobile-vX.Y.Z`. Pod spodem jest sześć wierszy z `GET /versions`.
+Wygląd: paleta dnia i nocy w `src/clients/shared/theme/tokens.ts` (dzień tło `#ffffff`, atrament `#0d0e14`, akcent `#7a5cff`; noc tło `#0b0c12`). Krój Inter, kod JetBrains Mono. Heks stoi w tym pliku tokenów. Teksty chromu są w `src/clients/shared/i18n/pl.json` i `en.json`, z tym samym zestawem kluczy. Publiczne strony webu nie pokazują numerów wdrożenia. Logowanie i intranet pokazują `web-vX.Y.Z` oraz sześć wierszy z `GET /versions`. Ekran O aplikacji pokazuje `mobile-vX.Y.Z` i te same sześć wierszy.
 
 ## Stos
 

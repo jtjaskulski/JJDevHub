@@ -13,9 +13,10 @@ test.describe("@mocked", () => {
     await page.goto("/pl/courses/przyklad/lekcja");
     await expect(page.getByRole("heading", { name: lessonTitle })).toBeVisible();
     await expect(page.locator("article script")).toHaveCount(0);
-    await expect(page.locator("footer")).toContainText("web-v");
+    await expect(page.locator("footer")).toHaveCount(0);
     await page.goto("/intranet");
     await expect(page).toHaveURL(/\/login/);
+    await expect(page.locator("footer")).toContainText("web-v");
   });
 
   test("guest_does_not_see_lesson_complete", async ({ page }) => {
@@ -43,6 +44,7 @@ test.describe("@mocked", () => {
     await page.getByRole("link", { name: "Intranet" }).click();
     await expect(page).toHaveURL(/\/login/);
     await expect(page.getByRole("heading", { name: "Logowanie" })).toBeVisible();
+    await expect(page.locator("footer")).toContainText("web-v");
   });
 
   test("guest_from_intranet_cv_goes_to_login_with_next", async ({ page }) => {
@@ -56,7 +58,7 @@ test.describe("@mocked", () => {
     await page.goto("/en/courses/przyklad/lekcja");
     await expect(page.getByRole("heading", { name: lessonTitle })).toBeVisible();
     await expect(page.locator("article script")).toHaveCount(0);
-    await expect(page.locator("footer")).toContainText("web-v");
+    await expect(page.locator("footer")).toHaveCount(0);
   });
 
   test("mocked_lesson_sends_accept_language_pl", async ({ page }) => {
