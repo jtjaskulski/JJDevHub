@@ -4,8 +4,10 @@ import { resolveLocale } from "@jjdevhub/i18n/locale";
 import { translate } from "@jjdevhub/i18n/translate";
 import { homePath } from "./auth/pkce";
 import { hasSession, logout, subscribeSession } from "./auth/session";
+import { DocumentTitle } from "./DocumentTitle";
 import { Footer } from "./Footer";
 import { LanguageSwitch } from "./LanguageSwitch";
+import { ThemeSwitch } from "./ThemeSwitch";
 
 type ShellLink = {
   key: string;
@@ -45,26 +47,35 @@ export function Shell() {
   }
 
   const logoutButton = signedIn ? (
-    <button type="button" onClick={() => void onLogout()}>
+    <button type="button" className="tool-button" onClick={() => void onLogout()}>
       {translate(locale, "nav.logout")}
     </button>
   ) : null;
 
   return (
-    <div className="flex min-h-svh flex-col bg-canvas font-sans text-ink">
-      <div className="h-xs bg-accent" />
-      <header className="flex flex-wrap items-center gap-lg px-lg py-md">
-        <nav className="flex flex-wrap gap-lg">
+    <div className="shell bg-canvas font-sans text-ink">
+      <DocumentTitle locale={locale} />
+      <a className="skip-link button" href="#content">
+        {translate(locale, "skip.content")}
+      </a>
+      <header className="shell-header">
+        <Link className="brand" to={localePath}>
+          {translate(locale, "brand.name")}
+        </Link>
+        <nav className="shell-nav" aria-label={translate(locale, "brand.name")}>
           {links.map((link) => (
             <Link key={link.key} to={link.href(localePath)}>
               {translate(locale, link.key)}
             </Link>
           ))}
         </nav>
-        <LanguageSwitch />
-        {logoutButton}
+        <div className="shell-tools">
+          <LanguageSwitch />
+          <ThemeSwitch locale={locale} />
+          {logoutButton}
+        </div>
       </header>
-      <main className="flex-1 px-lg py-md">
+      <main id="content" className="shell-main">
         <Outlet />
       </main>
       <Footer locale={locale} />

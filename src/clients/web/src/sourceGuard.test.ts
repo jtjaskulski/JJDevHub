@@ -4,11 +4,11 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
-import { tokens } from "@jjdevhub/theme";
+import { tokenHexes } from "@jjdevhub/theme";
 
 const webDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const hexPattern = /#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{4}|[0-9a-fA-F]{3})\b/g;
-const palette = new Set<string>(Object.values(tokens.color));
+const palette = new Set(tokenHexes().map((hex) => hex.toLowerCase()));
 
 function listFiles(dir: string): string[] {
   const files: string[] = [];
@@ -38,6 +38,10 @@ function isTestFile(file: string): boolean {
   return file.endsWith(".test.ts") || file.endsWith(".test.tsx");
 }
 
+function isBinaryAsset(file: string): boolean {
+  return /\.(png|webp|jpg|jpeg|ico|woff2?|gif)$/i.test(file);
+}
+
 it("styles_hexes_are_a_subset_of_tokens", () => {
   const text = readFileSync(path.join(webDir, "src/styles.css"), "utf8");
   const hexes = text.match(hexPattern) ?? [];
@@ -53,7 +57,12 @@ it("web_source_has_no_hex_fetch_or_react_fc", () => {
   let rawHtmlCount = 0;
   let rawHtmlFile = "";
   for (const file of listFiles(webDir)) {
-    if (isTestFile(file) || file.endsWith(`${path.sep}styles.css`) || file.endsWith(`${path.sep}playwright.config.ts`)) {
+    if (
+      isTestFile(file) ||
+      isBinaryAsset(file) ||
+      file.endsWith(`${path.sep}styles.css`) ||
+      file.endsWith(`${path.sep}playwright.config.ts`)
+    ) {
       continue;
     }
     const text = readFileSync(file, "utf8");

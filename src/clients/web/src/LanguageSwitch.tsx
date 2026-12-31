@@ -21,6 +21,7 @@ export function LanguageSwitch() {
   return (
     <button
       type="button"
+      className="tool-button"
       onClick={() => {
         const target = switchedPath(location.pathname, next);
         navigate(`${target}${location.search}${location.hash}`);

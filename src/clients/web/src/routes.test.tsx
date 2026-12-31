@@ -53,7 +53,7 @@ function signInOwner() {
 
 it("unknown_lang_redirects_to_pl", async () => {
   const router = renderAt("/de/courses");
-  expect(await screen.findByText(pl["empty.list"])).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: pl["home.heroFallback"] })).toBeTruthy();
   expect(router.state.location.pathname).toBe("/pl");
 });
 
@@ -143,22 +143,22 @@ it("locale_routes_are_declared_after_the_fixed_ones", () => {
 
 it("root_and_unknown_segment_land_on_pl", async () => {
   const root = renderAt("/");
-  await screen.findByText(pl["empty.list"]);
+  await screen.findByRole("heading", { name: pl["home.heroFallback"] });
   expect(root.state.location.pathname).toBe("/pl");
   cleanup();
   const unknown = renderAt("/xx");
-  await screen.findByText(pl["empty.list"]);
+  await screen.findByRole("heading", { name: pl["home.heroFallback"] });
   expect(unknown.state.location.pathname).toBe("/pl");
 });
 
 it("unknown_tail_stays_on_the_locale", async () => {
   const english = renderAt("/en/missing");
-  expect((await screen.findByRole("heading", { name: "error.notFound" })).textContent).toBe("error.notFound");
+  expect((await screen.findByRole("heading", { name: en["error.notFound"] })).textContent).toBe(en["error.notFound"]);
   expect(english.state.location.pathname).toBe("/en/missing");
   cleanup();
   signInOwner();
   const intranet = renderAt("/intranet/missing");
-  expect((await screen.findByRole("heading", { name: "error.notFound" })).textContent).toBe("error.notFound");
+  expect((await screen.findByRole("heading", { name: pl["error.notFound"] })).textContent).toBe(pl["error.notFound"]);
   expect(intranet.state.location.pathname).toBe("/intranet/missing");
 });
 
