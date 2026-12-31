@@ -1,5 +1,38 @@
 # Changelog
 
+## [0.1.4](https://github.com/jtjaskulski/JJDevHub/compare/gateway-v0.1.3...gateway-v0.1.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* **web:** call the apex gateway from the production bundle ([fe62723](https://github.com/jtjaskulski/JJDevHub/commit/fe62723f063e69c708fc2ee50748c7f1807d87dd))
+* **web:** call the apex gateway from the production bundle ([9822d0a](https://github.com/jtjaskulski/JJDevHub/commit/9822d0ab45dd73c6b65e51bb30a5aa373fe39a10))
+
+## [0.1.3](https://github.com/jtjaskulski/JJDevHub/compare/gateway-v0.1.2...gateway-v0.1.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **infra:** drop stale glibc pin after base image rebuild ([16f3383](https://github.com/jtjaskulski/JJDevHub/commit/16f338356eff96b5853d448ed22f2b549bc6af0f))
+* **web:** register the production image for deploy ([401f03b](https://github.com/jtjaskulski/JJDevHub/commit/401f03b44f96f41e0f845863c38a511b973f6be9))
+* **web:** register the production image for deploy ([9f1013a](https://github.com/jtjaskulski/JJDevHub/commit/9f1013aaaf3cf35dab2581639d905b20ead05e6b))
+
+## [0.1.2](https://github.com/jtjaskulski/JJDevHub/compare/gateway-v0.1.1...gateway-v0.1.2) (2026-12-21)
+
+
+### Bug Fixes
+
+* **gateway:** route clusters to the container port ([673643f](https://github.com/jtjaskulski/JJDevHub/commit/673643f02ae975b9ec5b4ea37f5b3618fdace558))
+* **gateway:** route clusters to the container port ([4eec831](https://github.com/jtjaskulski/JJDevHub/commit/4eec83150533d43ce6fe474f43cb23ee2555eaf5))
+
+## [0.1.1](https://github.com/jtjaskulski/JJDevHub/compare/gateway-v0.1.0...gateway-v0.1.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **gateway:** allow DELETE in CORS policy ([09a8e6b](https://github.com/jtjaskulski/JJDevHub/commit/09a8e6b5d619f9a676780b209bc40009e4b358f2))
+* **gateway:** allow DELETE in CORS policy ([ff74c8e](https://github.com/jtjaskulski/JJDevHub/commit/ff74c8e6d2dcbe4e80e43c2e814121155825839b))
+
 ## 0.1.0 (2026-12-19)
 
 

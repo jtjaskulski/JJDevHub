@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@jjdevhub/i18n": "workspace:*",
-    "@tanstack/react-query": "5.108.8",
+    "@tanstack/react-query": "5.108.9",
     "openapi-fetch": "0.17.0",
     "react": "19.3.1"
   },

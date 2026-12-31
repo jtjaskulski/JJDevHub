@@ -1,0 +1,43 @@
+# Changelog
+
+## [0.1.2](https://github.com/jtjaskulski/JJDevHub/compare/web-v0.1.1...web-v0.1.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **web:** call the apex gateway from the production bundle ([fe62723](https://github.com/jtjaskulski/JJDevHub/commit/fe62723f063e69c708fc2ee50748c7f1807d87dd))
+* **web:** call the apex gateway from the production bundle ([9822d0a](https://github.com/jtjaskulski/JJDevHub/commit/9822d0ab45dd73c6b65e51bb30a5aa373fe39a10))
+
+## [0.1.1](https://github.com/jtjaskulski/JJDevHub/compare/web-v0.1.0...web-v0.1.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* **infra:** drop stale glibc pin after base image rebuild ([16f3383](https://github.com/jtjaskulski/JJDevHub/commit/16f338356eff96b5853d448ed22f2b549bc6af0f))
+* **web:** register the production image for deploy ([401f03b](https://github.com/jtjaskulski/JJDevHub/commit/401f03b44f96f41e0f845863c38a511b973f6be9))
+* **web:** register the production image for deploy ([9f1013a](https://github.com/jtjaskulski/JJDevHub/commit/9f1013aaaf3cf35dab2581639d905b20ead05e6b))
+
+## 0.1.0 (2026-12-23)
+
+
+### Features
+
+* **web:** add owner intranet with if-match ([ee17fc0](https://github.com/jtjaskulski/JJDevHub/commit/ee17fc0194201d0458df99ebcf0a906b2ecca73e))
+* **web:** add owner intranet with if-match ([c4d246f](https://github.com/jtjaskulski/JJDevHub/commit/c4d246f3df8eac3d89837d00a5f3875318b94f32))
+* **web:** add the locale route shell ([174697a](https://github.com/jtjaskulski/JJDevHub/commit/174697ab66ab9fb028834f09989a4e76ccdb72ed))
+* **web:** add the locale route shell ([5625577](https://github.com/jtjaskulski/JJDevHub/commit/56255778cdf3fa3072b5867f3d26ec38a51f238a))
+* **web:** add the typed gateway client ([b18e98e](https://github.com/jtjaskulski/JJDevHub/commit/b18e98ec6b9a9b21b4a3fb223f9f5dcb9feaf145))
+* **web:** add the typed gateway client ([5e042c0](https://github.com/jtjaskulski/JJDevHub/commit/5e042c0c94f0b2158d064d58000d0259179cce0f))
+* **web:** cover the public lesson in playwright ([34f8764](https://github.com/jtjaskulski/JJDevHub/commit/34f8764ea4c0cd9848d5e7f03d8383cdbf0aa960))
+* **web:** cover the public lesson in playwright ([ea1ce7e](https://github.com/jtjaskulski/JJDevHub/commit/ea1ce7eb0a8becdcfea07d765b1819afdd3b28c4))
+* **web:** show public screens ([bb0e344](https://github.com/jtjaskulski/JJDevHub/commit/bb0e34406cfea52133d8d09fc51a82519a5a178e))
+* **web:** show public screens ([055d983](https://github.com/jtjaskulski/JJDevHub/commit/055d983eae7f396bb8480be456bd9b0a08a1b1a7))
+* **web:** sign in with authorization code PKCE ([05fa034](https://github.com/jtjaskulski/JJDevHub/commit/05fa0342df070f173ec6c142960ff0e77b4b37d2))
+* **web:** sign in with authorization code PKCE ([3a9dcfa](https://github.com/jtjaskulski/JJDevHub/commit/3a9dcfa900d1df196bdc089efb71bd89aefe1250))
+
+
+### Bug Fixes
+
+* **web:** corrected viteconfig ([0b1e6be](https://github.com/jtjaskulski/JJDevHub/commit/0b1e6bedf8ac10672d46e3c85bf829309578837e))
+* **web:** read the baked version in footer tests ([9e5c047](https://github.com/jtjaskulski/JJDevHub/commit/9e5c047339348bef6ff02df7bd184ea93d03eacc))
+* **web:** read the baked version in footer tests ([bf31cff](https://github.com/jtjaskulski/JJDevHub/commit/bf31cff41d43c7132000a5937eec0928303a6312))
