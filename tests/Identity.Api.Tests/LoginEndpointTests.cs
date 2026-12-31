@@ -9,6 +9,7 @@ using Identity.Domain;
 using JJDevHub.Shared.Kernel;
 
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc.Testing;
 
 using Shouldly;
 
@@ -17,6 +18,29 @@ namespace Identity.Api.Tests
     public sealed class LoginEndpointTests
     {
         private const string Password = "not-a-real-password";
+
+        [Fact]
+        public async Task Html_login_failure_redirects_to_the_web_form()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            await using var factory = new IdentityApiFactory();
+            factory.SeedAccount(AccountOf("student@example.com", Password));
+            using HttpClient client = factory.CreateClient(new WebApplicationFactoryClientOptions
+            {
+                AllowAutoRedirect = false,
+            });
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/account/login");
+            request.Headers.Accept.ParseAdd("text/html");
+            request.Content = Form("student@example.com", "other-password");
+
+            using HttpResponseMessage response = await client.SendAsync(request, cancellationToken);
+            string location = response.Headers.Location?.ToString() ?? "";
+
+            response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+            location.Contains("/login?", StringComparison.Ordinal).ShouldBeTrue();
+            location.Contains("failed=1", StringComparison.Ordinal).ShouldBeTrue();
+            location.Contains("other-password", StringComparison.Ordinal).ShouldBeFalse();
+        }
 
         [Fact]
         public async Task Unknown_email_and_wrong_password_share_credentials_invalid()

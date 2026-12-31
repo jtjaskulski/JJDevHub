@@ -31,6 +31,29 @@ namespace JJDevHub.Gateway.Tests
         }
 
         [Fact]
+        public async Task Thirty_first_account_login_request_returns_429()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            using var origin = CountingOrigin.Start();
+            await using var factory = new HardeningGatewayFactory(origin.Address, 30);
+            using HttpClient client = factory.CreateClient();
+
+            for (int sent = 0; sent < 30; sent++)
+            {
+                using HttpRequestMessage request = AccountLogin();
+                using HttpResponseMessage response = await client.SendAsync(request, cancellationToken);
+                response.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+            }
+
+            using HttpRequestMessage limitedRequest = AccountLogin();
+            using HttpResponseMessage limited = await client.SendAsync(limitedRequest, cancellationToken);
+
+            limited.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
+            limited.Headers.Contains("Retry-After").ShouldBeTrue();
+            origin.Count.ShouldBe(30);
+        }
+
+        [Fact]
         public async Task Thirty_first_connect_request_returns_429()
         {
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
@@ -153,6 +176,16 @@ namespace JJDevHub.Gateway.Tests
         private static HttpRequestMessage Connect()
         {
             return new HttpRequestMessage(HttpMethod.Get, "/connect/authorize");
+        }
+
+        private static HttpRequestMessage AccountLogin()
+        {
+            var request = new HttpRequestMessage(HttpMethod.Post, "/identity/account/login");
+            request.Content = new StringContent(
+                "email=a&password=b&returnUrl=%2Fconnect%2Fauthorize",
+                Encoding.UTF8,
+                "application/x-www-form-urlencoded");
+            return request;
         }
     }
 }
