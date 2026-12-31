@@ -3,8 +3,6 @@ import { expect, it } from "vitest";
 import pl from "@jjdevhub/i18n/pl.json" with { type: "json" };
 import { tokens } from "@jjdevhub/theme";
 import { installGateway } from "./stubGateway";
-import { webVersion } from "./webVersion";
-
 it("main_paints_the_shell", async () => {
   installGateway();
   document.body.innerHTML = '<div id="root"></div>';
@@ -15,6 +13,6 @@ it("main_paints_the_shell", async () => {
   await waitFor(() => {
     expect(document.querySelector("header")).not.toBeNull();
   });
-  expect(document.body.textContent).toContain(webVersion());
   expect(document.body.textContent).toContain(pl["nav.home"]);
+  expect(document.querySelector("footer")).toBeNull();
 });

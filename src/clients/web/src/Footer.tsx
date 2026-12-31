@@ -12,12 +12,20 @@ export function Footer({ locale }: { locale: Locale }) {
         {" "}
         {webVersion()}
       </span>
-      <ul>
+      <ul aria-busy={versions.isPending}>
         {versionFields.map((field) => (
           <li key={field}>
             <span>{translate(locale, `version.${field}`)}</span>
             {" "}
-            <span className="mono">{versionText(versions.data, versions.isError, field, translate(locale, "version.missing"))}</span>
+            <span className="mono">
+              {versionText(
+                versions.data,
+                versions.isPending,
+                versions.isError,
+                field,
+                translate(locale, "version.missing"),
+              )}
+            </span>
           </li>
         ))}
       </ul>
@@ -27,10 +35,15 @@ export function Footer({ locale }: { locale: Locale }) {
 
 function versionText(
   report: { [Key in VersionField]: string } | undefined,
+  pending: boolean,
   failed: boolean,
   field: VersionField,
   missing: string,
 ): string {
+  if (pending) {
+    return "";
+  }
+
   if (failed || report === undefined) {
     return missing;
   }

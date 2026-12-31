@@ -58,7 +58,7 @@ it("unknown_lang_redirects_to_pl", async () => {
 });
 
 it("footer_shows_baked_web_version", async () => {
-  renderAt("/pl");
+  renderAt("/login");
   const footer = await screen.findByRole("contentinfo");
   const text = footer.textContent ?? "";
   const labelAt = text.indexOf(pl["footer.versionLabel"]);
