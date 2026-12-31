@@ -139,10 +139,12 @@ Grafana i SonarQube stoją obok aplikacji. Ich licencja nie wchodzi do binarki u
 | `@types/react`, `@types/react-dom`, `@types/node` | MIT | test widoku |
 | `tailwindcss`, `@tailwindcss/vite` | MIT | web |
 | `@fontsource-variable/inter` | OFL-1.1 | web |
+| `@fontsource-variable/jetbrains-mono` | OFL-1.1 | kod na webie |
 | `@tanstack/react-query` | MIT | odczyt |
 | `openapi-fetch`, `openapi-typescript` | MIT | klient |
 | `dompurify` | Apache-2.0 albo MPL-2.0; bierzemy wydanie Apache-2.0 | drugie czyszczenie HTML |
 | `motion` | MIT | ruch webu |
+| `three`, `@react-three/fiber`, `@react-three/drei`, `@types/three` | MIT | scena 3D strony głównej |
 | `expo` | MIT | telefon |
 | `nativewind` | MIT | klasy telefonu |
 | `react-native-reanimated` | MIT | ruch telefonu |
