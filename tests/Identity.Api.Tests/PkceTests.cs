@@ -284,7 +284,7 @@ namespace Identity.Api.Tests
             await using AsyncServiceScope scope = fixture.Factory.Services.CreateAsyncScope();
             IOpenIddictApplicationManager manager = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
             (await manager.CountAsync(cancellationToken)).ShouldBe(2);
-            await AssertPublicAsync(manager, Web, [Redirect, "https://hub.jjdevhub.com/callback"], cancellationToken);
+            await AssertPublicAsync(manager, Web, [Redirect, "https://jjdevhub.com/callback"], cancellationToken);
             await AssertPublicAsync(manager, "jjdevhub-mobile", ["jjdevhub://callback"], cancellationToken);
         }
 

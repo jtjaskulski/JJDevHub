@@ -22,7 +22,24 @@ export function gatewayBase(): string {
     return configured.replace(/\/$/, "");
   }
 
-  return developmentBase;
+  if (typeof import.meta.env !== "undefined" && import.meta.env.DEV) {
+    return developmentBase;
+  }
+
+  if (typeof import.meta.env === "undefined") {
+    return developmentBase;
+  }
+
+  return "";
+}
+
+export function gatewayHref(path: string, baseUrl = gatewayBase()): string {
+  const origin = gatewayOrigin(baseUrl);
+  if (origin.length === 0) {
+    return path;
+  }
+
+  return new URL(path, `${origin}/`).toString();
 }
 
 let readAccessToken: () => string | null = () => null;
@@ -50,15 +67,16 @@ export function resetSessionBinds(): void {
 }
 
 export function createClient(baseUrl: string, locale: string) {
+  const resolvedBase = gatewayOrigin(baseUrl);
   const headers = { "Accept-Language": resolveLocale(locale) };
   const fetchRequest: typeof globalThis.fetch = (input, init) => globalThis.fetch(input, init);
   const clients = {
-    gateway: createOpenApiClient<gateway.paths>({ baseUrl, headers, fetch: fetchRequest }),
-    learning: createOpenApiClient<learning.paths>({ baseUrl, headers, fetch: fetchRequest }),
-    news: createOpenApiClient<news.paths>({ baseUrl, headers, fetch: fetchRequest }),
-    cv: createOpenApiClient<cv.paths>({ baseUrl, headers, fetch: fetchRequest }),
-    contact: createOpenApiClient<contact.paths>({ baseUrl, headers, fetch: fetchRequest }),
-    identity: createOpenApiClient<identity.paths>({ baseUrl, headers, fetch: fetchRequest }),
+    gateway: createOpenApiClient<gateway.paths>({ baseUrl: resolvedBase, headers, fetch: fetchRequest }),
+    learning: createOpenApiClient<learning.paths>({ baseUrl: resolvedBase, headers, fetch: fetchRequest }),
+    news: createOpenApiClient<news.paths>({ baseUrl: resolvedBase, headers, fetch: fetchRequest }),
+    cv: createOpenApiClient<cv.paths>({ baseUrl: resolvedBase, headers, fetch: fetchRequest }),
+    contact: createOpenApiClient<contact.paths>({ baseUrl: resolvedBase, headers, fetch: fetchRequest }),
+    identity: createOpenApiClient<identity.paths>({ baseUrl: resolvedBase, headers, fetch: fetchRequest }),
   };
   for (const client of Object.values(clients)) {
     attachAuth(client);
@@ -120,7 +138,29 @@ function isRecruiterInquiry(request: Request): boolean {
     return false;
   }
 
-  return new URL(request.url).pathname === "/contact/inquiries/recruiter";
+  return new URL(request.url, "http://local.invalid").pathname === "/contact/inquiries/recruiter";
+}
+
+function gatewayOrigin(baseUrl: string): string {
+  if (baseUrl.length > 0) {
+    return baseUrl.replace(/\/$/, "");
+  }
+
+  return pageOrigin();
+}
+
+function pageOrigin(): string {
+  const location = globalThis.location;
+  if (location === undefined) {
+    return "";
+  }
+
+  const origin = location.origin;
+  if (typeof origin !== "string" || origin.length === 0 || origin === "null") {
+    return "";
+  }
+
+  return origin;
 }
 
 function readBase(): string {

@@ -56,6 +56,7 @@ namespace JJDevHub.Gateway.Tests
                     ["ReverseProxy:Clusters:learning:Destinations:destination:Address"] = closed,
                     ["ReverseProxy:Clusters:cv:Destinations:destination:Address"] = closed,
                     ["ReverseProxy:Clusters:contact:Destinations:destination:Address"] = closed,
+                    ["ReverseProxy:Clusters:web:Destinations:destination:Address"] = closed,
                 };
             }
         }

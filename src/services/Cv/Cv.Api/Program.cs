@@ -76,6 +76,11 @@ if (app.Environment.IsDevelopment())
 }
 
 CvAuth.Use(app);
+app.MapGet("/version", (IConfiguration configuration) =>
+{
+    string version = configuration["SERVICE_VERSION"] ?? "";
+    return Results.Text(version);
+}).AllowAnonymous();
 CvEndpoints.Map(app);
 SectionEndpoints.Map(app);
 await app.RunAsync();
