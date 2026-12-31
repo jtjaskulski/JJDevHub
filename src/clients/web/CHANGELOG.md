@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/jtjaskulski/JJDevHub/compare/web-v0.2.1...web-v0.2.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* **web:** collect login credentials on the login page ([6cfcf1f](https://github.com/jtjaskulski/JJDevHub/commit/6cfcf1f2a189fb6e1b100f8e7066031f3bd40e47))
+
 ## [0.2.1](https://github.com/jtjaskulski/JJDevHub/compare/web-v0.2.0...web-v0.2.1) (2026-12-31)
 
 
