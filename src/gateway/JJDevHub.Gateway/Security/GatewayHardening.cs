@@ -295,6 +295,11 @@ namespace JJDevHub.Gateway.Security
                 return true;
             }
 
+            if (path.StartsWithSegments("/identity/account"))
+            {
+                return true;
+            }
+
             return path.StartsWithSegments("/contact/inquiries/recruiter");
         }
 

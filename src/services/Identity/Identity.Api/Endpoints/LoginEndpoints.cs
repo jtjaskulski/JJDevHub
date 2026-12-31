@@ -56,6 +56,11 @@ namespace Identity.Api.Endpoints
                 cancellationToken);
             if (!authenticated.IsSuccess)
             {
+                if (WantsHtml(httpContext.Request))
+                {
+                    return Results.Redirect("/login?failed=1&returnUrl=" + Uri.EscapeDataString(returnUrl));
+                }
+
                 if (authenticated.Error.Code == AuthenticateAccountHandler.InvalidCredentials)
                 {
                     return ProblemResults.Status(
@@ -71,6 +76,12 @@ namespace Identity.Api.Endpoints
             identity.AddClaim(new Claim(Claims.Subject, authenticated.Value.Id.ToString()));
             await httpContext.SignInAsync(Scheme, new ClaimsPrincipal(identity));
             return Results.LocalRedirect(returnUrl);
+        }
+
+        private static bool WantsHtml(HttpRequest request)
+        {
+            string accept = request.Headers.Accept.ToString();
+            return accept.Contains("text/html", StringComparison.OrdinalIgnoreCase);
         }
 
         private static bool IsLocal(string returnUrl)

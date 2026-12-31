@@ -359,6 +359,7 @@ namespace Identity.Api.Tests
                 cancellationToken);
             first.StatusCode.ShouldBe(HttpStatusCode.Redirect);
             string login = Location(first);
+            login.Contains("/login?", StringComparison.Ordinal).ShouldBeTrue();
             TokenResult logged = await LoginAsync(
                 client,
                 account.Email,

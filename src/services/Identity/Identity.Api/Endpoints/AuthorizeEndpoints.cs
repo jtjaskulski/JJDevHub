@@ -46,7 +46,7 @@ namespace Identity.Api.Endpoints
             }
 
             string returnUrl = httpContext.Request.Path.ToString() + httpContext.Request.QueryString.ToString();
-            return Results.Redirect("/account/login?returnUrl=" + Uri.EscapeDataString(returnUrl));
+            return Results.Redirect("/login?returnUrl=" + Uri.EscapeDataString(returnUrl));
         }
 
         private static async Task<Account?> FindAccountAsync(
