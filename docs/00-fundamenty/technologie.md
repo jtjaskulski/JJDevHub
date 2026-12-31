@@ -9,7 +9,7 @@ Pakiet wolno dodać, gdy licencja jest otwarta i darmowa także produkcyjnie: MI
 | Decyzja | Wybór | Co odpadło |
 | --- | --- | --- |
 | Framework | `net10.0`, SDK przypięty w `global.json` | osobny target na usługę |
-| Skład lokalny | .NET Aspire 13, pakiety `13.6.5` | ręczny compose jako jedyne źródło lokalnego stosu |
+| Skład lokalny | .NET Aspire 17, pakiety `17.0.2` | ręczny compose jako jedyne źródło lokalnego stosu |
 | Publikacja compose | `Aspire.Hosting.Docker` i `aspire publish` | pisany ręcznie plik, który rozjeżdża się z AppHostem |
 | Obraz aplikacji | jeden Dockerfile z `ARG PROJECT` | Dockerfile na usługę |
 | Baza | PostgreSQL 18, obraz `postgres:18` | SQL Server, MongoDB |
@@ -37,7 +37,7 @@ Pakiet wolno dodać, gdy licencja jest otwarta i darmowa także produkcyjnie: MI
 | Rejestr obrazów | GHCR | rejestr na laptopie |
 | CI | GitHub Actions na `ubuntu-latest` | runner własny na pull requeście |
 
-Aspire 13.6.5 jest linią pakietów hostingu: `Aspire.Hosting.PostgreSQL`, `Aspire.Hosting.Docker`, `Aspire.AppHost.Sdk`. `Aspire.Hosting.Kafka` nie wchodzi. Jego domyślny obraz to `confluentinc/confluent-local`, a licencja tego obrazu nie jest na liście dozwolonych. Broker jest zwykłym kontenerem `apache/kafka:4.4.0`, z topicami tworzonymi przez kontener jednorazowy. Klient `Confluent.Kafka` zostaje, bo sam pakiet jest na Apache-2.0.
+Aspire 17.0.2 jest linią pakietów hostingu: `Aspire.Hosting.PostgreSQL`, `Aspire.Hosting.Docker`, `Aspire.Hosting.AppHost`, `Aspire.Hosting.Dotnet`. AppHost rejestruje projekty przez `AddDotnetProject`. `Aspire.Hosting.Kafka` nie wchodzi. Jego domyślny obraz to `confluentinc/confluent-local`, a licencja tego obrazu nie jest na liście dozwolonych. Broker jest zwykłym kontenerem `apache/kafka:4.4.0`, z topicami tworzonymi przez kontener jednorazowy. Klient `Confluent.Kafka` zostaje, bo sam pakiet jest na Apache-2.0.
 
 NBomber od linii 5 nie jest wolny produkcyjnie. Linii 4 nie przypinamy. k6 jest na AGPL i też nie wchodzi. Job `performance` uruchamia projekt `tests/JJDevHub.Performance.Tests`: stała liczba żądań, percentyl i próg. Próg jest w numerze testów wydajnościowych.
 
@@ -47,10 +47,11 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 
 | Pakiet | Wersja | Licencja | Wchodzi |
 | --- | --- | --- | --- |
-| `Aspire.Hosting.PostgreSQL` | 13.6.5 | MIT | bazy |
-| `Aspire.Hosting.Docker` | 13.6.5 | MIT | compose |
-| `Aspire.AppHost.Sdk` | 13.6.5 | MIT | szkielet |
-| `Aspire.Hosting.Testing` | 13.6.5 | MIT | test AppHosta |
+| `Aspire.Hosting.PostgreSQL` | 17.0.2 | MIT | bazy |
+| `Aspire.Hosting.Docker` | 17.0.2 | MIT | compose |
+| `Aspire.Hosting.AppHost` | 17.0.2 | MIT | szkielet |
+| `Aspire.Hosting.Dotnet` | 17.0.2 | MIT | projekty AppHosta |
+| `Aspire.Hosting.Testing` | 17.0.2 | MIT | test AppHosta |
 | `YamlDotNet` | 18.1.2 | MIT | pin przechodni Aspire |
 | `OpenTelemetry.Api` | 1.20.1 | Apache-2.0 | propagacja śladu w Learning |
 | `OpenTelemetry.Extensions.Hosting` | 1.20.1 | Apache-2.0 | szkielet |
@@ -100,18 +101,18 @@ Wersje poniżej są pierwszym pinem. Podbicie idzie przez Dependabota i przechod
 | `Microsoft.Extensions.TimeProvider.Testing` | 10.11.0 | MIT | testy |
 | `TngTech.ArchUnitNET.xUnitV3` | 0.13.5 | Apache-2.0 | testy |
 | `PactNet` | 5.1.0 | MIT | kontrakt |
-| `Aspire.Hosting.Redis` | 13.6.5 | MIT | cache, faza klastra |
-| `Aspire.StackExchange.Redis` | z linii 13.6.5 | MIT | cache, faza klastra |
+| `Aspire.Hosting.Redis` | 17.0.2 | MIT | cache, faza klastra |
+| `Aspire.StackExchange.Redis` | z linii 17.0.2 | MIT | cache, faza klastra |
 
 PactNet wchodzi jako 5.1.0. Ta wersja weryfikuje pakt samej wiadomości: w 5.0.1 silnik buduje adres `message://` i porównanie pól nie startuje. Licencja zostaje MIT.
 
 `Microsoft.Bcl.Cryptography` 10.0.16 jest bezpośrednią referencją Identity, Learning, bramy i helpera testów JWT, bo OpenIddict i `JwtBearer` wciągają 10.0.2, a ta wersja ma poradnik GHSA-jhxf-6qff-p2jg. Zostajemy na linii 10.0, nie na 11.
 
-`YamlDotNet` 18.1.2 jest bezpośrednią referencją AppHosta i testu integracyjnego, bo `Aspire.Hosting` 13.6.5 wciąga 18.1.0, a ta wersja ma poradnik GHSA-r5w3-c3gf-w53h. Linia Aspire zostaje 13.6.5: nowsze `Aspire.Hosting` nadal żąda `YamlDotNet` od 18.1.0. `CentralPackageTransitivePinningEnabled` zostaje `false`.
+`YamlDotNet` 18.1.2 jest bezpośrednią referencją AppHosta i testu integracyjnego, bo `Aspire.Hosting` 17.0.2 wciąga 18.1.0, a ta wersja ma poradnik GHSA-r5w3-c3gf-w53h. Linia Aspire zostaje 17.0.2. `CentralPackageTransitivePinningEnabled` zostaje `false`.
 
 Probe Kafki nie bierze paczki `AspNetCore.HealthChecks.Kafka`. Check tej paczki w wersji 9.0.0 publikuje wiadomość na topic, a broker nie tworzy topiców sam. Sprawdzenie w Learning czyta metadata bootstrap servers, timeout wynosi dwie sekundy i nie wysyła rekordu.
 
-`Microsoft.Extensions.ServiceDiscovery` stoi na `10.11.0`, tej samej poprawce co `Microsoft.Extensions.Http.Resilience`. Wyszukanie w dniu numeru szkieletu pokazuje też `11.0.0`; to już następna linia i ten numer jej nie bierze. Klient Redisa nadal czeka na numer cache i bierze wersję, jaką wskaże `dotnet package search` tego dnia, z linii 13.6.5. Nie wpisuje się jej z pamięci.
+`Microsoft.Extensions.ServiceDiscovery` stoi na `10.11.0`, tej samej poprawce co `Microsoft.Extensions.Http.Resilience`. Wyszukanie w dniu numeru szkieletu pokazuje też `11.0.0`; to już następna linia i ten numer jej nie bierze. Klient Redisa nadal czeka na numer cache i bierze wersję, jaką wskaże `dotnet package search` tego dnia, z linii 17.0.2. Nie wpisuje się jej z pamięci.
 
 Serwery, które nie są pakietem NuGet:
 

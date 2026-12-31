@@ -114,8 +114,8 @@ namespace Cv.Projector.Tests
         public void App_host_wires_cv_projector_to_cv_read_only()
         {
             string appHost = File.ReadAllText(Path.Combine(Root(), "src", "apphost", "JJDevHub.AppHost", "AppHost.cs"));
-            int start = appHost.IndexOf("Projects.Cv_Projector", StringComparison.Ordinal);
-            int end = appHost.IndexOf("AddProject", start + 1, StringComparison.Ordinal);
+            int start = appHost.IndexOf("Cv.Projector/Cv.Projector.csproj", StringComparison.Ordinal);
+            int end = appHost.IndexOf("AddDotnetProject", start + 1, StringComparison.Ordinal);
             string window = appHost.Substring(start, end - start);
 
             start.ShouldBeGreaterThan(-1);

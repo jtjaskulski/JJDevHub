@@ -26,7 +26,7 @@ namespace JJDevHub.Integration.Tests
         public void Identity_relay_uses_only_identity_write()
         {
             string appHost = File.ReadAllText(Path.Combine(RepositoryRoot(), "src", "apphost", "JJDevHub.AppHost", "AppHost.cs"));
-            int index = appHost.IndexOf("Projects.Identity_Relay", StringComparison.Ordinal);
+            int index = appHost.IndexOf("Identity.Relay/Identity.Relay.csproj", StringComparison.Ordinal);
             index.ShouldBeGreaterThan(-1);
             string window = appHost.Substring(index, 420);
             window.ShouldContain("identityWrite");

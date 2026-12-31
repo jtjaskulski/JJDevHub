@@ -243,6 +243,14 @@ if "brak sprawdzenia zdrowia" in workflow:
     die("deploy.yml nie sprawdza zdrowia komponentu")
 if "identity|news|learning|cv|contact" not in workflow:
     die("deploy.yml nie sprawdza wersji usług")
+if "Aspire.Cli --version 17.0.2" not in workflow:
+    die("deploy.yml nie instaluje Aspire.Cli 17.0.2")
+if "Aspire.Cli --version 13.6.5" in workflow:
+    die("deploy.yml zostawia Aspire.Cli 13.6.5")
+if 'if [[ ! $TAG =~ ^(identity|news|learning|cv|contact|gateway|web|mobile)-v[0-9]+\\.[0-9]+\\.[0-9]+$ ]]; then' not in workflow:
+    die("deploy.yml nie sprawdza tagu przed checkoutem")
+if "pole ${COMPONENT} nie jest tagiem" not in workflow:
+    die("deploy.yml nie ponawia sprawdzenia wersji")
 if "group: deploy-production" not in workflow:
     die("deploy.yml nie kolejkuje produkcji")
 if "jjdevhub-cv-api:dev" not in apphost:
