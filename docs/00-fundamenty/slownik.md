@@ -222,7 +222,7 @@ Język publiczny jest pierwszym segmentem: `pl` albo `en`. `/login`, `/register`
 
 | Adres | Ekran |
 | --- | --- |
-| `/:lang` | skrót CV i ostatnie notatki |
+| `/:lang` | landing: hero, projekty, skille, notatki, kursy i kontakt |
 | `/:lang/cv` | publiczne CV |
 | `/:lang/technologies/:slug` | technologia i jej kursy |
 | `/:lang/courses` | lista kursów |
@@ -248,11 +248,11 @@ Stopka webu pokazuje `web-vX.Y.Z`. Ekran O aplikacji pokazuje `mobile-vX.Y.Z`. P
 
 Oba pliki `pl.json` i `en.json` mają ten sam zestaw kluczy. Dopisanie klucza w jednym pliku bez drugiego jest błędem testu.
 
-`nav.home`, `nav.cv`, `nav.courses`, `nav.notes`, `nav.contact`, `nav.login`, `nav.register`, `nav.logout`, `nav.intranet`, `nav.about`, `lang.pl`, `lang.en`, `footer.versionLabel`, `version.identity`, `version.news`, `version.learning`, `version.cv`, `version.contact`, `version.gateway`, `version.missing`, `auth.email`, `auth.password`, `auth.invite`, `auth.submitLogin`, `auth.submitRegister`, `auth.error`, `contact.name`, `contact.email`, `contact.message`, `contact.submit`, `contact.recruiter.title`, `contact.recruiter.success`, `contact.student.title`, `contact.student.success`, `contact.student.forbidden`, `inbox.students.title`, `inbox.recruiters.title`, `inbox.empty`, `about.title`, `empty.list`, `error.load`, `error.notFound`, `visibility.public`, `visibility.students`, `visibility.private`, `editor.save`, `editor.conflict`, `editor.reload`, `lesson.complete`.
+`nav.home`, `nav.cv`, `nav.courses`, `nav.notes`, `nav.contact`, `nav.login`, `nav.register`, `nav.logout`, `nav.intranet`, `nav.about`, `lang.pl`, `lang.en`, `footer.versionLabel`, `version.identity`, `version.news`, `version.learning`, `version.cv`, `version.contact`, `version.gateway`, `version.missing`, `auth.email`, `auth.password`, `auth.invite`, `auth.submitLogin`, `auth.submitRegister`, `auth.error`, `contact.name`, `contact.email`, `contact.message`, `contact.submit`, `contact.recruiter.title`, `contact.recruiter.success`, `contact.student.title`, `contact.student.success`, `contact.student.forbidden`, `inbox.students.title`, `inbox.recruiters.title`, `inbox.empty`, `about.title`, `empty.list`, `error.load`, `error.notFound`, `visibility.public`, `visibility.students`, `visibility.private`, `editor.save`, `editor.conflict`, `editor.reload`, `lesson.complete`, `brand.name`, `skip.content`, `theme.day`, `theme.night`, `home.kicker`, `home.heroFallback`, `home.lead`, `home.ctaCv`, `home.ctaContact`, `home.projects`, `home.skills`, `home.notes`, `home.courses`, `home.moreNotes`, `home.moreCourses`, `home.contactTitle`, `home.contactLead`, `meta.description`, `meta.title`.
 
 ## Wygląd
 
-Paleta jasna: tło `#f3efe6`, atrament `#1a1814`, akcent `#9a3412`. Krój to Inter. Heks stoi tylko w `tokens.ts`. Klasy Tailwinda i NativeWind nazywają te liczby: `bg-canvas`, `text-ink`, `bg-accent`. Drugiej palety nie ma.
+Paleta ma dwa zestawy w `tokens.ts`: dzień i noc. Dzień: tło `#ffffff`, atrament `#0d0e14`, akcent `#7a5cff`, róż `#ff2e7e`, pomarańcz `#ff8a3d`. Noc: tło `#0b0c12`, atrament `#eceef3`, akcent `#ad9bff`. Krój tekstu to Inter, kod JetBrains Mono ze slashowanym zerem. Heks stoi tylko w `tokens.ts`. Klasy Tailwinda i NativeWind nazywają role: `bg-canvas`, `text-ink`, `bg-accent`. Przełącznik ustawia `data-theme` na `day` albo `night`.
 
 `TrustedHtml` jest jedynym miejscem, w którym HTML z API wchodzi do DOM. `dangerouslySetInnerHTML` występuje raz, w tym komponencie.
 

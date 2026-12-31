@@ -9,7 +9,7 @@ alwaysApply: false
 Specyfikacja: [docs/frontend/README.md](../../docs/frontend/README.md).
 
 - React 19, Vite, pnpm, TypeScript. HTML5 w JSX. Jeden plik CSS. Tailwind CSS v4, shadcn/ui, Motion (`motion/react`).
-- Kolory, skala, odstępy, radius i czasy tylko w `src/clients/shared/theme/tokens.ts`. Paleta jasna `#f3efe6`, `#1a1814`, `#9a3412`, krój Inter. Tailwind i NativeWind mapują te liczby.
+- Kolory, skala, odstępy, radius i czasy tylko w `src/clients/shared/theme/tokens.ts`. Paleta ma zestawy `day` i `night`: dzień `#ffffff`, `#0d0e14`, `#7a5cff`; noc `#0b0c12`, `#eceef3`, `#ad9bff`. Krój Inter, kod JetBrains Mono. Tailwind i NativeWind mapują te liczby. Motyw dzień/noc jest na `data-theme`.
 - Telefon osobno: NativeWind, Reanimated. Osobne ekrany, te same tokeny i te same klucze i18n.
 - Produkt: trasy `pl`/`en` (zły język i `*` na `/pl`; login, register i `/intranet/*` poza językiem).
 - Stopka pokazuje `web-vX.Y.Z`. Lista wersji usług pochodzi z `GET /versions`.
