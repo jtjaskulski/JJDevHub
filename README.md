@@ -127,7 +127,7 @@ Wygląd: paleta dnia i nocy w `src/clients/shared/theme/tokens.ts` (dzień tło 
 | Decyzja | Wybór |
 | --- | --- |
 | Framework | `net10.0`, SDK w `global.json` |
-| Skład lokalny | .NET Aspire 13, `aspire run` |
+| Skład lokalny | .NET Aspire 17, `aspire run` |
 | Baza | PostgreSQL 18 |
 | Zapis | EF Core 10 i `Npgsql.EntityFrameworkCore.PostgreSQL` |
 | Odczyt | Dapper |

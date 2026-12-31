@@ -38,10 +38,18 @@ jobs:
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
     steps:
+      - name: Tag
+        run: |
+          set -euo pipefail
+          if [[ ! $TAG =~ ^(identity|news|learning|cv|contact|gateway|web|mobile)-v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "zły tag" >&2
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+          ref: refs/tags/${{ env.TAG }}
           fetch-depth: 0
           fetch-tags: true
           persist-credentials: false
@@ -100,7 +108,7 @@ jobs:
         if: steps.component.outputs.image == 'true'
         run: |
           set -euo pipefail
-          dotnet tool install Aspire.Cli --version 13.6.5 --tool-path "${RUNNER_TEMP}/aspire"
+          dotnet tool install Aspire.Cli --version 17.0.2 --tool-path "${RUNNER_TEMP}/aspire"
           export PATH="${RUNNER_TEMP}/aspire:${PATH}"
           aspire publish -o aspire-output --non-interactive --nologo
           mapfile -t files < <(find aspire-output -name docker-compose.yaml -type f | sort)
@@ -311,7 +319,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
+          ref: refs/tags/${{ env.TAG }}
           fetch-depth: 0
           fetch-tags: true
           persist-credentials: false
@@ -503,17 +511,29 @@ jobs:
           PY
                 ;;
               identity|news|learning|cv|contact)
-                body=$(curl --fail --silent --show-error http://127.0.0.1:8080/versions)
-                python3 - "$body" "$COMPONENT" "$TAG" <<'PY'
+                matched=0
+                for _ in 1 2 3 4 5 6 7 8 9 10; do
+                  if body=$(curl --fail --silent --show-error http://127.0.0.1:8080/versions); then
+                    if python3 - "$body" "$COMPONENT" "$TAG" <<'PY'
           import json
           import sys
 
           payload, field, tag = sys.argv[1:]
           data = json.loads(payload)
           if data.get(field) != tag:
-              print(f"pole {field} nie jest tagiem", file=sys.stderr)
               raise SystemExit(1)
           PY
+                    then
+                      matched=1
+                      break
+                    fi
+                  fi
+                  sleep 2
+                done
+                if [[ $matched -ne 1 ]]; then
+                  echo "pole ${COMPONENT} nie jest tagiem" >&2
+                  exit 1
+                fi
                 ;;
             esac
             exit 0
@@ -530,14 +550,26 @@ jobs:
             echo "brama nie odpowiada" >&2
             exit 1
           fi
-          body=$(curl --fail --silent --show-error http://127.0.0.1:8080/versions)
-          python3 - "$body" "$COMPONENT" "$TAG" <<'PY'
+          matched=0
+          for _ in 1 2 3 4 5 6 7 8 9 10; do
+            if body=$(curl --fail --silent --show-error http://127.0.0.1:8080/versions); then
+              if python3 - "$body" "$COMPONENT" "$TAG" <<'PY'
           import json
           import sys
 
           payload, field, tag = sys.argv[1:]
           data = json.loads(payload)
           if data.get(field) != tag:
-              print(f"pole {field} nie jest tagiem", file=sys.stderr)
               raise SystemExit(1)
           PY
+              then
+                matched=1
+                break
+              fi
+            fi
+            sleep 2
+          done
+          if [[ $matched -ne 1 ]]; then
+            echo "pole ${COMPONENT} nie jest tagiem" >&2
+            exit 1
+          fi
