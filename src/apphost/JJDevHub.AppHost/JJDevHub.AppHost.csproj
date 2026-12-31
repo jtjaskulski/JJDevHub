@@ -1,4 +1,4 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -7,27 +7,17 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\gateway\JJDevHub.Gateway\JJDevHub.Gateway.csproj" />
-    <ProjectReference Include="..\..\services\Identity\Identity.Api\Identity.Api.csproj" />
-    <ProjectReference Include="..\..\services\Identity\Identity.Relay\Identity.Relay.csproj" />
-    <ProjectReference Include="..\..\services\Learning\Learning.Api\Learning.Api.csproj" />
-    <ProjectReference Include="..\..\services\Learning\Learning.Relay\Learning.Relay.csproj" />
-    <ProjectReference Include="..\..\services\Learning\Learning.Projector\Learning.Projector.csproj" />
-    <ProjectReference Include="..\..\services\Cv\Cv.Api\Cv.Api.csproj" />
-    <ProjectReference Include="..\..\services\Cv\Cv.Relay\Cv.Relay.csproj" />
-    <ProjectReference Include="..\..\services\Cv\Cv.Projector\Cv.Projector.csproj" />
-    <ProjectReference Include="..\..\services\News\News.Api\News.Api.csproj" />
-    <ProjectReference Include="..\..\services\News\News.Relay\News.Relay.csproj" />
-    <ProjectReference Include="..\..\services\News\News.Projector\News.Projector.csproj" />
-    <ProjectReference Include="..\..\services\Contact\Contact.Api\Contact.Api.csproj" />
-    <ProjectReference Include="..\..\services\Contact\Contact.Relay\Contact.Relay.csproj" />
-    <ProjectReference Include="..\..\services\Contact\Contact.Projector\Contact.Projector.csproj" />
-    <ProjectReference Include="..\..\services\Contact\Contact.Push\Contact.Push.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" />
     <PackageReference Include="Aspire.Hosting.Docker" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" />
     <PackageReference Include="Aspire.Hosting.PostgreSQL" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="Npgsql" VersionOverride="8.0.9" />
+    <PackageReference Include="OpenTelemetry.Api" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <PackageReference Include="Polly.Core" />
     <PackageReference Include="YamlDotNet" />
   </ItemGroup>
 

@@ -4,6 +4,7 @@ using Aspire.Hosting.ApplicationModel;
 using Aspire.Hosting.Docker;
 using Aspire.Hosting.Docker.Resources.ComposeNodes;
 using Aspire.Hosting.Docker.Resources.ServiceNodes;
+using Aspire.Hosting.Dotnet;
 
 using Microsoft.Extensions.Configuration;
 
@@ -246,7 +247,7 @@ IResourceBuilder<IResourceWithConnectionString> contactRead = builder.AddConnect
     ReferenceExpression.Create(
         $"Host={postgres.Resource.Host};Port={postgres.Resource.Port};Username=contact_read_owner;Password={contactReadPassword};Database=contact_read"));
 
-IResourceBuilder<ProjectResource> learningApi = builder.AddProject<Projects.Learning_Api>(learningName)
+IResourceBuilder<DotnetProjectResource> learningApi = builder.AddDotnetProject(learningName, "../../services/Learning/Learning.Api/Learning.Api.csproj")
     .WithReference(learningWrite)
     .WithReference(learningRead)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
@@ -254,14 +255,14 @@ IResourceBuilder<ProjectResource> learningApi = builder.AddProject<Projects.Lear
     .WaitFor(postgres)
     .PublishAsDockerFile(container => ConfigureLearningImage(container, false));
 
-builder.AddProject<Projects.Learning_Api>(learningMigrateName)
+builder.AddDotnetProject(learningMigrateName, "../../services/Learning/Learning.Api/Learning.Api.csproj")
     .WithArgs("migrate")
     .WithExplicitStart()
     .WithReference(learningWrite)
     .WaitFor(postgres)
     .PublishAsDockerFile(container => ConfigureLearningImage(container, true));
 
-builder.AddProject<Projects.Learning_Relay>(learningRelayName)
+builder.AddDotnetProject(learningRelayName, "../../services/Learning/Learning.Relay/Learning.Relay.csproj")
     .WithReference(learningWrite)
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WithEnvironment("Relay__PollIntervalMs", "500")
@@ -273,7 +274,7 @@ builder.AddProject<Projects.Learning_Relay>(learningRelayName)
     .WaitForCompletion(kafkaInit)
     .PublishAsDockerFile(container => ConfigureRelayImage(container));
 
-builder.AddProject<Projects.Learning_Projector>(learningProjectorName)
+builder.AddDotnetProject(learningProjectorName, "../../services/Learning/Learning.Projector/Learning.Projector.csproj")
     .WithReference(learningRead)
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WithEnvironment("Projector__MaxAttempts", "5")
@@ -285,14 +286,14 @@ builder.AddProject<Projects.Learning_Projector>(learningProjectorName)
     .WaitForCompletion(kafkaInit)
     .PublishAsDockerFile(container => ConfigureProjectorImage(container));
 
-IResourceBuilder<ProjectResource> identityMigrate = builder.AddProject<Projects.Identity_Api>(identityMigrateName)
+IResourceBuilder<DotnetProjectResource> identityMigrate = builder.AddDotnetProject(identityMigrateName, "../../services/Identity/Identity.Api/Identity.Api.csproj")
     .WithArgs("migrate")
     .WithExplicitStart()
     .WithReference(identityWrite)
     .WaitFor(postgres)
     .PublishAsDockerFile(container => ConfigureIdentityImage(container, true));
 
-IResourceBuilder<ProjectResource> identityApi = builder.AddProject<Projects.Identity_Api>(identityName)
+IResourceBuilder<DotnetProjectResource> identityApi = builder.AddDotnetProject(identityName, "../../services/Identity/Identity.Api/Identity.Api.csproj")
     .WithReference(identityWrite)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
     .WithEnvironment("OTEL_SERVICE_NAME", identityName)
@@ -300,7 +301,7 @@ IResourceBuilder<ProjectResource> identityApi = builder.AddProject<Projects.Iden
     .WaitForCompletion(identityMigrate)
     .PublishAsDockerFile(container => ConfigureIdentityImage(container, false));
 
-builder.AddProject<Projects.Identity_Relay>(identityRelayName)
+builder.AddDotnetProject(identityRelayName, "../../services/Identity/Identity.Relay/Identity.Relay.csproj")
     .WithReference(identityWrite)
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WithEnvironment("Relay__PollIntervalMs", "500")
@@ -316,7 +317,7 @@ builder.AddProject<Projects.Identity_Relay>(identityRelayName)
         identityRelayBaseImage,
         (resource, service) => BindIdentityRelayOnCompose(resource, service)));
 
-IResourceBuilder<ProjectResource> newsApi = builder.AddProject<Projects.News_Api>(newsName)
+IResourceBuilder<DotnetProjectResource> newsApi = builder.AddDotnetProject(newsName, "../../services/News/News.Api/News.Api.csproj")
     .WithReference(newsWrite)
     .WithReference(newsRead)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
@@ -341,7 +342,7 @@ IResourceBuilder<ProjectResource> newsApi = builder.AddProject<Projects.News_Api
             newsBaseImage,
             true)));
 
-builder.AddProject<Projects.News_Relay>(newsRelayName)
+builder.AddDotnetProject(newsRelayName, "../../services/News/News.Relay/News.Relay.csproj")
     .WithReference(newsWrite)
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WithEnvironment("Relay__PollIntervalMs", "500")
@@ -364,7 +365,7 @@ builder.AddProject<Projects.News_Relay>(newsRelayName)
             newsRelayBaseImage,
             "500")));
 
-builder.AddProject<Projects.News_Projector>(newsProjectorName)
+builder.AddDotnetProject(newsProjectorName, "../../services/News/News.Projector/News.Projector.csproj")
     .WithReference(newsRead)
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WaitFor(postgres)
@@ -385,7 +386,7 @@ builder.AddProject<Projects.News_Projector>(newsProjectorName)
             newsProjectorAssembly,
             newsProjectorBaseImage)));
 
-IResourceBuilder<ProjectResource> cvApi = builder.AddProject<Projects.Cv_Api>(cvName)
+IResourceBuilder<DotnetProjectResource> cvApi = builder.AddDotnetProject(cvName, "../../services/Cv/Cv.Api/Cv.Api.csproj")
     .WithReference(cvWrite)
     .WithReference(cvRead)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
@@ -407,7 +408,7 @@ IResourceBuilder<ProjectResource> cvApi = builder.AddProject<Projects.Cv_Api>(cv
             cvBaseImage,
             false)));
 
-builder.AddProject<Projects.Cv_Relay>(cvRelayName)
+builder.AddDotnetProject(cvRelayName, "../../services/Cv/Cv.Relay/Cv.Relay.csproj")
     .WithReference(cvWrite)
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WaitFor(postgres)
@@ -429,7 +430,7 @@ builder.AddProject<Projects.Cv_Relay>(cvRelayName)
             cvRelayBaseImage,
             null)));
 
-builder.AddProject<Projects.Cv_Projector>(cvProjectorName)
+builder.AddDotnetProject(cvProjectorName, "../../services/Cv/Cv.Projector/Cv.Projector.csproj")
     .WithReference(cvRead)
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WaitFor(postgres)
@@ -450,7 +451,7 @@ builder.AddProject<Projects.Cv_Projector>(cvProjectorName)
             cvProjectorAssembly,
             cvProjectorBaseImage)));
 
-IResourceBuilder<ProjectResource> contactApi = builder.AddProject<Projects.Contact_Api>(contactName)
+IResourceBuilder<DotnetProjectResource> contactApi = builder.AddDotnetProject(contactName, "../../services/Contact/Contact.Api/Contact.Api.csproj")
     .WithReference(contactWrite)
     .WithReference(contactRead)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
@@ -475,7 +476,7 @@ IResourceBuilder<ProjectResource> contactApi = builder.AddProject<Projects.Conta
             contactBaseImage,
             true)));
 
-builder.AddProject<Projects.Contact_Relay>(contactRelayName)
+builder.AddDotnetProject(contactRelayName, "../../services/Contact/Contact.Relay/Contact.Relay.csproj")
     .WithReference(contactWrite)
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WithEnvironment("Relay__PollIntervalMs", "500")
@@ -498,7 +499,7 @@ builder.AddProject<Projects.Contact_Relay>(contactRelayName)
             contactRelayBaseImage,
             "500")));
 
-builder.AddProject<Projects.Contact_Projector>(contactProjectorName)
+builder.AddDotnetProject(contactProjectorName, "../../services/Contact/Contact.Projector/Contact.Projector.csproj")
     .WithReference(contactRead)
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WaitFor(postgres)
@@ -519,7 +520,7 @@ builder.AddProject<Projects.Contact_Projector>(contactProjectorName)
             contactProjectorAssembly,
             contactProjectorBaseImage)));
 
-builder.AddProject<Projects.Contact_Push>(contactPushName)
+builder.AddDotnetProject(contactPushName, "../../services/Contact/Contact.Push/Contact.Push.csproj")
     .WithReference(contactWrite)
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WithEnvironment("Push__Enabled", "false")
@@ -544,7 +545,7 @@ IResourceBuilder<ContainerResource> web = builder.AddDockerfile(webName, reposit
     .WithHttpEndpoint(targetPort: 8080, name: "http", isProxied: false)
     .PublishAsDockerComposeService((resource, service) => BindWebOnCompose(resource, service));
 
-IResourceBuilder<ProjectResource> gatewayApi = builder.AddProject<Projects.JJDevHub_Gateway>(gatewayName)
+IResourceBuilder<DotnetProjectResource> gatewayApi = builder.AddDotnetProject(gatewayName, "../../gateway/JJDevHub.Gateway/JJDevHub.Gateway.csproj")
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
     .WithEnvironment("OTEL_SERVICE_NAME", gatewayName)
     .WithReference(identityApi)

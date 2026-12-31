@@ -87,9 +87,9 @@ if "git tag" in text or "push-tags" in text:
 tail = text[job:]
 if "github.event_name == 'push' && github.ref == 'refs/heads/main'" not in tail:
     raise SystemExit("wydanie nie jest ograniczone do pusha na main")
-if "googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0" not in tail:
+if "googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4" not in tail:
     raise SystemExit("brak pinu release-please")
-if text.count("googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7") != 2:
+if text.count("googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc") != 2:
     raise SystemExit("release-please nie jest rozdzielony na wydanie i pull request")
 if "skip-github-pull-request: true" not in tail:
     raise SystemExit("wydanie nie pomija pull requestu")
