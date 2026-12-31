@@ -35,8 +35,10 @@ validate_images() {
       exit 1
     fi
     if [[ $role != api && $base != mcr.microsoft.com/dotnet/runtime:* ]]; then
-      echo "worker nie jest na runtime" >&2
-      exit 1
+      if [[ $service != identity-relay || $base != mcr.microsoft.com/dotnet/aspnet:* ]]; then
+        echo "worker nie jest na runtime" >&2
+        exit 1
+      fi
     fi
     count=$((count + 1))
   done <"$path"

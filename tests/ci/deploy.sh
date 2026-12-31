@@ -84,6 +84,9 @@ fi
 if ! grep -qx 'api Identity.Api Identity.Api.dll mcr.microsoft.com/dotnet/aspnet:10.0.16 identity' "$root/deploy/components/identity.txt"; then
   fail "identity api nie jest na aspnet"
 fi
+if ! grep -qx 'relay Identity.Relay Identity.Relay.dll mcr.microsoft.com/dotnet/aspnet:10.0.16 identity-relay' "$root/deploy/components/identity.txt"; then
+  fail "identity relay nie jest na aspnet"
+fi
 if ! grep -qx 'api Contact.Api Contact.Api.dll mcr.microsoft.com/dotnet/aspnet:10.0.16 contact' "$root/deploy/components/contact.txt"; then
   fail "contact api nie jest na aspnet"
 fi
@@ -101,6 +104,9 @@ fi
 identity_matrix=$(bash "$matrix_sh" identity "$root/deploy/components/identity.txt")
 if [[ $identity_matrix != *'"image":"jjdevhub-identity"'* || $identity_matrix != *'"image":"jjdevhub-identity-relay"'* ]]; then
   fail "macierz identity ma złą nazwę obrazu" "$identity_matrix"
+fi
+if [[ $identity_matrix != *'"base":"mcr.microsoft.com/dotnet/aspnet:10.0.16"'*'"service":"identity-relay"'* && $identity_matrix != *'"service":"identity-relay"'*'"base":"mcr.microsoft.com/dotnet/aspnet:10.0.16"'* ]]; then
+  fail "macierz identity-relay nie jest na aspnet" "$identity_matrix"
 fi
 contact_matrix=$(bash "$matrix_sh" contact "$root/deploy/components/contact.txt")
 if [[ $contact_matrix != *'"image":"jjdevhub-contact"'* || $contact_matrix != *'"image":"jjdevhub-contact-relay"'* || $contact_matrix != *'"image":"jjdevhub-contact-projector"'* || $contact_matrix != *'"image":"jjdevhub-contact-push"'* ]]; then
@@ -245,12 +251,22 @@ if "jjdevhub-news:dev" not in apphost:
     die("macierz news nie zgadza się z AppHostem")
 if "jjdevhub-identity:dev" not in apphost:
     die("macierz identity nie zgadza się z AppHostem")
+if "identity-migrate" not in apphost:
+    die("AppHost nie ma identity-migrate")
+if "identity-migrate" not in workflow:
+    die("deploy.yml nie składa overlay identity-migrate")
 if "jjdevhub-contact:dev" not in apphost:
     die("macierz contact nie zgadza się z AppHostem")
 if "jjdevhub-web:dev" not in apphost:
     die("macierz web nie zgadza się z AppHostem")
 if "web)" not in workflow:
     die("deploy.yml nie sprawdza zdrowia webu")
+if "bundle webu woła localhost" not in workflow:
+    die("deploy.yml nie sprawdza bundla webu")
+if "/var/lib/jjdevhub/*.image.yml" not in workflow:
+    die("deploy.yml nie składa overlayów wszystkich komponentów")
+if '-f "/var/lib/jjdevhub/${COMPONENT}.image.yml"' in workflow:
+    die("deploy.yml składa tylko overlay bieżącego komponentu")
 PY
 
 zero=$(printf 'sha256:%064d' 0)

@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.2](https://github.com/jtjaskulski/JJDevHub/compare/cv-v0.1.1...cv-v0.1.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **infra:** drop stale glibc pin after base image rebuild ([16f3383](https://github.com/jtjaskulski/JJDevHub/commit/16f338356eff96b5853d448ed22f2b549bc6af0f))
+
 ## [0.1.1](https://github.com/jtjaskulski/JJDevHub/compare/cv-v0.1.0...cv-v0.1.1) (2026-12-23)
 
 

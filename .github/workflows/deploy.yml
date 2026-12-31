@@ -397,6 +397,8 @@ jobs:
               raise SystemExit("pusta lista obrazów")
           if "learning" in seen and "learning-migrate" not in seen:
               seen["learning-migrate"] = seen["learning"]
+          if "identity" in seen and "identity-migrate" not in seen:
+              seen["identity-migrate"] = seen["identity"]
           lines = ["services:"]
           for service in sorted(seen):
               lines.append(f"  {service}:")
@@ -410,10 +412,23 @@ jobs:
       - name: Uruchomienie
         run: |
           set -euo pipefail
+          overlays=()
+          shopt -s nullglob
+          for overlay in /var/lib/jjdevhub/*.image.yml; do
+            overlays+=(-f "$overlay")
+          done
+          if [[ ${#overlays[@]} -eq 0 ]]; then
+            echo "brak overlay obrazu" >&2
+            exit 1
+          fi
+          if [[ ! -f /var/lib/jjdevhub/${COMPONENT}.image.yml ]]; then
+            echo "brak overlay ${COMPONENT}" >&2
+            exit 1
+          fi
           docker compose \
             -p jjdevhub \
             -f aspire-output/docker-compose.yaml \
-            -f "/var/lib/jjdevhub/${COMPONENT}.image.yml" \
+            "${overlays[@]}" \
             --env-file /etc/jjdevhub/compose.env \
             up -d --no-build --no-recreate postgres
           mapfile -t services < <(awk '{ print $1 }' images.txt)
@@ -424,13 +439,22 @@ jobs:
           docker compose \
             -p jjdevhub \
             -f aspire-output/docker-compose.yaml \
-            -f "/var/lib/jjdevhub/${COMPONENT}.image.yml" \
+            "${overlays[@]}" \
             --env-file /etc/jjdevhub/compose.env \
             up -d --no-build --remove-orphans "${services[@]}"
 
       - name: Zdrowie
         run: |
           set -euo pipefail
+          overlays=()
+          shopt -s nullglob
+          for overlay in /var/lib/jjdevhub/*.image.yml; do
+            overlays+=(-f "$overlay")
+          done
+          if [[ ${#overlays[@]} -eq 0 ]]; then
+            echo "brak overlay obrazu" >&2
+            exit 1
+          fi
           if [[ $COMPONENT != gateway ]]; then
             mapfile -t services < <(awk '{ print $1 }' images.txt)
             for service in "${services[@]}"; do
@@ -439,7 +463,7 @@ jobs:
                 if docker compose \
                   -p jjdevhub \
                   -f aspire-output/docker-compose.yaml \
-                  -f "/var/lib/jjdevhub/${COMPONENT}.image.yml" \
+                  "${overlays[@]}" \
                   --env-file /etc/jjdevhub/compose.env \
                   ps --status running --format '{{.Service}}' | grep -qx "$service"; then
                   running=1
@@ -459,6 +483,24 @@ jobs:
                   echo "brama nie oddaje webu" >&2
                   exit 1
                 fi
+                python3 - "$body" <<'PY'
+          import re
+          import sys
+          import urllib.request
+
+          html = sys.argv[1]
+          origin = "http://127.0.0.1:8080"
+          paths = re.findall(r'(?:src|href)="(/assets/[^"]+\.js)"', html)
+          if not paths:
+              print("brak skryptu webu", file=sys.stderr)
+              raise SystemExit(1)
+          for path in paths:
+              with urllib.request.urlopen(origin + path) as response:
+                  bundle = response.read().decode("utf-8", "replace")
+              if "127.0.0.1:8080" in bundle:
+                  print("bundle webu woła localhost", file=sys.stderr)
+                  raise SystemExit(1)
+          PY
                 ;;
               identity|news|learning|cv|contact)
                 body=$(curl --fail --silent --show-error http://127.0.0.1:8080/versions)

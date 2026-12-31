@@ -1,5 +1,28 @@
 # Changelog
 
+## [0.1.4](https://github.com/jtjaskulski/JJDevHub/compare/identity-v0.1.3...identity-v0.1.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* **web:** call the apex gateway from the production bundle ([fe62723](https://github.com/jtjaskulski/JJDevHub/commit/fe62723f063e69c708fc2ee50748c7f1807d87dd))
+* **web:** call the apex gateway from the production bundle ([9822d0a](https://github.com/jtjaskulski/JJDevHub/commit/9822d0ab45dd73c6b65e51bb30a5aa373fe39a10))
+
+## [0.1.3](https://github.com/jtjaskulski/JJDevHub/compare/identity-v0.1.2...identity-v0.1.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **identity:** reject pem path that is a directory ([6e434d3](https://github.com/jtjaskulski/JJDevHub/commit/6e434d34629653810f1c01e9f638215f4849117f))
+* **identity:** reject pem path that is a directory ([dcf7398](https://github.com/jtjaskulski/JJDevHub/commit/dcf739809041935416f46be1a03cf366d36098e7))
+
+## [0.1.2](https://github.com/jtjaskulski/JJDevHub/compare/identity-v0.1.1...identity-v0.1.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **infra:** drop stale glibc pin after base image rebuild ([16f3383](https://github.com/jtjaskulski/JJDevHub/commit/16f338356eff96b5853d448ed22f2b549bc6af0f))
+
 ## [0.1.1](https://github.com/jtjaskulski/JJDevHub/compare/identity-v0.1.0...identity-v0.1.1) (2026-12-23)
 
 

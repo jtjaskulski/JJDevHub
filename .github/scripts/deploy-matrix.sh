@@ -78,7 +78,8 @@ for raw in pathlib.Path(path).read_text(encoding="utf-8").splitlines():
     if role == "api" and "/dotnet/aspnet:" not in base:
         raise SystemExit("api nie jest na aspnet")
     if role != "api" and "/dotnet/runtime:" not in base:
-        raise SystemExit("worker nie jest na runtime")
+        if service != "identity-relay" or "/dotnet/aspnet:" not in base:
+            raise SystemExit("worker nie jest na runtime")
     rows.append(
         {
             "role": role,

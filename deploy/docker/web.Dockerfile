@@ -11,6 +11,7 @@ WORKDIR /work/src/clients
 RUN pnpm install --frozen-lockfile
 WORKDIR /work/src/clients/web
 ENV VITE_WEB_VERSION=${WEB_VERSION}
+ENV VITE_API_BASE=
 RUN pnpm exec vite build
 FROM nginx/nginx-unprivileged:1.31.11-alpine AS final
 USER root
