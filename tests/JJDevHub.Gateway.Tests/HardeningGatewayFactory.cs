@@ -73,6 +73,7 @@ namespace JJDevHub.Gateway.Tests
             builder.UseSetting("ReverseProxy:Clusters:learning:Destinations:destination:Address", _otherOrigins);
             builder.UseSetting("ReverseProxy:Clusters:cv:Destinations:destination:Address", _otherOrigins);
             builder.UseSetting("ReverseProxy:Clusters:contact:Destinations:destination:Address", _otherOrigins);
+            builder.UseSetting("ReverseProxy:Clusters:web:Destinations:destination:Address", _otherOrigins);
             if (_contactOrigin is not null)
             {
                 builder.UseSetting("ReverseProxy:Clusters:contact:Destinations:destination:Address", _contactOrigin);

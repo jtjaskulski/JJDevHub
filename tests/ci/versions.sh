@@ -89,6 +89,16 @@ if "github.event_name == 'push' && github.ref == 'refs/heads/main'" not in tail:
     raise SystemExit("wydanie nie jest ograniczone do pusha na main")
 if "googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0" not in tail:
     raise SystemExit("brak pinu release-please")
+if text.count("googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7") != 2:
+    raise SystemExit("release-please nie jest rozdzielony na wydanie i pull request")
+if "skip-github-pull-request: true" not in tail:
+    raise SystemExit("wydanie nie pomija pull requestu")
+if "skip-github-release: true" not in tail:
+    raise SystemExit("pull request wydania nie pomija tagu")
+if "group: versions-${{ github.event_name == 'push' && 'main' || github.ref }}" not in text:
+    raise SystemExit("brak kolejki wydań na main")
+if "cancel-in-progress: ${{ github.event_name == 'pull_request' }}" not in text:
+    raise SystemExit("kolejka wydań kasuje przebieg na main")
 PY
 
 python3 - <<'PY'
@@ -101,7 +111,7 @@ if match is None or match.group("component") != "news" or match.group("version")
 PY
 
 for name in identity news learning cv contact gateway web mobile; do
-  python3 -c 'import json,sys; data=json.load(open(sys.argv[1])); raise SystemExit(0 if data.get("version")=="0.0.0" else 1)' "$root/versions/${name}.json"
+  python3 -c 'import json,re,sys; data=json.load(open(sys.argv[1])); version=data.get("version"); raise SystemExit(0 if isinstance(version,str) and re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) else 1)' "$root/versions/${name}.json"
 done
 
 python3 - "$root" <<'PY'
@@ -129,6 +139,18 @@ path = pathlib.Path(sys.argv[1])
 path.write_text('{"version":"nope"}\n', encoding="utf-8")
 PY
 expect_code 1 bash "$tags_sh" --check --root "$dir"
+
+snapshot "$dir"
+python3 - "$dir" <<'PY'
+import json, pathlib, sys
+root = pathlib.Path(sys.argv[1])
+(root / "versions" / "news.json").write_text('{"version":"0.1.0"}\n', encoding="utf-8")
+manifest_path = root / ".release-please-manifest.json"
+manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+manifest["src/services/News"] = "0.1.0"
+manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+PY
+expect_code 0 bash "$tags_sh" --check --root "$dir"
 
 snapshot "$dir"
 rm "$dir/versions/learning.json"

@@ -37,23 +37,76 @@ string learningProjectorProject = Required(builder.Configuration, "Learning:Proj
 string learningProjectorAssembly = Required(builder.Configuration, "Learning:ProjectorAssembly");
 string learningProjectorBaseImage = Required(builder.Configuration, "Learning:ProjectorBaseImage");
 string identityName = Required(builder.Configuration, "Identity:Name");
+string identityMigrateName = Required(builder.Configuration, "Identity:MigrateName");
+string identityRelayName = Required(builder.Configuration, "Identity:RelayName");
 string identityImage = Required(builder.Configuration, "Identity:Image");
+string identityRelayImage = Required(builder.Configuration, "Identity:RelayImage");
 string identityDockerfile = Required(builder.Configuration, "Identity:Dockerfile");
 string identityProject = Required(builder.Configuration, "Identity:Project");
 string identityAssembly = Required(builder.Configuration, "Identity:Assembly");
+string identityRelayProject = Required(builder.Configuration, "Identity:RelayProject");
+string identityRelayAssembly = Required(builder.Configuration, "Identity:RelayAssembly");
 string identityBaseImage = Required(builder.Configuration, "Identity:BaseImage");
+string identityRelayBaseImage = Required(builder.Configuration, "Identity:RelayBaseImage");
 string newsName = Required(builder.Configuration, "News:Name");
 string newsRelayName = Required(builder.Configuration, "News:RelayName");
 string newsProjectorName = Required(builder.Configuration, "News:ProjectorName");
+string newsImage = Required(builder.Configuration, "News:Image");
+string newsRelayImage = Required(builder.Configuration, "News:RelayImage");
+string newsProjectorImage = Required(builder.Configuration, "News:ProjectorImage");
+string newsDockerfile = Required(builder.Configuration, "News:Dockerfile");
+string newsProject = Required(builder.Configuration, "News:Project");
+string newsAssembly = Required(builder.Configuration, "News:Assembly");
+string newsRelayProject = Required(builder.Configuration, "News:RelayProject");
+string newsRelayAssembly = Required(builder.Configuration, "News:RelayAssembly");
+string newsProjectorProject = Required(builder.Configuration, "News:ProjectorProject");
+string newsProjectorAssembly = Required(builder.Configuration, "News:ProjectorAssembly");
+string newsBaseImage = Required(builder.Configuration, "News:BaseImage");
+string newsRelayBaseImage = Required(builder.Configuration, "News:RelayBaseImage");
+string newsProjectorBaseImage = Required(builder.Configuration, "News:ProjectorBaseImage");
 string cvName = Required(builder.Configuration, "Cv:Name");
 string cvRelayName = Required(builder.Configuration, "Cv:RelayName");
 string cvProjectorName = Required(builder.Configuration, "Cv:ProjectorName");
+string cvImage = Required(builder.Configuration, "Cv:Image");
+string cvRelayImage = Required(builder.Configuration, "Cv:RelayImage");
+string cvProjectorImage = Required(builder.Configuration, "Cv:ProjectorImage");
+string cvDockerfile = Required(builder.Configuration, "Cv:Dockerfile");
+string cvProject = Required(builder.Configuration, "Cv:Project");
+string cvAssembly = Required(builder.Configuration, "Cv:Assembly");
+string cvRelayProject = Required(builder.Configuration, "Cv:RelayProject");
+string cvRelayAssembly = Required(builder.Configuration, "Cv:RelayAssembly");
+string cvProjectorProject = Required(builder.Configuration, "Cv:ProjectorProject");
+string cvProjectorAssembly = Required(builder.Configuration, "Cv:ProjectorAssembly");
+string cvBaseImage = Required(builder.Configuration, "Cv:BaseImage");
+string cvRelayBaseImage = Required(builder.Configuration, "Cv:RelayBaseImage");
+string cvProjectorBaseImage = Required(builder.Configuration, "Cv:ProjectorBaseImage");
 string contactName = Required(builder.Configuration, "Contact:Name");
 string contactRelayName = Required(builder.Configuration, "Contact:RelayName");
 string contactProjectorName = Required(builder.Configuration, "Contact:ProjectorName");
 string contactPushName = Required(builder.Configuration, "Contact:PushName");
+string contactImage = Required(builder.Configuration, "Contact:Image");
+string contactRelayImage = Required(builder.Configuration, "Contact:RelayImage");
+string contactProjectorImage = Required(builder.Configuration, "Contact:ProjectorImage");
+string contactPushImage = Required(builder.Configuration, "Contact:PushImage");
+string contactDockerfile = Required(builder.Configuration, "Contact:Dockerfile");
+string contactProject = Required(builder.Configuration, "Contact:Project");
+string contactAssembly = Required(builder.Configuration, "Contact:Assembly");
+string contactRelayProject = Required(builder.Configuration, "Contact:RelayProject");
+string contactRelayAssembly = Required(builder.Configuration, "Contact:RelayAssembly");
+string contactProjectorProject = Required(builder.Configuration, "Contact:ProjectorProject");
+string contactProjectorAssembly = Required(builder.Configuration, "Contact:ProjectorAssembly");
+string contactPushProject = Required(builder.Configuration, "Contact:PushProject");
+string contactPushAssembly = Required(builder.Configuration, "Contact:PushAssembly");
+string contactBaseImage = Required(builder.Configuration, "Contact:BaseImage");
+string contactRelayBaseImage = Required(builder.Configuration, "Contact:RelayBaseImage");
+string contactProjectorBaseImage = Required(builder.Configuration, "Contact:ProjectorBaseImage");
+string contactPushBaseImage = Required(builder.Configuration, "Contact:PushBaseImage");
 int gatewayPort = RequiredPort(builder.Configuration, "Gateway:Port");
 string gatewayHost = Required(builder.Configuration, "Gateway:Host");
+string webName = Required(builder.Configuration, "Web:Name");
+string webImage = Required(builder.Configuration, "Web:Image");
+string webDockerfile = Required(builder.Configuration, "Web:Dockerfile");
+string webVersion = Required(builder.Configuration, "Web:Version");
 string telemetryName = Required(builder.Configuration, "Telemetry:Name");
 string telemetryScheme = Required(builder.Configuration, "Telemetry:Scheme");
 string telemetryImage = Required(builder.Configuration, "Telemetry:Image");
@@ -232,20 +285,36 @@ builder.AddProject<Projects.Learning_Projector>(learningProjectorName)
     .WaitForCompletion(kafkaInit)
     .PublishAsDockerFile(container => ConfigureProjectorImage(container));
 
+IResourceBuilder<ProjectResource> identityMigrate = builder.AddProject<Projects.Identity_Api>(identityMigrateName)
+    .WithArgs("migrate")
+    .WithExplicitStart()
+    .WithReference(identityWrite)
+    .WaitFor(postgres)
+    .PublishAsDockerFile(container => ConfigureIdentityImage(container, true));
+
 IResourceBuilder<ProjectResource> identityApi = builder.AddProject<Projects.Identity_Api>(identityName)
     .WithReference(identityWrite)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
     .WithEnvironment("OTEL_SERVICE_NAME", identityName)
     .WaitFor(postgres)
-    .PublishAsDockerFile(container => ConfigureIdentityImage(container));
+    .WaitForCompletion(identityMigrate)
+    .PublishAsDockerFile(container => ConfigureIdentityImage(container, false));
 
-builder.AddProject<Projects.Identity_Relay>("identity-relay")
+builder.AddProject<Projects.Identity_Relay>(identityRelayName)
     .WithReference(identityWrite)
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WithEnvironment("Relay__PollIntervalMs", "500")
     .WaitFor(postgres)
     .WaitFor(kafka)
-    .WaitForCompletion(kafkaInit);
+    .WaitForCompletion(kafkaInit)
+    .WaitForCompletion(identityMigrate)
+    .PublishAsDockerFile(container => ConfigurePublishedImage(
+        container,
+        identityDockerfile,
+        identityRelayProject,
+        identityRelayAssembly,
+        identityRelayBaseImage,
+        (resource, service) => BindIdentityRelayOnCompose(resource, service)));
 
 IResourceBuilder<ProjectResource> newsApi = builder.AddProject<Projects.News_Api>(newsName)
     .WithReference(newsWrite)
@@ -255,7 +324,22 @@ IResourceBuilder<ProjectResource> newsApi = builder.AddProject<Projects.News_Api
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WaitFor(postgres)
     .WaitFor(kafka)
-    .WaitForCompletion(kafkaInit);
+    .WaitForCompletion(kafkaInit)
+    .PublishAsDockerFile(container => ConfigurePublishedImage(
+        container,
+        newsDockerfile,
+        newsProject,
+        newsAssembly,
+        newsBaseImage,
+        (resource, service) => BindPublishedApiOnCompose(
+            resource,
+            service,
+            newsImage,
+            newsDockerfile,
+            newsProject,
+            newsAssembly,
+            newsBaseImage,
+            true)));
 
 builder.AddProject<Projects.News_Relay>(newsRelayName)
     .WithReference(newsWrite)
@@ -263,35 +347,108 @@ builder.AddProject<Projects.News_Relay>(newsRelayName)
     .WithEnvironment("Relay__PollIntervalMs", "500")
     .WaitFor(postgres)
     .WaitFor(kafka)
-    .WaitForCompletion(kafkaInit);
+    .WaitForCompletion(kafkaInit)
+    .PublishAsDockerFile(container => ConfigurePublishedImage(
+        container,
+        newsDockerfile,
+        newsRelayProject,
+        newsRelayAssembly,
+        newsRelayBaseImage,
+        (resource, service) => BindPublishedRelayOnCompose(
+            resource,
+            service,
+            newsRelayImage,
+            newsDockerfile,
+            newsRelayProject,
+            newsRelayAssembly,
+            newsRelayBaseImage,
+            "500")));
 
 builder.AddProject<Projects.News_Projector>(newsProjectorName)
     .WithReference(newsRead)
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WaitFor(postgres)
     .WaitFor(kafka)
-    .WaitForCompletion(kafkaInit);
+    .WaitForCompletion(kafkaInit)
+    .PublishAsDockerFile(container => ConfigurePublishedImage(
+        container,
+        newsDockerfile,
+        newsProjectorProject,
+        newsProjectorAssembly,
+        newsProjectorBaseImage,
+        (resource, service) => BindPublishedWorkerOnCompose(
+            resource,
+            service,
+            newsProjectorImage,
+            newsDockerfile,
+            newsProjectorProject,
+            newsProjectorAssembly,
+            newsProjectorBaseImage)));
 
 IResourceBuilder<ProjectResource> cvApi = builder.AddProject<Projects.Cv_Api>(cvName)
     .WithReference(cvWrite)
     .WithReference(cvRead)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
     .WithEnvironment("OTEL_SERVICE_NAME", cvName)
-    .WaitFor(postgres);
+    .WaitFor(postgres)
+    .PublishAsDockerFile(container => ConfigurePublishedImage(
+        container,
+        cvDockerfile,
+        cvProject,
+        cvAssembly,
+        cvBaseImage,
+        (resource, service) => BindPublishedApiOnCompose(
+            resource,
+            service,
+            cvImage,
+            cvDockerfile,
+            cvProject,
+            cvAssembly,
+            cvBaseImage,
+            false)));
 
 builder.AddProject<Projects.Cv_Relay>(cvRelayName)
     .WithReference(cvWrite)
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WaitFor(postgres)
     .WaitFor(kafka)
-    .WaitForCompletion(kafkaInit);
+    .WaitForCompletion(kafkaInit)
+    .PublishAsDockerFile(container => ConfigurePublishedImage(
+        container,
+        cvDockerfile,
+        cvRelayProject,
+        cvRelayAssembly,
+        cvRelayBaseImage,
+        (resource, service) => BindPublishedRelayOnCompose(
+            resource,
+            service,
+            cvRelayImage,
+            cvDockerfile,
+            cvRelayProject,
+            cvRelayAssembly,
+            cvRelayBaseImage,
+            null)));
 
 builder.AddProject<Projects.Cv_Projector>(cvProjectorName)
     .WithReference(cvRead)
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WaitFor(postgres)
     .WaitFor(kafka)
-    .WaitForCompletion(kafkaInit);
+    .WaitForCompletion(kafkaInit)
+    .PublishAsDockerFile(container => ConfigurePublishedImage(
+        container,
+        cvDockerfile,
+        cvProjectorProject,
+        cvProjectorAssembly,
+        cvProjectorBaseImage,
+        (resource, service) => BindPublishedWorkerOnCompose(
+            resource,
+            service,
+            cvProjectorImage,
+            cvDockerfile,
+            cvProjectorProject,
+            cvProjectorAssembly,
+            cvProjectorBaseImage)));
 
 IResourceBuilder<ProjectResource> contactApi = builder.AddProject<Projects.Contact_Api>(contactName)
     .WithReference(contactWrite)
@@ -301,7 +458,22 @@ IResourceBuilder<ProjectResource> contactApi = builder.AddProject<Projects.Conta
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WaitFor(postgres)
     .WaitFor(kafka)
-    .WaitForCompletion(kafkaInit);
+    .WaitForCompletion(kafkaInit)
+    .PublishAsDockerFile(container => ConfigurePublishedImage(
+        container,
+        contactDockerfile,
+        contactProject,
+        contactAssembly,
+        contactBaseImage,
+        (resource, service) => BindPublishedApiOnCompose(
+            resource,
+            service,
+            contactImage,
+            contactDockerfile,
+            contactProject,
+            contactAssembly,
+            contactBaseImage,
+            true)));
 
 builder.AddProject<Projects.Contact_Relay>(contactRelayName)
     .WithReference(contactWrite)
@@ -309,14 +481,43 @@ builder.AddProject<Projects.Contact_Relay>(contactRelayName)
     .WithEnvironment("Relay__PollIntervalMs", "500")
     .WaitFor(postgres)
     .WaitFor(kafka)
-    .WaitForCompletion(kafkaInit);
+    .WaitForCompletion(kafkaInit)
+    .PublishAsDockerFile(container => ConfigurePublishedImage(
+        container,
+        contactDockerfile,
+        contactRelayProject,
+        contactRelayAssembly,
+        contactRelayBaseImage,
+        (resource, service) => BindPublishedRelayOnCompose(
+            resource,
+            service,
+            contactRelayImage,
+            contactDockerfile,
+            contactRelayProject,
+            contactRelayAssembly,
+            contactRelayBaseImage,
+            "500")));
 
 builder.AddProject<Projects.Contact_Projector>(contactProjectorName)
     .WithReference(contactRead)
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WaitFor(postgres)
     .WaitFor(kafka)
-    .WaitForCompletion(kafkaInit);
+    .WaitForCompletion(kafkaInit)
+    .PublishAsDockerFile(container => ConfigurePublishedImage(
+        container,
+        contactDockerfile,
+        contactProjectorProject,
+        contactProjectorAssembly,
+        contactProjectorBaseImage,
+        (resource, service) => BindPublishedWorkerOnCompose(
+            resource,
+            service,
+            contactProjectorImage,
+            contactDockerfile,
+            contactProjectorProject,
+            contactProjectorAssembly,
+            contactProjectorBaseImage)));
 
 builder.AddProject<Projects.Contact_Push>(contactPushName)
     .WithReference(contactWrite)
@@ -324,16 +525,29 @@ builder.AddProject<Projects.Contact_Push>(contactPushName)
     .WithEnvironment("Push__Enabled", "false")
     .WaitFor(postgres)
     .WaitFor(kafka)
-    .WaitForCompletion(kafkaInit);
+    .WaitForCompletion(kafkaInit)
+    .PublishAsDockerFile(container => ConfigurePublishedImage(
+        container,
+        contactDockerfile,
+        contactPushProject,
+        contactPushAssembly,
+        contactPushBaseImage,
+        (resource, service) => BindContactPushOnCompose(resource, service)));
 
 learningApi
     .WithEnvironment("Kafka__BootstrapServers", "localhost:" + kafkaHostPortText)
     .WaitFor(kafka)
     .WaitForCompletion(kafkaInit);
 
+IResourceBuilder<ContainerResource> web = builder.AddDockerfile(webName, repositoryRoot, webDockerfile)
+    .WithBuildArg("WEB_VERSION", webVersion)
+    .WithHttpEndpoint(targetPort: 8080, name: "http", isProxied: false)
+    .PublishAsDockerComposeService((resource, service) => BindWebOnCompose(resource, service));
+
 IResourceBuilder<ProjectResource> gatewayApi = builder.AddProject<Projects.JJDevHub_Gateway>(gatewayName)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
     .WithEnvironment("OTEL_SERVICE_NAME", gatewayName)
+    .WaitFor(web)
     .PublishAsDockerFile(container => ConfigureGatewayImage(container));
 
 learningApi.WithEnvironment("Auth__Authority", identityApi.GetEndpoint("http"));
@@ -492,17 +706,17 @@ void BindProjectorOnCompose(DockerComposeServiceResource resource, Service servi
     service.DependsOn[kafkaInitName] = new ServiceDependency { Condition = "service_completed_successfully" };
 }
 
-void ConfigureIdentityImage(IResourceBuilder<ContainerResource> container)
+void ConfigureIdentityImage(IResourceBuilder<ContainerResource> container, bool migrate)
 {
     container.WithDockerfile(repositoryRoot, identityDockerfile);
     container.WithBuildArg("PROJECT", identityProject);
     container.WithBuildArg("ASSEMBLY", identityAssembly);
     container.WithBuildArg("BASE_IMAGE", identityBaseImage);
     container.PublishAsDockerComposeService((resource, service) =>
-        BindIdentityOnCompose(resource, service));
+        BindIdentityOnCompose(resource, service, migrate));
 }
 
-void BindIdentityOnCompose(DockerComposeServiceResource resource, Service service)
+void BindIdentityOnCompose(DockerComposeServiceResource resource, Service service, bool migrate)
 {
     service.Image = identityImage;
     service.Build = new Build
@@ -525,8 +739,143 @@ void BindIdentityOnCompose(DockerComposeServiceResource resource, Service servic
     service.Environment["Auth__Issuer"] = "http://" + identityName;
     service.DependsOn[telemetryName] = new ServiceDependency { Condition = "service_started" };
     service.DependsOn["postgres"] = new ServiceDependency { Condition = "service_started" };
+    if (migrate)
+    {
+        service.Command = ["migrate"];
+        service.Restart = "no";
+        return;
+    }
+
+    service.DependsOn[identityMigrateName] = new ServiceDependency { Condition = "service_completed_successfully" };
     MountReadOnly(service, "/etc/jjdevhub/identity-signing.pem", "/etc/jjdevhub/identity-signing.pem");
     MountReadOnly(service, "/etc/jjdevhub/identity-encryption.pem", "/etc/jjdevhub/identity-encryption.pem");
+}
+
+void BindIdentityRelayOnCompose(DockerComposeServiceResource resource, Service service)
+{
+    BindPublishedRelayOnCompose(
+        resource,
+        service,
+        identityRelayImage,
+        identityDockerfile,
+        identityRelayProject,
+        identityRelayAssembly,
+        identityRelayBaseImage,
+        "500");
+    service.DependsOn[identityMigrateName] = new ServiceDependency { Condition = "service_completed_successfully" };
+}
+
+void ConfigurePublishedImage(
+    IResourceBuilder<ContainerResource> container,
+    string dockerfile,
+    string project,
+    string assembly,
+    string baseImage,
+    Action<DockerComposeServiceResource, Service> bind)
+{
+    container.WithDockerfile(repositoryRoot, dockerfile);
+    container.WithBuildArg("PROJECT", project);
+    container.WithBuildArg("ASSEMBLY", assembly);
+    container.WithBuildArg("BASE_IMAGE", baseImage);
+    container.PublishAsDockerComposeService(bind);
+}
+
+void BindPublishedImage(
+    DockerComposeServiceResource resource,
+    Service service,
+    string image,
+    string dockerfile,
+    string project,
+    string assembly,
+    string baseImage)
+{
+    service.Image = image;
+    service.Build = new Build
+    {
+        Context = repositoryRoot,
+        Dockerfile = dockerfile,
+        Args = new Dictionary<string, string>
+        {
+            ["PROJECT"] = project,
+            ["ASSEMBLY"] = assembly,
+            ["BASE_IMAGE"] = baseImage,
+        },
+    };
+    service.Entrypoint = ["dotnet", "/app/entrypoint.dll"];
+    service.Ports = [];
+    service.Environment["SERVICE_VERSION"] = serviceVersion.AsEnvironmentPlaceholder(resource);
+    service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = OtelEndpoint();
+    service.Environment["OTEL_EXPORTER_OTLP_PROTOCOL"] = "grpc";
+    service.DependsOn[telemetryName] = new ServiceDependency { Condition = "service_started" };
+    service.DependsOn["postgres"] = new ServiceDependency { Condition = "service_started" };
+}
+
+void BindPublishedApiOnCompose(
+    DockerComposeServiceResource resource,
+    Service service,
+    string image,
+    string dockerfile,
+    string project,
+    string assembly,
+    string baseImage,
+    bool kafka)
+{
+    BindPublishedImage(resource, service, image, dockerfile, project, assembly, baseImage);
+    service.Environment["Auth__Authority"] = "http://" + identityName;
+    if (kafka)
+    {
+        BindKafkaDependencies(service);
+    }
+}
+
+void BindPublishedRelayOnCompose(
+    DockerComposeServiceResource resource,
+    Service service,
+    string image,
+    string dockerfile,
+    string project,
+    string assembly,
+    string baseImage,
+    string? pollIntervalMs)
+{
+    BindPublishedWorkerOnCompose(resource, service, image, dockerfile, project, assembly, baseImage);
+    if (pollIntervalMs is not null)
+    {
+        service.Environment["Relay__PollIntervalMs"] = pollIntervalMs;
+    }
+}
+
+void BindPublishedWorkerOnCompose(
+    DockerComposeServiceResource resource,
+    Service service,
+    string image,
+    string dockerfile,
+    string project,
+    string assembly,
+    string baseImage)
+{
+    BindPublishedImage(resource, service, image, dockerfile, project, assembly, baseImage);
+    BindKafkaDependencies(service);
+}
+
+void BindContactPushOnCompose(DockerComposeServiceResource resource, Service service)
+{
+    BindPublishedWorkerOnCompose(
+        resource,
+        service,
+        contactPushImage,
+        contactDockerfile,
+        contactPushProject,
+        contactPushAssembly,
+        contactPushBaseImage);
+    service.Environment["Push__Enabled"] = "false";
+}
+
+void BindKafkaDependencies(Service service)
+{
+    service.Environment["Kafka__BootstrapServers"] = kafkaBootstrap;
+    service.DependsOn[kafkaName] = new ServiceDependency { Condition = "service_healthy" };
+    service.DependsOn[kafkaInitName] = new ServiceDependency { Condition = "service_completed_successfully" };
 }
 
 void ConfigureGatewayImage(IResourceBuilder<ContainerResource> container)
@@ -565,6 +914,22 @@ void BindGatewayOnLoopback(DockerComposeServiceResource resource, Service servic
     service.Environment["OTEL_EXPORTER_OTLP_PROTOCOL"] = "grpc";
     service.Environment["Auth__Authority"] = "http://" + identityName;
     service.DependsOn[telemetryName] = new ServiceDependency { Condition = "service_started" };
+    service.DependsOn[webName] = new ServiceDependency { Condition = "service_started" };
+}
+
+void BindWebOnCompose(DockerComposeServiceResource _, Service service)
+{
+    service.Image = webImage;
+    service.Build = new Build
+    {
+        Context = repositoryRoot,
+        Dockerfile = webDockerfile,
+        Args = new Dictionary<string, string>
+        {
+            ["WEB_VERSION"] = webVersion,
+        },
+    };
+    service.Ports = [];
 }
 
 void BindTelemetryOnLoopback(Service service)

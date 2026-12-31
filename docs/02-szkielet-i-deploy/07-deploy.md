@@ -14,7 +14,7 @@ Rollback osobną gałęzią `hotfix` omija checki. Poprzedni tag ich nie omija: 
 
 ### GHCR
 
-Rejestr to `ghcr.io/<właściciel>/jjdevhub-gateway`. Problem, który zamyka, to obraz tylko na dysku runnera: runner po reinstalacji nie ma czym wstać. Odpada rejestr na laptopie. Koszt: package w GitHubie ma uprawnienia. Obraz bramy jest publiczny, tak jak repozytorium. Sekretu w obrazie nie ma, co pilnują gitleaks i pusty `appsettings`.
+Rejestr to `ghcr.io/<właściciel>/jjdevhub-gateway`. Problem, który zamyka, to obraz tylko na dysku runnera: runner po reinstalacji nie ma czym wstać. Odpada rejestr na laptopie. Koszt: package w GitHubie ma uprawnienia. Obraz bramy jest publiczny, tak jak repozytorium. Workflow sprawdza widoczność odczytem pakietu i nie zmienia jej tokenem Actions. Pierwsze ustawienie Public jest w Package settings. Sekretu w obrazie nie ma, co pilnują gitleaks i pusty `appsettings`.
 
 ### Dwa joby
 

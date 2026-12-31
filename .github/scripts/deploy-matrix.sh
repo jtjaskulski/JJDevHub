@@ -50,6 +50,12 @@ import re
 import sys
 
 component, path = sys.argv[1:]
+
+def image_name(component, role):
+    if role == "api" and component not in {"learning", "cv"}:
+        return f"jjdevhub-{component}"
+    return f"jjdevhub-{component}-{role}"
+
 role_re = re.compile(r"^[a-z][a-z0-9-]*$")
 project_re = re.compile(r"^[A-Za-z0-9.]+$")
 assembly_re = re.compile(r"^[A-Za-z0-9.]+\.dll$")
@@ -72,7 +78,8 @@ for raw in pathlib.Path(path).read_text(encoding="utf-8").splitlines():
     if role == "api" and "/dotnet/aspnet:" not in base:
         raise SystemExit("api nie jest na aspnet")
     if role != "api" and "/dotnet/runtime:" not in base:
-        raise SystemExit("worker nie jest na runtime")
+        if service != "identity-relay" or "/dotnet/aspnet:" not in base:
+            raise SystemExit("worker nie jest na runtime")
     rows.append(
         {
             "role": role,
@@ -80,7 +87,7 @@ for raw in pathlib.Path(path).read_text(encoding="utf-8").splitlines():
             "assembly": assembly,
             "base": base,
             "service": service,
-            "image": f"jjdevhub-{component}-{role}",
+            "image": image_name(component, role),
         }
     )
 if not rows:

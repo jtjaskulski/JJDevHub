@@ -94,6 +94,11 @@ namespace Identity.Infrastructure.OpenIddict
 
         private static SecurityKey FromFile(string path, string keyId, bool restricted)
         {
+            if (Directory.Exists(path))
+            {
+                throw new InvalidOperationException("Klucz Identity jest katalogiem.");
+            }
+
             if (!File.Exists(path))
             {
                 throw new InvalidOperationException("Brak pliku klucza Identity.");
@@ -104,7 +109,14 @@ namespace Identity.Infrastructure.OpenIddict
                 RequireOwnerOnly(path);
             }
 
-            return FromPem(File.ReadAllText(path), keyId);
+            try
+            {
+                return FromPem(File.ReadAllText(path), keyId);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                throw new InvalidOperationException("Brak odczytu klucza Identity.");
+            }
         }
 
         private static void RequireOwnerOnly(string path)

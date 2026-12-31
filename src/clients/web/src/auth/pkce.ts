@@ -1,8 +1,9 @@
+import { gatewayHref } from "@jjdevhub/api-client/client";
 import { webClientId } from "@jjdevhub/api-client/token";
 
 export const developmentRedirect = "http://localhost:5173/callback";
 
-export const productionRedirect = "https://hub.jjdevhub.com/callback";
+export const productionRedirect = "https://jjdevhub.com/callback";
 
 export const homePath = "/pl";
 
@@ -52,7 +53,7 @@ export function authorizeUrl(input: {
   challenge: string;
   state: string;
 }): string {
-  const url = new URL("/connect/authorize", `${input.baseUrl}/`);
+  const url = new URL(gatewayHref("/connect/authorize", input.baseUrl));
   url.searchParams.set("client_id", webClientId);
   url.searchParams.set("redirect_uri", input.redirect);
   url.searchParams.set("response_type", "code");

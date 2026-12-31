@@ -44,6 +44,11 @@ await ApplyReadSchemaAsync(app, CancellationToken.None);
 app.UseExceptionHandler();
 app.MapDefaultEndpoints();
 LearningAuth.Use(app);
+app.MapGet("/version", (IConfiguration configuration) =>
+{
+    string version = configuration["SERVICE_VERSION"] ?? "";
+    return Results.Text(version);
+}).AllowAnonymous();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi().AllowAnonymous();
