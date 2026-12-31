@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0](https://github.com/jtjaskulski/JJDevHub/compare/gateway-v0.1.4...gateway-v0.2.0) (2026-12-31)
+
+
+### Features
+
+* **web:** add day-night portfolio home ([7f3480c](https://github.com/jtjaskulski/JJDevHub/commit/7f3480cc1ab8e306ed9eb15ad36311e11b5af5c3))
+* **web:** add day-night portfolio home ([d762608](https://github.com/jtjaskulski/JJDevHub/commit/d762608821523ce938bc80ba6f9371c6d4d93085))
+
 ## [0.1.4](https://github.com/jtjaskulski/JJDevHub/compare/gateway-v0.1.3...gateway-v0.1.4) (2026-12-27)
 
 
