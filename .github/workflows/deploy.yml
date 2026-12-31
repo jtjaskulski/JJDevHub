@@ -483,6 +483,24 @@ jobs:
                   echo "brama nie oddaje webu" >&2
                   exit 1
                 fi
+                python3 - "$body" <<'PY'
+          import re
+          import sys
+          import urllib.request
+
+          html = sys.argv[1]
+          origin = "http://127.0.0.1:8080"
+          paths = re.findall(r'(?:src|href)="(/assets/[^"]+\.js)"', html)
+          if not paths:
+              print("brak skryptu webu", file=sys.stderr)
+              raise SystemExit(1)
+          for path in paths:
+              with urllib.request.urlopen(origin + path) as response:
+                  bundle = response.read().decode("utf-8", "replace")
+              if "127.0.0.1:8080" in bundle:
+                  print("bundle webu woła localhost", file=sys.stderr)
+                  raise SystemExit(1)
+          PY
                 ;;
               identity|news|learning|cv|contact)
                 body=$(curl --fail --silent --show-error http://127.0.0.1:8080/versions)
