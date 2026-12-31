@@ -23,36 +23,34 @@ export function HomeScreen() {
   const cv = useReadQuery(["home", "cv", locale], async () => readResult(await client.cv.GET("/cv")));
   const notes = useReadQuery(["home", "notes", locale], async () => readResult(await client.news.GET("/news/articles")));
   const courses = useReadQuery(["home", "courses", locale], async () => readResult(await client.learning.GET("/learning/courses")));
-  if (cv.isPending || notes.isPending || courses.isPending) {
-    return null;
-  }
-
-  if (
-    cv.isError ||
-    notes.isError ||
-    courses.isError ||
-    cv.data === undefined ||
-    notes.data === undefined ||
-    courses.data === undefined
-  ) {
+  if (cv.isError || notes.isError || courses.isError) {
     return <p>{translate(locale, "error.load")}</p>;
   }
 
-  const headline = cv.data.profile === null
+  const waiting = cv.isPending || notes.isPending || courses.isPending;
+  if (!waiting && (cv.data === undefined || notes.data === undefined || courses.data === undefined)) {
+    return <p>{translate(locale, "error.load")}</p>;
+  }
+
+  const headline = cv.data === undefined || cv.data.profile === null
     ? ""
     : localized(locale, cv.data.profile.headlinePl, cv.data.profile.headlineEn);
-  const projects = cv.data.projects.map((item) => ({
-    id: item.id,
-    text: localized(locale, item.textPl, item.textEn),
-    slugs: item.technologySlugs,
-  }));
-  const skills = cv.data.skills.map((skill) => {
-    const name = localized(locale, skill.namePl, skill.nameEn);
-    const label = skill.catalogMissing || name.length === 0 ? skill.technologySlug : name;
-    return { id: skill.id, slug: skill.technologySlug, label };
-  });
-  const articles = notes.data.slice(0, homeNoteCount);
-  const courseItems = courses.data.slice(0, homeCourseCount);
+  const projects = cv.data === undefined
+    ? []
+    : cv.data.projects.map((item) => ({
+      id: item.id,
+      text: localized(locale, item.textPl, item.textEn),
+      slugs: item.technologySlugs,
+    }));
+  const skills = cv.data === undefined
+    ? []
+    : cv.data.skills.map((skill) => {
+      const name = localized(locale, skill.namePl, skill.nameEn);
+      const label = skill.catalogMissing || name.length === 0 ? skill.technologySlug : name;
+      return { id: skill.id, slug: skill.technologySlug, label };
+    });
+  const articles = notes.data === undefined ? [] : notes.data.slice(0, homeNoteCount);
+  const courseItems = courses.data === undefined ? [] : courses.data.slice(0, homeCourseCount);
 
   return (
     <>

@@ -1,5 +1,5 @@
 import { useEffect, useSyncExternalStore } from "react";
-import { Link, Outlet, useNavigate, useParams } from "react-router";
+import { Link, Outlet, useLocation, useNavigate, useParams } from "react-router";
 import { resolveLocale } from "@jjdevhub/i18n/locale";
 import { translate } from "@jjdevhub/i18n/translate";
 import { homePath } from "./auth/pkce";
@@ -27,10 +27,12 @@ const links: ShellLink[] = [
 
 export function Shell() {
   const { lang } = useParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const signedIn = useSyncExternalStore(subscribeSession, hasSession, hasSession);
   const locale = resolveLocale(lang);
   const localePath = lang === "pl" || lang === "en" ? `/${lang}` : "/pl";
+  const versionsVisible = showsVersions(location.pathname);
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -78,7 +80,15 @@ export function Shell() {
       <main id="content" className="shell-main">
         <Outlet />
       </main>
-      <Footer locale={locale} />
+      {versionsVisible ? <Footer locale={locale} /> : null}
     </div>
   );
+}
+
+function showsVersions(pathname: string): boolean {
+  if (pathname === "/login" || pathname === "/callback") {
+    return true;
+  }
+
+  return pathname === "/intranet" || pathname.startsWith("/intranet/");
 }
