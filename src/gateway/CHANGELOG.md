@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/jtjaskulski/JJDevHub/compare/gateway-v0.2.0...gateway-v0.2.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **web:** collect login credentials on the login page ([25d3d62](https://github.com/jtjaskulski/JJDevHub/commit/25d3d62e1031b85504d1ab8893d91d44371f47ac))
+
 ## [0.2.0](https://github.com/jtjaskulski/JJDevHub/compare/gateway-v0.1.4...gateway-v0.2.0) (2026-12-31)
 
 
