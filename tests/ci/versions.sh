@@ -89,6 +89,16 @@ if "github.event_name == 'push' && github.ref == 'refs/heads/main'" not in tail:
     raise SystemExit("wydanie nie jest ograniczone do pusha na main")
 if "googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0" not in tail:
     raise SystemExit("brak pinu release-please")
+if text.count("googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7") != 2:
+    raise SystemExit("release-please nie jest rozdzielony na wydanie i pull request")
+if "skip-github-pull-request: true" not in tail:
+    raise SystemExit("wydanie nie pomija pull requestu")
+if "skip-github-release: true" not in tail:
+    raise SystemExit("pull request wydania nie pomija tagu")
+if "group: versions-${{ github.event_name == 'push' && 'main' || github.ref }}" not in text:
+    raise SystemExit("brak kolejki wydań na main")
+if "cancel-in-progress: ${{ github.event_name == 'pull_request' }}" not in text:
+    raise SystemExit("kolejka wydań kasuje przebieg na main")
 PY
 
 python3 - <<'PY'

@@ -68,6 +68,22 @@ it("authorize_url_has_s256_and_no_client_secret", () => {
 it("redirect_uri_follows_the_build", () => {
   expect(redirectUri(true)).toBe(developmentRedirect);
   expect(redirectUri(false)).toBe(productionRedirect);
+  expect(productionRedirect).toBe("https://jjdevhub.com/callback");
+});
+
+it("authorize_url_uses_the_page_origin_when_the_base_is_empty", () => {
+  const url = new URL(
+    authorizeUrl({
+      baseUrl: "",
+      redirect: productionRedirect,
+      challenge: "abc",
+      state: "state-1",
+    }),
+  );
+
+  expect(url.origin).toBe(window.location.origin);
+  expect(url.pathname).toBe("/connect/authorize");
+  expect(url.searchParams.get("redirect_uri")).toBe(productionRedirect);
 });
 
 it("login_keeps_next_out_of_the_authorize_url", async () => {

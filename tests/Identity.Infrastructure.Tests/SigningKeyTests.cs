@@ -34,6 +34,33 @@ namespace Identity.Infrastructure.Tests
         }
 
         [Fact]
+        public void Directory_instead_of_pem_fails()
+        {
+            string signing = Path.Combine(Path.GetTempPath(), "jjdevhub-dir-" + Guid.NewGuid().ToString("N"));
+            string encryption = Path.Combine(Path.GetTempPath(), "jjdevhub-dir-" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(signing);
+            Directory.CreateDirectory(encryption);
+            try
+            {
+                var environment = new HostEnvironment("Production");
+                IConfiguration configuration = Config(
+                [
+                    ("Identity:SigningKeyPath", signing),
+                    ("Identity:EncryptionKeyPath", encryption),
+                ]);
+
+                InvalidOperationException exception = Should.Throw<InvalidOperationException>(
+                    () => SigningKeys.Describe(environment, configuration));
+                exception.Message.ShouldContain("katalogiem");
+            }
+            finally
+            {
+                Directory.Delete(signing);
+                Directory.Delete(encryption);
+            }
+        }
+
+        [Fact]
         public void Ephemeral_keys_outside_development_fail()
         {
             var environment = new HostEnvironment("Production");

@@ -79,6 +79,11 @@ if (app.Environment.IsDevelopment())
 
 StreamAccess.Use(app);
 ContactAuth.Use(app);
+app.MapGet("/version", (IConfiguration configuration) =>
+{
+    string version = configuration["SERVICE_VERSION"] ?? "";
+    return Results.Text(version);
+}).AllowAnonymous();
 InquiryEndpoints.Map(app);
 InboxEndpoints.Map(app);
 DeviceEndpoints.Map(app);

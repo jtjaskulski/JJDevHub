@@ -23,7 +23,7 @@ namespace Identity.Infrastructure.Tests
             web.RedirectUris.ShouldContain(new Uri(IdentityClients.WebProductionRedirect));
             web.Requirements.ShouldContain(Requirements.Features.ProofKeyForCodeExchange);
             IdentityClients.WebRedirect.ShouldBe("http://localhost:5173/callback");
-            IdentityClients.WebProductionRedirect.ShouldBe("https://hub.jjdevhub.com/callback");
+            IdentityClients.WebProductionRedirect.ShouldBe("https://jjdevhub.com/callback");
         }
     }
 }

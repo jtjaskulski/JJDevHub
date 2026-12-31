@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.1.2](https://github.com/jtjaskulski/JJDevHub/compare/learning-v0.1.1...learning-v0.1.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **infra:** drop stale glibc pin after base image rebuild ([16f3383](https://github.com/jtjaskulski/JJDevHub/commit/16f338356eff96b5853d448ed22f2b549bc6af0f))
+
+## [0.1.1](https://github.com/jtjaskulski/JJDevHub/compare/learning-v0.1.0...learning-v0.1.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **learning:** return the service tag from /version ([7449e63](https://github.com/jtjaskulski/JJDevHub/commit/7449e63d23e9da2b637e190f5005a4546829dbbe))
+* **learning:** return the service tag from /version ([595ce92](https://github.com/jtjaskulski/JJDevHub/commit/595ce92ade66dcc7ef9cd380afedf1ad2da7f9f2))
+
 ## 0.1.0 (2026-12-21)
 
 

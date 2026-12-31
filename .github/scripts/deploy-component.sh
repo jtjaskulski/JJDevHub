@@ -35,8 +35,10 @@ validate_images() {
       exit 1
     fi
     if [[ $role != api && $base != mcr.microsoft.com/dotnet/runtime:* ]]; then
-      echo "worker nie jest na runtime" >&2
-      exit 1
+      if [[ $service != identity-relay || $base != mcr.microsoft.com/dotnet/aspnet:* ]]; then
+        echo "worker nie jest na runtime" >&2
+        exit 1
+      fi
     fi
     count=$((count + 1))
   done <"$path"
@@ -84,7 +86,12 @@ while IFS= read -r line || [[ -n $line ]]; do
     echo "komponent spoza słownika: ${name}" >&2
     exit 1
   fi
-  if [[ ! $project =~ ^[A-Za-z0-9.]+$ || ! $assembly =~ ^[A-Za-z0-9.]+\.dll$ ]]; then
+  if [[ $name == web ]]; then
+    if [[ $project != web || $assembly != spa ]]; then
+      echo "zła nazwa obrazu: ${name}" >&2
+      exit 1
+    fi
+  elif [[ ! $project =~ ^[A-Za-z0-9.]+$ || ! $assembly =~ ^[A-Za-z0-9.]+\.dll$ ]]; then
     echo "zła nazwa obrazu: ${name}" >&2
     exit 1
   fi
