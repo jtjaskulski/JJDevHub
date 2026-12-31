@@ -11,7 +11,7 @@ it("main_paints_the_shell", async () => {
   window.history.pushState({}, "", "/pl");
   await import("./main");
   const style = document.head.querySelector("style");
-  expect(style?.textContent).toContain(tokens.color.canvas);
+  expect(style?.textContent).toContain(tokens.color.day.canvas);
   await waitFor(() => {
     expect(document.querySelector("header")).not.toBeNull();
   });

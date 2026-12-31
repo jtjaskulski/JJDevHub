@@ -3,12 +3,14 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createBrowserRouter, RouterProvider } from "react-router";
 import { routes } from "./routes";
+import { bootTheme } from "./theme";
 import { themeStyle } from "./themeStyle";
 import "./styles.css";
 
 const style = document.createElement("style");
 style.textContent = themeStyle;
 document.head.append(style);
+bootTheme();
 
 const rootElement = document.getElementById("root");
 if (rootElement === null) {

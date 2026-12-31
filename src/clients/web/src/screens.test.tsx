@@ -61,9 +61,56 @@ it("home_shows_the_cv_headline_and_a_note_title", async () => {
   expect(screen.getByRole("link", { name: "Witaj" })).toBeTruthy();
 });
 
-it("home_empty_page_shows_empty_list", async () => {
+it("home_shows_projects_skills_and_courses", async () => {
+  installGateway({
+    routes: (url) => {
+      if (url.pathname === "/cv") {
+        return json({
+          ...emptyCv(),
+          profile: { id: "11111111-1111-1111-1111-111111111111", headlinePl: "Nagłówek", headlineEn: "Headline", version: 1 },
+          projects: [{
+            id: "33333333-3333-3333-3333-333333333333",
+            textPl: "Platforma kursów",
+            textEn: "Course platform",
+            technologySlugs: ["dotnet"],
+            version: 1,
+          }],
+          skills: [{
+            id: "44444444-4444-4444-4444-444444444444",
+            technologySlug: "dotnet",
+            level: "solid",
+            namePl: "C#",
+            nameEn: "C#",
+            catalogMissing: false,
+            version: 1,
+          }],
+        });
+      }
+      if (url.pathname === "/learning/courses") {
+        return json([{ slug: "basics", title: "Podstawy", visibility: "public" }]);
+      }
+      return null;
+    },
+  });
   renderAt("/pl");
-  expect(await screen.findByText(pl["empty.list"])).toBeTruthy();
+  expect(await screen.findByRole("heading", { name: "Nagłówek" })).toBeTruthy();
+  expect(screen.getByText("Platforma kursów")).toBeTruthy();
+  expect(screen.getByRole("link", { name: "C#" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Podstawy" })).toBeTruthy();
+});
+
+it("home_empty_page_shows_hero_and_contact_cta", async () => {
+  renderAt("/pl");
+  expect(await screen.findByRole("heading", { name: pl["home.heroFallback"] })).toBeTruthy();
+  expect(screen.getAllByRole("link", { name: pl["home.ctaContact"] }).length).toBeGreaterThan(0);
+  expect(screen.queryByText(pl["empty.list"])).toBeNull();
+});
+
+it("theme_switch_sets_night_on_the_document", async () => {
+  document.documentElement.dataset.theme = "day";
+  renderAt("/pl");
+  fireEvent.click(await screen.findByRole("button", { name: pl["theme.night"] }));
+  expect(document.documentElement.dataset.theme).toBe("night");
 });
 
 it("cv_shows_the_section_text", async () => {

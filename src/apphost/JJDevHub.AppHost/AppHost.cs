@@ -547,6 +547,11 @@ IResourceBuilder<ContainerResource> web = builder.AddDockerfile(webName, reposit
 IResourceBuilder<ProjectResource> gatewayApi = builder.AddProject<Projects.JJDevHub_Gateway>(gatewayName)
     .WithEnvironment("SERVICE_VERSION", serviceVersion)
     .WithEnvironment("OTEL_SERVICE_NAME", gatewayName)
+    .WithReference(identityApi)
+    .WithReference(newsApi)
+    .WithReference(learningApi)
+    .WithReference(cvApi)
+    .WithReference(contactApi)
     .WaitFor(web)
     .PublishAsDockerFile(container => ConfigureGatewayImage(container));
 

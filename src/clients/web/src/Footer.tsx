@@ -6,8 +6,8 @@ import { webVersion } from "./webVersion";
 export function Footer({ locale }: { locale: Locale }) {
   const versions = useVersions();
   return (
-    <footer className="flex flex-col gap-sm px-lg py-md">
-      <span>
+    <footer className="shell-footer">
+      <span className="mono">
         {translate(locale, "footer.versionLabel")}
         {" "}
         {webVersion()}
@@ -17,7 +17,7 @@ export function Footer({ locale }: { locale: Locale }) {
           <li key={field}>
             <span>{translate(locale, `version.${field}`)}</span>
             {" "}
-            <span>{versionText(versions.data, versions.isError, field, translate(locale, "version.missing"))}</span>
+            <span className="mono">{versionText(versions.data, versions.isError, field, translate(locale, "version.missing"))}</span>
           </li>
         ))}
       </ul>
