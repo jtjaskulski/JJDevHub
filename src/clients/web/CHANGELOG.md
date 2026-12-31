@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1](https://github.com/jtjaskulski/JJDevHub/compare/web-v0.2.0...web-v0.2.1) (2026-12-31)
+
+
+### Bug Fixes
+
+* **web:** show deployment versions on login and intranet ([45cb42e](https://github.com/jtjaskulski/JJDevHub/commit/45cb42eebdb10412322b9933c33561248a2ef3e4))
+* **web:** show deployment versions on login and intranet ([1ebacb4](https://github.com/jtjaskulski/JJDevHub/commit/1ebacb4618a697b8d8b484472049bc3754f4d2c3))
+
 ## [0.2.0](https://github.com/jtjaskulski/JJDevHub/compare/web-v0.1.2...web-v0.2.0) (2026-12-31)
 
 
