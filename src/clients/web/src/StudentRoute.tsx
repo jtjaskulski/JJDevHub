@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 import { returnPath } from "./auth/pkce";
 import { readAccessToken, readRole, restoreSession } from "./auth/session";
+import { LoadingState } from "./screens/LoadingState";
 
 export function StudentRoute() {
   const location = useLocation();
@@ -22,7 +23,7 @@ export function StudentRoute() {
   }, []);
 
   if (!ready) {
-    return null;
+    return <LoadingState />;
   }
 
   if (readAccessToken() === null) {

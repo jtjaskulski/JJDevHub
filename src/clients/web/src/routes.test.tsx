@@ -169,7 +169,7 @@ it("dictionary_routes_render_the_shell", async () => {
     const router = renderAt(entry);
     const heading = await screen.findByRole("heading", { name: title });
     expect(heading.textContent).toBe(title);
-    expect(screen.getByRole("navigation")).toBeTruthy();
+    expect(screen.getAllByRole("navigation").length).toBeGreaterThan(0);
     expect(screen.getByRole("contentinfo").textContent).toContain(webVersion());
     expect(router.state.location.pathname).toBe(entry);
   }

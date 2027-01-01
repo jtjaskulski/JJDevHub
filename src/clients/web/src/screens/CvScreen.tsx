@@ -26,12 +26,12 @@ export function CvScreen() {
             <Texts items={page.educations.map((item) => ({ id: item.id, text: localized(locale, item.textPl, item.textEn) }))} />
             <Texts items={page.activities.map((item) => ({ id: item.id, text: localized(locale, item.textPl, item.textEn) }))} />
             <Texts items={page.languages.map((item) => ({ id: item.id, text: localized(locale, item.textPl, item.textEn) }))} />
-            <ul>
+            <ul className="card-grid">
               {page.skills.map((skill) => {
                 const name = localized(locale, skill.namePl, skill.nameEn);
                 const label = skill.catalogMissing || name.length === 0 ? skill.technologySlug : name;
                 return (
-                  <li key={skill.id}>
+                  <li key={skill.id} className="card">
                     <Link to={`${localePath}/technologies/${skill.technologySlug}`}>{label}</Link>
                   </li>
                 );
@@ -50,9 +50,11 @@ function Texts({ items }: { items: Array<{ id: string; text: string }> }) {
   }
 
   return (
-    <ul>
+    <ul className="card-grid">
       {items.map((item) => (
-        <li key={item.id}>{item.text}</li>
+        <li key={item.id} className="card">
+          {item.text}
+        </li>
       ))}
     </ul>
   );

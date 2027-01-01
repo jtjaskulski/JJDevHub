@@ -23,10 +23,11 @@ export function Login() {
   }
 
   return (
-    <form className="flex flex-col gap-lg" method="post" onSubmit={(event) => void onSubmit(event)}>
+    <form className="auth-card" method="post" onSubmit={(event) => void onSubmit(event)}>
       <h1>{translate(locale, "nav.login")}</h1>
+      <p className="muted">{translate(locale, "auth.lead")}</p>
       {failed ? <p>{translate(locale, "auth.error")}</p> : null}
-      <label className="flex flex-col gap-sm" htmlFor="login-email">
+      <label htmlFor="login-email">
         {translate(locale, "auth.email")}
         <input
           id="login-email"
@@ -38,7 +39,7 @@ export function Login() {
           onChange={(event) => setEmail(event.target.value)}
         />
       </label>
-      <label className="flex flex-col gap-sm" htmlFor="login-password">
+      <label htmlFor="login-password">
         {translate(locale, "auth.password")}
         <input
           id="login-password"

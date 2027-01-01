@@ -6,7 +6,7 @@ import pl from "@jjdevhub/i18n/pl.json" with { type: "json" };
 import { clearSession, refreshStorageKey } from "./auth/session";
 import { OwnerRoute } from "./OwnerRoute";
 import { routes } from "./routes";
-import { installGateway } from "./stubGateway";
+import { installGateway, json } from "./stubGateway";
 
 afterEach(() => {
   cleanup();
@@ -87,7 +87,48 @@ it("intranet_routes_sit_under_owner_route", () => {
   const paths = screens.map((route) => route.path ?? (route.index === true ? "" : "missing"));
   expect(paths).toContain("cv");
   expect(paths).toContain("news");
+  expect(paths).toContain("news/new");
   expect(paths).toContain("courses");
+  expect(paths).toContain("courses/new");
+  expect(paths).toContain("catalog");
+  expect(paths).toContain("invites");
   expect(paths).toContain("contact/students");
   expect(paths).toContain("contact/recruiters");
+});
+
+it("owner_stays_on_intranet_cv_after_manage_read", async () => {
+  signIn("owner");
+  const router = renderAt("/intranet/cv");
+  expect(await screen.findByRole("heading", { name: pl["nav.cv"] })).toBeTruthy();
+  expect(router.state.location.pathname).toBe("/intranet/cv");
+});
+
+it("unauthorized_retries_after_refresh_and_keeps_intranet", async () => {
+  let reads = 0;
+  sessionStorage.setItem(refreshStorageKey, "refresh-1");
+  installGateway({
+    role: "owner",
+    routes: (url) => {
+      if (url.pathname === "/cv/manage") {
+        reads += 1;
+        if (reads === 1) {
+          return new Response(null, { status: 401 });
+        }
+        return json({
+          profile: null,
+          positions: [],
+          projects: [],
+          educations: [],
+          activities: [],
+          languages: [],
+          skills: [],
+        });
+      }
+      return null;
+    },
+  });
+  const router = renderAt("/intranet/cv");
+  expect(await screen.findByRole("heading", { name: pl["nav.cv"] })).toBeTruthy();
+  expect(router.state.location.pathname).toBe("/intranet/cv");
+  expect(reads).toBe(2);
 });

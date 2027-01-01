@@ -2,6 +2,7 @@ import { useApiClient } from "@jjdevhub/api-client/ApiProvider";
 import { useReadQuery } from "@jjdevhub/api-client/query";
 import { translate } from "@jjdevhub/i18n/translate";
 import { readResult } from "../readResult";
+import { LoadingState } from "../screens/LoadingState";
 import { usePageLocale } from "../screens/ReadState";
 
 export function RecruiterInbox() {
@@ -11,7 +12,7 @@ export function RecruiterInbox() {
     return readResult(await client.contact.GET("/contact/inquiries/recruiters"));
   });
   if (query.isPending) {
-    return <h1>{translate(locale, "inbox.recruiters.title")}</h1>;
+    return <LoadingState />;
   }
 
   if (query.isError || query.data === undefined) {
@@ -28,9 +29,20 @@ export function RecruiterInbox() {
     <>
       <h1>{translate(locale, "inbox.recruiters.title")}</h1>
       {empty}
-      <ul>
+      <ul className="card-grid">
         {query.data.map((item) => (
-          <li key={item.id}>{item.message}</li>
+          <li key={item.id} className="card">
+            <p>
+              {translate(locale, "inbox.from")} {item.name}
+            </p>
+            <p>
+              {translate(locale, "inbox.email")} {item.email}
+            </p>
+            <p>
+              {translate(locale, "inbox.when")} {item.occurredAt}
+            </p>
+            <p>{item.message}</p>
+          </li>
         ))}
       </ul>
     </>

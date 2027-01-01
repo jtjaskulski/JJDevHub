@@ -58,6 +58,10 @@ export const routes: RouteObject[] = [
                 lazy: () => import("../intranet/NoteList").then((module) => ({ Component: module.NoteList })),
               },
               {
+                path: "news/new",
+                lazy: () => import("../intranet/NoteCreate").then((module) => ({ Component: module.NoteCreate })),
+              },
+              {
                 path: "news/:slug",
                 lazy: () => import("../intranet/NoteEditor").then((module) => ({ Component: module.NoteEditor })),
               },
@@ -66,12 +70,28 @@ export const routes: RouteObject[] = [
                 lazy: () => import("../intranet/CourseList").then((module) => ({ Component: module.CourseList })),
               },
               {
+                path: "courses/new",
+                lazy: () => import("../intranet/CourseCreate").then((module) => ({ Component: module.CourseCreate })),
+              },
+              {
                 path: "courses/:slug",
                 lazy: () => import("../intranet/CourseEditor").then((module) => ({ Component: module.CourseEditor })),
               },
               {
+                path: "courses/:slug/new",
+                lazy: () => import("../intranet/LessonCreate").then((module) => ({ Component: module.LessonCreate })),
+              },
+              {
                 path: "courses/:slug/:lesson",
                 lazy: () => import("../intranet/LessonEditor").then((module) => ({ Component: module.LessonEditor })),
+              },
+              {
+                path: "catalog",
+                lazy: () => import("../intranet/CatalogScreen").then((module) => ({ Component: module.CatalogScreen })),
+              },
+              {
+                path: "invites",
+                lazy: () => import("../intranet/InviteScreen").then((module) => ({ Component: module.InviteScreen })),
               },
               {
                 path: "contact/students",

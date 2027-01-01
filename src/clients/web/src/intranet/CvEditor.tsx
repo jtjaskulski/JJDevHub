@@ -2,7 +2,9 @@ import { useApiClient } from "@jjdevhub/api-client/ApiProvider";
 import { useInvalidateKey, useReadQuery } from "@jjdevhub/api-client/query";
 import { translate } from "@jjdevhub/i18n/translate";
 import { readResult } from "../readResult";
+import { LoadingState } from "../screens/LoadingState";
 import { usePageLocale } from "../screens/ReadState";
+import { CvCreate } from "./CvCreate";
 import { CvSection } from "./CvSection";
 
 export function CvEditor() {
@@ -12,7 +14,7 @@ export function CvEditor() {
   const query = useReadQuery(["intranet", "cv"], async () => readResult(await client.cv.GET("/cv/manage")));
 
   if (query.isPending) {
-    return <h1>{translate(locale, "nav.cv")}</h1>;
+    return <LoadingState />;
   }
 
   if (query.isError || query.data === undefined) {
@@ -44,10 +46,12 @@ export function CvEditor() {
       {page.profile === null ? null : (
         <CvSection
           label={page.profile.headlinePl}
-          text={page.profile.headlinePl}
+          textPl={page.profile.headlinePl}
+          textEn={page.profile.headlineEn}
+          hidden={page.profile.hidden}
           version={page.profile.version}
           onReload={reload}
-          onSave={async (text, etag) => {
+          onSave={async (textPl, textEn, hidden, etag) => {
             const profile = page.profile;
             if (profile === null) {
               return new Response(null, { status: 500 });
@@ -56,7 +60,7 @@ export function CvEditor() {
             const result = await client.cv.PUT("/cv/profiles/{id}", {
               params: { path: { id: profile.id } },
               headers: { "If-Match": etag },
-              body: { headlinePl: text, headlineEn: profile.headlineEn, hidden: profile.hidden },
+              body: { headlinePl: textPl, headlineEn: textEn, hidden },
             });
             return result.response;
           }}
@@ -66,14 +70,16 @@ export function CvEditor() {
         <CvSection
           key={section.id}
           label={section.textPl}
-          text={section.textPl}
+          textPl={section.textPl}
+          textEn={section.textEn}
+          hidden={section.hidden}
           version={section.version}
           onReload={reload}
-          onSave={async (text, etag) => {
+          onSave={async (textPl, textEn, hidden, etag) => {
             const result = await client.cv.PUT("/cv/positions/{id}", {
               params: { path: { id: section.id } },
               headers: { "If-Match": etag },
-              body: { textPl: text, textEn: section.textEn, hidden: section.hidden },
+              body: { textPl, textEn, hidden },
             });
             return result.response;
           }}
@@ -83,18 +89,20 @@ export function CvEditor() {
         <CvSection
           key={section.id}
           label={section.textPl}
-          text={section.textPl}
+          textPl={section.textPl}
+          textEn={section.textEn}
+          hidden={section.hidden}
           version={section.version}
           onReload={reload}
-          onSave={async (text, etag) => {
+          onSave={async (textPl, textEn, hidden, etag) => {
             const result = await client.cv.PUT("/cv/projects/{id}", {
               params: { path: { id: section.id } },
               headers: { "If-Match": etag },
               body: {
-                textPl: text,
-                textEn: section.textEn,
+                textPl,
+                textEn,
                 technologySlugs: section.technologySlugs,
-                hidden: section.hidden,
+                hidden,
               },
             });
             return result.response;
@@ -105,14 +113,16 @@ export function CvEditor() {
         <CvSection
           key={section.id}
           label={section.textPl}
-          text={section.textPl}
+          textPl={section.textPl}
+          textEn={section.textEn}
+          hidden={section.hidden}
           version={section.version}
           onReload={reload}
-          onSave={async (text, etag) => {
+          onSave={async (textPl, textEn, hidden, etag) => {
             const result = await client.cv.PUT("/cv/educations/{id}", {
               params: { path: { id: section.id } },
               headers: { "If-Match": etag },
-              body: { textPl: text, textEn: section.textEn, hidden: section.hidden },
+              body: { textPl, textEn, hidden },
             });
             return result.response;
           }}
@@ -122,14 +132,16 @@ export function CvEditor() {
         <CvSection
           key={section.id}
           label={section.textPl}
-          text={section.textPl}
+          textPl={section.textPl}
+          textEn={section.textEn}
+          hidden={section.hidden}
           version={section.version}
           onReload={reload}
-          onSave={async (text, etag) => {
+          onSave={async (textPl, textEn, hidden, etag) => {
             const result = await client.cv.PUT("/cv/activities/{id}", {
               params: { path: { id: section.id } },
               headers: { "If-Match": etag },
-              body: { textPl: text, textEn: section.textEn, hidden: section.hidden },
+              body: { textPl, textEn, hidden },
             });
             return result.response;
           }}
@@ -139,14 +151,16 @@ export function CvEditor() {
         <CvSection
           key={section.id}
           label={section.textPl}
-          text={section.textPl}
+          textPl={section.textPl}
+          textEn={section.textEn}
+          hidden={section.hidden}
           version={section.version}
           onReload={reload}
-          onSave={async (text, etag) => {
+          onSave={async (textPl, textEn, hidden, etag) => {
             const result = await client.cv.PUT("/cv/languages/{id}", {
               params: { path: { id: section.id } },
               headers: { "If-Match": etag },
-              body: { textPl: text, textEn: section.textEn, hidden: section.hidden },
+              body: { textPl, textEn, hidden },
             });
             return result.response;
           }}
@@ -156,19 +170,31 @@ export function CvEditor() {
         <CvSection
           key={skill.id}
           label={skill.technologySlug}
-          text={skill.level}
+          textPl={skill.level}
+          textEn={skill.level}
+          hidden={skill.hidden}
           version={skill.version}
           onReload={reload}
-          onSave={async (text, etag) => {
+          onSave={async (textPl, textEn, hidden, etag) => {
+            void textEn;
             const result = await client.cv.PUT("/cv/skills/{id}", {
               params: { path: { id: skill.id } },
               headers: { "If-Match": etag },
-              body: { technologySlug: skill.technologySlug, level: text, hidden: skill.hidden },
+              body: { technologySlug: skill.technologySlug, level: textPl, hidden },
+            });
+            return result.response;
+          }}
+          onRemove={async (etag) => {
+            const result = await client.cv.POST("/cv/skills/{id}/removal", {
+              params: { path: { id: skill.id } },
+              headers: { "If-Match": etag },
+              body: {},
             });
             return result.response;
           }}
         />
       ))}
+      <CvCreate hasProfile={page.profile !== null} onCreated={reload} />
     </>
   );
 }

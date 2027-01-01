@@ -103,7 +103,7 @@ export function Register() {
 
   const form =
     registrationId === null ? (
-      <form className="flex flex-col gap-lg" method="post" onSubmit={(event) => void onSubmit(event)}>
+      <form method="post" onSubmit={(event) => void onSubmit(event)}>
         <label className="flex flex-col gap-sm" htmlFor="register-email">
           {translate(locale, "auth.email")}
           <input
@@ -145,7 +145,7 @@ export function Register() {
     ) : null;
 
   return (
-    <section className="flex flex-col gap-lg">
+    <section className="auth-card">
       <h1>{translate(locale, "nav.register")}</h1>
       {form}
       {message.length > 0 ? <p>{message}</p> : null}

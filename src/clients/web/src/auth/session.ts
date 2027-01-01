@@ -1,4 +1,4 @@
-import { bindAccessToken, gatewayBase, gatewayHref } from "@jjdevhub/api-client/client";
+import { bindAccessToken, bindRefresh, gatewayBase, gatewayHref } from "@jjdevhub/api-client/client";
 import {
   discoverEndSession,
   exchangeAuthorizationCode,
@@ -132,6 +132,10 @@ export function restoreSession(): Promise<boolean> {
     return Promise.resolve(true);
   }
 
+  return refreshSession();
+}
+
+export function refreshSession(): Promise<boolean> {
   const refresh = readRefresh();
   if (refresh === null) {
     return Promise.resolve(false);
@@ -170,6 +174,7 @@ export function clearSession(): void {
 
 export function installSessionReader(): void {
   bindAccessToken(readAccessToken);
+  bindRefresh(refreshSession);
 }
 
 async function exchangeOnce(code: string, state: string): Promise<LoginResult> {
