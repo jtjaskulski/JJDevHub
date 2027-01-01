@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, expect, it, vi } from "vitest";
-import { bindAccessToken, bindUnauthorized, createClient, gatewayBase, problemFrom, problemFromBody, resetSessionBinds } from "./client";
+import { bindAccessToken, bindRefresh, bindUnauthorized, createClient, gatewayBase, problemFrom, problemFromBody, resetSessionBinds } from "./client";
 
 const baseUrl = "http://127.0.0.1:8080";
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -144,6 +144,35 @@ it("unauthorized_response_invokes_the_handler", async () => {
   await client.learning.GET("/learning/lessons/{slug}", { params: { path: { slug: "intro" } } });
 
   expect(calls).toBe(1);
+});
+
+it("unauthorized_retries_once_after_refresh", async () => {
+  let unauthorized = 0;
+  let lessons = 0;
+  let token = "stale-token";
+  vi.stubGlobal("fetch", async (input: Request) => {
+    lessons += 1;
+    if (lessons === 1) {
+      return new Response(null, { status: 401 });
+    }
+
+    expect(input.headers.get("Authorization")).toBe("Bearer fresh-token");
+    return new Response(JSON.stringify(lesson()), { status: 200, headers: { "content-type": "application/json" } });
+  });
+  bindAccessToken(() => token);
+  bindRefresh(async () => {
+    token = "fresh-token";
+    return true;
+  });
+  bindUnauthorized(() => {
+    unauthorized += 1;
+  });
+  const client = createClient(baseUrl, "pl");
+  const result = await client.learning.GET("/learning/lessons/{slug}", { params: { path: { slug: "intro" } } });
+
+  expect(result.response.status).toBe(200);
+  expect(lessons).toBe(2);
+  expect(unauthorized).toBe(0);
 });
 
 it("recruiter_post_omits_authorization", async () => {

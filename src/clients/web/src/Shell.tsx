@@ -25,6 +25,8 @@ const links: ShellLink[] = [
   { key: "nav.intranet", href: () => "/intranet" },
 ];
 
+const guestOnly = new Set(["nav.login", "nav.register"]);
+
 export function Shell() {
   const { lang } = useParams();
   const location = useLocation();
@@ -48,6 +50,7 @@ export function Shell() {
     navigate(homePath);
   }
 
+  const visibleLinks = links.filter((link) => !(signedIn && guestOnly.has(link.key)));
   const logoutButton = signedIn ? (
     <button type="button" className="tool-button" onClick={() => void onLogout()}>
       {translate(locale, "nav.logout")}
@@ -65,7 +68,7 @@ export function Shell() {
           {translate(locale, "brand.name")}
         </Link>
         <nav className="shell-nav" aria-label={translate(locale, "brand.name")}>
-          {links.map((link) => (
+          {visibleLinks.map((link) => (
             <Link key={link.key} to={link.href(localePath)}>
               {translate(locale, link.key)}
             </Link>

@@ -626,7 +626,7 @@ void BindLearningOnCompose(DockerComposeServiceResource resource, Service servic
     service.Environment["SERVICE_VERSION"] = serviceVersion.AsEnvironmentPlaceholder(resource);
     service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = OtelEndpoint();
     service.Environment["OTEL_EXPORTER_OTLP_PROTOCOL"] = "grpc";
-    service.Environment["Auth__Authority"] = "http://" + identityName;
+    service.Environment["Auth__Authority"] = "http://" + identityName + ":8080";
     service.DependsOn[telemetryName] = new ServiceDependency { Condition = "service_started" };
     service.DependsOn["postgres"] = new ServiceDependency { Condition = "service_started" };
     if (!migrate)
@@ -741,7 +741,7 @@ void BindIdentityOnCompose(DockerComposeServiceResource resource, Service servic
     service.Environment["SERVICE_VERSION"] = serviceVersion.AsEnvironmentPlaceholder(resource);
     service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = OtelEndpoint();
     service.Environment["OTEL_EXPORTER_OTLP_PROTOCOL"] = "grpc";
-    service.Environment["Auth__Authority"] = "http://" + identityName;
+    service.Environment["Auth__Authority"] = "http://" + identityName + ":8080";
     service.Environment["Auth__Issuer"] = "http://" + identityName;
     service.DependsOn[telemetryName] = new ServiceDependency { Condition = "service_started" };
     service.DependsOn["postgres"] = new ServiceDependency { Condition = "service_started" };
@@ -827,7 +827,7 @@ void BindPublishedApiOnCompose(
     bool kafka)
 {
     BindPublishedImage(resource, service, image, dockerfile, project, assembly, baseImage);
-    service.Environment["Auth__Authority"] = "http://" + identityName;
+    service.Environment["Auth__Authority"] = "http://" + identityName + ":8080";
     if (kafka)
     {
         BindKafkaDependencies(service);
@@ -918,7 +918,7 @@ void BindGatewayOnLoopback(DockerComposeServiceResource resource, Service servic
     service.Environment["SERVICE_VERSION"] = serviceVersion.AsEnvironmentPlaceholder(resource);
     service.Environment["OTEL_EXPORTER_OTLP_ENDPOINT"] = OtelEndpoint();
     service.Environment["OTEL_EXPORTER_OTLP_PROTOCOL"] = "grpc";
-    service.Environment["Auth__Authority"] = "http://" + identityName;
+    service.Environment["Auth__Authority"] = "http://" + identityName + ":8080";
     service.DependsOn[telemetryName] = new ServiceDependency { Condition = "service_started" };
     service.DependsOn[webName] = new ServiceDependency { Condition = "service_started" };
 }

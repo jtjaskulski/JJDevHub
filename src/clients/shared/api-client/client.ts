@@ -46,6 +46,8 @@ let readAccessToken: () => string | null = () => null;
 
 let handleUnauthorized: () => void = () => undefined;
 
+let refreshAccess: () => Promise<boolean> = async () => false;
+
 let readLocale: (() => string) | null = null;
 
 export function bindAccessToken(read: () => string | null): void {
@@ -56,6 +58,10 @@ export function bindUnauthorized(handle: () => void): void {
   handleUnauthorized = handle;
 }
 
+export function bindRefresh(refresh: () => Promise<boolean>): void {
+  refreshAccess = refresh;
+}
+
 export function bindLocale(read: () => string): void {
   readLocale = read;
 }
@@ -63,13 +69,14 @@ export function bindLocale(read: () => string): void {
 export function resetSessionBinds(): void {
   readAccessToken = () => null;
   handleUnauthorized = () => undefined;
+  refreshAccess = async () => false;
   readLocale = null;
 }
 
 export function createClient(baseUrl: string, locale: string) {
   const resolvedBase = gatewayOrigin(baseUrl);
   const headers = { "Accept-Language": resolveLocale(locale) };
-  const fetchRequest: typeof globalThis.fetch = (input, init) => globalThis.fetch(input, init);
+  const fetchRequest: typeof globalThis.fetch = (input, init) => sendWithRefresh(input, init);
   const clients = {
     gateway: createOpenApiClient<gateway.paths>({ baseUrl: resolvedBase, headers, fetch: fetchRequest }),
     learning: createOpenApiClient<learning.paths>({ baseUrl: resolvedBase, headers, fetch: fetchRequest }),
@@ -121,16 +128,41 @@ function attachAuth(client: { use: (...middleware: Middleware[]) => void }): voi
         headers.set("Authorization", `Bearer ${token}`);
       }
 
-      return new Request(request, { headers });
-    },
-    onResponse({ response }) {
-      if (response.status === 401) {
-        handleUnauthorized();
+      if (request.method === "POST" && headers.get("Idempotency-Key") === null) {
+        headers.set("Idempotency-Key", crypto.randomUUID());
       }
 
-      return response;
+      return new Request(request, { headers });
     },
   });
+}
+
+async function sendWithRefresh(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  const request = new Request(input, init);
+  const retrySource = request.clone();
+  const response = await globalThis.fetch(request);
+  if (response.status !== 401) {
+    return response;
+  }
+
+  const refreshed = await refreshAccess();
+  if (!refreshed) {
+    handleUnauthorized();
+    return response;
+  }
+
+  const headers = new Headers(retrySource.headers);
+  const token = readAccessToken();
+  if (!isRecruiterInquiry(retrySource) && token !== null && token.length > 0) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  const retried = await globalThis.fetch(new Request(retrySource, { headers }));
+  if (retried.status === 401) {
+    handleUnauthorized();
+  }
+
+  return retried;
 }
 
 function isRecruiterInquiry(request: Request): boolean {

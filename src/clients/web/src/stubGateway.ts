@@ -103,6 +103,10 @@ function defaultResponse(url: URL): Response {
     return json(emptyCv());
   }
 
+  if (url.pathname === "/cv/manage") {
+    return json(emptyCv());
+  }
+
   if (url.pathname === "/news/articles") {
     return json([]);
   }

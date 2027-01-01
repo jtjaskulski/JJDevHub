@@ -1,6 +1,7 @@
 import { Link, useParams } from "react-router";
 import { useApiClient } from "@jjdevhub/api-client/ApiProvider";
 import { useReadQuery } from "@jjdevhub/api-client/query";
+import { translate } from "@jjdevhub/i18n/translate";
 import { readResult } from "../readResult";
 import { ReadState, usePageLocale } from "./ReadState";
 
@@ -13,13 +14,16 @@ export function CoursesScreen() {
   return (
     <ReadState query={query} empty={(courses) => courses.length === 0}>
       {(courses) => (
-        <ul>
-          {courses.map((course) => (
-            <li key={course.slug}>
-              <Link to={`${localePath}/courses/${course.slug}`}>{course.title}</Link>
-            </li>
-          ))}
-        </ul>
+        <>
+          <h1>{translate(locale, "nav.courses")}</h1>
+          <ul className="card-grid">
+            {courses.map((course) => (
+              <li key={course.slug} className="card">
+                <Link to={`${localePath}/courses/${course.slug}`}>{course.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </ReadState>
   );
