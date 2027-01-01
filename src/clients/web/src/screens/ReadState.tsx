@@ -3,6 +3,7 @@ import { useParams } from "react-router";
 import { isApiProblem } from "@jjdevhub/api-client/client";
 import { type Locale, resolveLocale } from "@jjdevhub/i18n/locale";
 import { translate } from "@jjdevhub/i18n/translate";
+import { LoadingState } from "./LoadingState";
 
 type ReadQuery<T> = {
   isPending: boolean;
@@ -27,7 +28,7 @@ export function ReadState<T>({
 }) {
   const locale = usePageLocale();
   if (query.isPending) {
-    return null;
+    return <LoadingState />;
   }
 
   if (query.isError || query.data === undefined) {

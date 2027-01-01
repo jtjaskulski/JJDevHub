@@ -4,6 +4,7 @@ import { isApiProblem } from "@jjdevhub/api-client/client";
 import { useReadQuery } from "@jjdevhub/api-client/query";
 import { translate } from "@jjdevhub/i18n/translate";
 import { readResult } from "../readResult";
+import { LoadingState } from "./LoadingState";
 import { usePageLocale } from "./ReadState";
 
 export function CourseScreen() {
@@ -25,7 +26,7 @@ export function CourseScreen() {
     return readResult(result);
   });
   if (course.isPending || lessons.isPending) {
-    return null;
+    return <LoadingState />;
   }
 
   if (isNotFound(course.error) || isNotFound(lessons.error)) {

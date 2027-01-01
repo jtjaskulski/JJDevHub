@@ -377,6 +377,100 @@ form {
   gap: var(--jj-space-lg);
 }
 
+.muted,
+.state-loading {
+  color: var(--jj-muted);
+}
+
+.auth-card,
+.editor-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jj-space-lg);
+  max-width: 52rem;
+  padding: var(--jj-space-xl);
+  border-radius: var(--jj-radius);
+  background: color-mix(in srgb, var(--jj-surface) 88%, var(--jj-canvas));
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--jj-shadow) 20%, transparent);
+}
+
+.auth-card {
+  width: min(28rem, 100%);
+  margin-inline: auto;
+}
+
+.intranet {
+  display: grid;
+  grid-template-columns: 14rem minmax(0, 1fr);
+  gap: var(--jj-space-xl);
+  align-items: start;
+}
+
+.intranet-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jj-space-sm);
+  padding: var(--jj-space-lg);
+  border-radius: var(--jj-radius);
+  background: color-mix(in srgb, var(--jj-surface) 88%, var(--jj-canvas));
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--jj-shadow) 20%, transparent);
+}
+
+.intranet-nav a {
+  text-decoration: none;
+  font-weight: var(--jj-weight-medium);
+}
+
+.intranet-nav a.active {
+  text-decoration: underline;
+}
+
+.intranet-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--jj-space-lg);
+  min-width: 0;
+}
+
+.page-toolbar,
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--jj-space-md);
+}
+
+.editor-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--jj-space-lg);
+}
+
+.check-row {
+  flex-direction: row;
+  align-items: center;
+}
+
+.check-row input {
+  width: auto;
+}
+
+.invite-result {
+  display: grid;
+  gap: var(--jj-space-sm);
+}
+
+select {
+  width: 100%;
+  border: 0;
+  border-radius: var(--jj-radius);
+  padding: var(--jj-space-md) var(--jj-space-lg);
+  background: var(--jj-surface);
+  color: var(--jj-ink);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--jj-shadow) 16%, transparent);
+}
+
 label {
   display: flex;
   flex-direction: column;
@@ -411,5 +505,10 @@ label {
 
   .hero-copy {
     padding: var(--jj-space-xl) var(--jj-space-lg);
+  }
+
+  .intranet,
+  .editor-grid {
+    grid-template-columns: 1fr;
   }
 }

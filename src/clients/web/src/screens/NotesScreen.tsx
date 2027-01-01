@@ -3,6 +3,7 @@ import { useApiClient } from "@jjdevhub/api-client/ApiProvider";
 import { useReadQuery } from "@jjdevhub/api-client/query";
 import { readResult } from "../readResult";
 import { ReadState, usePageLocale } from "./ReadState";
+import { translate } from "@jjdevhub/i18n/translate";
 
 export function NotesScreen() {
   const locale = usePageLocale();
@@ -13,13 +14,16 @@ export function NotesScreen() {
   return (
     <ReadState query={query} empty={(articles) => articles.length === 0}>
       {(articles) => (
-        <ul>
-          {articles.map((article) => (
-            <li key={article.slug}>
-              <Link to={`${localePath}/notes/${article.slug}`}>{article.title}</Link>
-            </li>
-          ))}
-        </ul>
+        <>
+          <h1>{translate(locale, "nav.notes")}</h1>
+          <ul className="card-grid">
+            {articles.map((article) => (
+              <li key={article.slug} className="card">
+                <Link to={`${localePath}/notes/${article.slug}`}>{article.title}</Link>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </ReadState>
   );

@@ -45,8 +45,16 @@ export function Callback() {
   }, [code, state, navigate]);
 
   if (failed) {
-    return <h1>{translate(locale, "auth.error")}</h1>;
+    return (
+      <section className="auth-card">
+        <h1>{translate(locale, "auth.error")}</h1>
+      </section>
+    );
   }
 
-  return <h1>{translate(locale, "nav.login")}</h1>;
+  return (
+    <section className="auth-card">
+      <h1>{translate(locale, "auth.callbackPending")}</h1>
+    </section>
+  );
 }

@@ -2,7 +2,9 @@ import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 import { returnPath } from "./auth/pkce";
 import { readAccessToken, readRole, restoreSession } from "./auth/session";
+import { IntranetNav } from "./intranet/IntranetNav";
 import { InboxStream } from "./intranet/InboxStreamMount";
+import { LoadingState } from "./screens/LoadingState";
 
 export function OwnerRoute() {
   const location = useLocation();
@@ -10,18 +12,20 @@ export function OwnerRoute() {
 
   useEffect(() => {
     let active = true;
-    void restoreSession().then(() => {
-      if (active) {
-        setReady(true);
-      }
-    });
+    void restoreSession()
+      .catch(() => false)
+      .then(() => {
+        if (active) {
+          setReady(true);
+        }
+      });
     return () => {
       active = false;
     };
   }, []);
 
   if (!ready) {
-    return null;
+    return <LoadingState />;
   }
 
   if (readAccessToken() === null) {
@@ -36,7 +40,12 @@ export function OwnerRoute() {
   return (
     <>
       <InboxStream />
-      <Outlet />
+      <div className="intranet">
+        <IntranetNav />
+        <div className="intranet-main">
+          <Outlet />
+        </div>
+      </div>
     </>
   );
 }
