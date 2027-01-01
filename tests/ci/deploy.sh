@@ -263,6 +263,12 @@ if "identity-migrate" not in apphost:
     die("AppHost nie ma identity-migrate")
 if "identity-migrate" not in workflow:
     die("deploy.yml nie składa overlay identity-migrate")
+if "pattern: digest-*" in workflow:
+    die("deploy.yml ściąga digesty wszystkich komponentów")
+if "pattern: digest-${{ env.COMPONENT }}*" not in workflow:
+    die("deploy.yml nie ogranicza digestów do komponentu")
+if "digest spoza komponentu" not in workflow:
+    die("deploy.yml nie odrzuca digestu innego komponentu")
 if "jjdevhub-contact:dev" not in apphost:
     die("macierz contact nie zgadza się z AppHostem")
 if "jjdevhub-web:dev" not in apphost:
