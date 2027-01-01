@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.3](https://github.com/jtjaskulski/JJDevHub/compare/learning-v0.1.2...learning-v0.1.3) (2027-01-01)
+
+
+### Bug Fixes
+
+* **gateway:** load jwt keys from identity port 8080 ([4fe8343](https://github.com/jtjaskulski/JJDevHub/commit/4fe83437ea107879df4e77a4e85b07351ad1431c))
+
 ## [0.1.2](https://github.com/jtjaskulski/JJDevHub/compare/learning-v0.1.1...learning-v0.1.2) (2026-12-27)
 
 
