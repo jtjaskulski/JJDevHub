@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/jtjaskulski/JJDevHub/compare/web-v0.2.2...web-v0.3.0) (2027-01-01)
+
+
+### Features
+
+* **web:** add owner crud screens ([e1e83a9](https://github.com/jtjaskulski/JJDevHub/commit/e1e83a924dc3c7cad7655889a9315b425c831515))
+
 ## [0.2.2](https://github.com/jtjaskulski/JJDevHub/compare/web-v0.2.1...web-v0.2.2) (2026-12-31)
 
 
