@@ -3,6 +3,7 @@ import { useApiClient } from "@jjdevhub/api-client/ApiProvider";
 import { problemFromBody } from "@jjdevhub/api-client/client";
 import { useCommandMutation } from "@jjdevhub/api-client/query";
 import { translate } from "@jjdevhub/i18n/translate";
+import { Rise } from "../Rise";
 import { usePageLocale } from "./ReadState";
 
 const limits = { name: 200, email: 320, message: 4000 };
@@ -73,12 +74,14 @@ export function RecruiterContactScreen() {
   );
 
   return (
-    <section className="contact-page">
-      <div className="page-stack">
-        <h1>{translate(locale, "contact.recruiter.title")}</h1>
-        <p className="section-lead">{translate(locale, "contact.recruiter.lead")}</p>
-      </div>
-      {form}
-    </section>
+    <Rise when="mount">
+      <section className="contact-page">
+        <div className="page-stack">
+          <h1>{translate(locale, "contact.recruiter.title")}</h1>
+          <p className="section-lead">{translate(locale, "contact.recruiter.lead")}</p>
+        </div>
+        {form}
+      </section>
+    </Rise>
   );
 }

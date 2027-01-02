@@ -4,6 +4,7 @@ import { isApiProblem } from "@jjdevhub/api-client/client";
 import { useReadQuery } from "@jjdevhub/api-client/query";
 import { translate } from "@jjdevhub/i18n/translate";
 import { readResult } from "../readResult";
+import { Rise } from "../Rise";
 import { LoadingState } from "./LoadingState";
 import { usePageLocale } from "./ReadState";
 
@@ -39,9 +40,11 @@ export function CourseScreen() {
 
   return (
     <>
-      <h1>{course.data.title}</h1>
+      <Rise when="mount">
+        <h1>{course.data.title}</h1>
+      </Rise>
       {lessons.data.length === 0 ? <p>{translate(locale, "empty.list")}</p> : (
-        <ul className="card-grid">
+        <ul className="card-grid public-cards">
           {lessons.data.map((lesson) => (
             <li key={lesson.slug} className="card">
               <Link className="card-link" to={`${localePath}/courses/${courseSlug}/${lesson.slug}`}>{lesson.title}</Link>

@@ -3,6 +3,7 @@ import { useApiClient } from "@jjdevhub/api-client/ApiProvider";
 import { problemFromBody } from "@jjdevhub/api-client/client";
 import { useCommandMutation } from "@jjdevhub/api-client/query";
 import { translate } from "@jjdevhub/i18n/translate";
+import { Rise } from "../Rise";
 import { usePageLocale } from "./ReadState";
 
 export function StudentContactScreen() {
@@ -39,9 +40,9 @@ export function StudentContactScreen() {
   );
 
   return (
-    <>
+    <Rise when="mount">
       <h1>{translate(locale, "contact.student.title")}</h1>
       {form}
-    </>
+    </Rise>
   );
 }

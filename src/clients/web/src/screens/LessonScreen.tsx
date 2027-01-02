@@ -6,6 +6,7 @@ import { useCommandMutation, useReadQuery } from "@jjdevhub/api-client/query";
 import { translate } from "@jjdevhub/i18n/translate";
 import { readRole, subscribeSession } from "../auth/session";
 import { readResult } from "../readResult";
+import { Rise } from "../Rise";
 import { TrustedHtml } from "../TrustedHtml";
 import { ReadState, usePageLocale } from "./ReadState";
 
@@ -45,12 +46,14 @@ export function LessonScreen() {
   return (
     <ReadState query={query}>
       {(page) => (
-        <article>
-          <h1>{page.title}</h1>
-          <TrustedHtml html={page.html} />
-          {complete}
-          {failure}
-        </article>
+        <Rise when="mount">
+          <article>
+            <h1>{page.title}</h1>
+            <TrustedHtml html={page.html} />
+            {complete}
+            {failure}
+          </article>
+        </Rise>
       )}
     </ReadState>
   );
