@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.0](https://github.com/jtjaskulski/JJDevHub/compare/web-v0.3.0...web-v0.4.0) (2027-01-02)
+
+
+### Features
+
+* **web:** add brand mark and site layout with presenting cv as portf… ([441d962](https://github.com/jtjaskulski/JJDevHub/commit/441d9628cab48751010be2a2e5f0c6385f972671))
+* **web:** add brand mark and site layout with presenting cv as portfolio ([baa87d3](https://github.com/jtjaskulski/JJDevHub/commit/baa87d311b2606ab752d34373bb3c646b9c43042))
+* **web:** rebuild home scene as miami panorama ([2c91ecb](https://github.com/jtjaskulski/JJDevHub/commit/2c91ecbae0a9defb2fb9ad237f6d7ad614b84bec))
+* **web:** rebuild home scene as miami panorama ([9759c8e](https://github.com/jtjaskulski/JJDevHub/commit/9759c8e0614a8d2e5436243a0376477d07244260))
+
 ## [0.3.0](https://github.com/jtjaskulski/JJDevHub/compare/web-v0.2.2...web-v0.3.0) (2027-01-01)
 
 

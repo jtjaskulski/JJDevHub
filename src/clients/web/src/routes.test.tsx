@@ -1,5 +1,5 @@
 import { ApiProvider, clearQueries } from "@jjdevhub/api-client/ApiProvider";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createMemoryRouter, type RouteObject, RouterProvider } from "react-router";
 import en from "@jjdevhub/i18n/en.json" with { type: "json" };
@@ -65,6 +65,28 @@ it("footer_shows_baked_web_version", async () => {
   const versionAt = text.indexOf(webVersion());
   expect(labelAt).toBeGreaterThanOrEqual(0);
   expect(versionAt).toBeGreaterThan(labelAt);
+});
+
+it("menu_marks_the_current_page_and_closes_on_escape", async () => {
+  renderAt("/pl/courses");
+  const toggle = await screen.findByRole("button", { name: pl["nav.menu"] });
+  const menu = within(screen.getByRole("navigation", { name: pl["nav.menu"] }));
+  expect(menu.getByRole("link", { name: pl["nav.courses"] }).getAttribute("aria-current")).toBe("page");
+  expect(menu.getByRole("link", { name: pl["nav.cv"] }).getAttribute("aria-current")).toBeNull();
+  fireEvent.click(toggle);
+  expect(toggle.getAttribute("aria-expanded")).toBe("true");
+  fireEvent.keyDown(toggle, { key: "Escape" });
+  expect(toggle.getAttribute("aria-expanded")).toBe("false");
+});
+
+it("menu_closes_after_changing_the_page", async () => {
+  renderAt("/pl/courses");
+  const toggle = await screen.findByRole("button", { name: pl["nav.menu"] });
+  fireEvent.click(toggle);
+  fireEvent.click(within(screen.getByRole("navigation", { name: pl["nav.menu"] })).getByRole("link", { name: pl["nav.notes"] }));
+  await waitFor(() => {
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+  });
 });
 
 it("lang_switch_replaces_only_the_first_segment", async () => {

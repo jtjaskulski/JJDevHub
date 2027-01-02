@@ -5,6 +5,8 @@ import { useCommandMutation } from "@jjdevhub/api-client/query";
 import { translate } from "@jjdevhub/i18n/translate";
 import { usePageLocale } from "./ReadState";
 
+const limits = { name: 200, email: 320, message: 4000 };
+
 export function RecruiterContactScreen() {
   const locale = usePageLocale();
   const client = useApiClient();
@@ -26,32 +28,57 @@ export function RecruiterContactScreen() {
     mutation.mutate({ name, email, message });
   }
 
-  const failure = mutation.isError ? <p>{translate(locale, "error.load")}</p> : null;
+  const failure = mutation.isError ? <p role="alert">{translate(locale, "contact.failed")}</p> : null;
   const form = mutation.isSuccess ? (
-    <p>{translate(locale, "contact.recruiter.success")}</p>
+    <p role="status" className="card">{translate(locale, "contact.recruiter.success")}</p>
   ) : (
-    <form className="flex flex-col gap-lg" onSubmit={onSubmit}>
+    <form className="contact-form" onSubmit={onSubmit}>
       {failure}
       <label>
         {translate(locale, "contact.name")}
-        <input name="name" value={name} onChange={(event) => setName(event.target.value)} />
+        <input
+          name="name"
+          autoComplete="name"
+          maxLength={limits.name}
+          required
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
       </label>
       <label>
         {translate(locale, "contact.email")}
-        <input name="email" type="email" value={email} onChange={(event) => setEmail(event.target.value)} />
+        <input
+          name="email"
+          type="email"
+          autoComplete="email"
+          maxLength={limits.email}
+          required
+          value={email}
+          onChange={(event) => setEmail(event.target.value)}
+        />
       </label>
       <label>
         {translate(locale, "contact.message")}
-        <textarea name="message" value={message} onChange={(event) => setMessage(event.target.value)} />
+        <textarea
+          name="message"
+          rows={7}
+          maxLength={limits.message}
+          required
+          value={message}
+          onChange={(event) => setMessage(event.target.value)}
+        />
       </label>
       <button type="submit" disabled={mutation.isPending}>{translate(locale, "contact.submit")}</button>
     </form>
   );
 
   return (
-    <>
-      <h1>{translate(locale, "contact.recruiter.title")}</h1>
+    <section className="contact-page">
+      <div className="page-stack">
+        <h1>{translate(locale, "contact.recruiter.title")}</h1>
+        <p className="section-lead">{translate(locale, "contact.recruiter.lead")}</p>
+      </div>
       {form}
-    </>
+    </section>
   );
 }

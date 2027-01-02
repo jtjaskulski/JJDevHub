@@ -1,5 +1,5 @@
 import { type FormEvent, useState } from "react";
-import { useParams, useSearchParams } from "react-router";
+import { Link, useParams, useSearchParams } from "react-router";
 import { resolveLocale } from "@jjdevhub/i18n/locale";
 import { translate } from "@jjdevhub/i18n/translate";
 import { authorizeReturnUrl, beginLogin, localAuthorizeReturn, postAccountLogin } from "../auth/session";
@@ -52,6 +52,7 @@ export function Login() {
         />
       </label>
       <button type="submit">{translate(locale, "auth.submitLogin")}</button>
+      <Link to="/register">{translate(locale, "nav.register")}</Link>
     </form>
   );
 }

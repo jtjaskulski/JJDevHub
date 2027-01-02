@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
+import { faviconPlugin } from "./faviconPlugin.ts";
 
 const webDir = path.dirname(fileURLToPath(import.meta.url));
 
@@ -15,7 +16,7 @@ if (!process.env.VITE_WEB_VERSION) {
 
 export default defineConfig({
   envDir: webDir,
-  plugins: [tailwindcss(), react()],
+  plugins: [tailwindcss(), react(), faviconPlugin()],
   server: {
     port: 5173,
     strictPort: true,

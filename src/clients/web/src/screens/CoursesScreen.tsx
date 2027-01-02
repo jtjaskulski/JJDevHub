@@ -19,7 +19,7 @@ export function CoursesScreen() {
           <ul className="card-grid">
             {courses.map((course) => (
               <li key={course.slug} className="card">
-                <Link to={`${localePath}/courses/${course.slug}`}>{course.title}</Link>
+                <Link className="card-link" to={`${localePath}/courses/${course.slug}`}>{course.title}</Link>
               </li>
             ))}
           </ul>
