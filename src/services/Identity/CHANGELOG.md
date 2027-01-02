@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.1](https://github.com/jtjaskulski/JJDevHub/compare/identity-v0.2.0...identity-v0.2.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **gateway:** load jwt keys from identity port 8080 ([4fe8343](https://github.com/jtjaskulski/JJDevHub/commit/4fe83437ea107879df4e77a4e85b07351ad1431c))
+
 ## [0.2.0](https://github.com/jtjaskulski/JJDevHub/compare/identity-v0.1.4...identity-v0.2.0) (2026-12-31)
 
 
