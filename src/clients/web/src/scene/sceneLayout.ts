@@ -20,6 +20,7 @@ const trafficNear = 27;
 const trafficSpan = 72;
 
 const landscapeShot: Shot = { x: 3.6, y: 3.3, z: 16, lookX: 1.8, lookY: 3, lookZ: -6, fov: 50 };
+const wideShot: Shot = { x: 3.6, y: 3.3, z: 16, lookX: 0.7, lookY: 2.9, lookZ: -6, fov: 44 };
 const portraitShot: Shot = { x: 3.4, y: 4, z: 20.5, lookX: 4.9, lookY: -3, lookZ: -2, fov: 72 };
 
 export const towers: Tower[] = [
@@ -83,16 +84,23 @@ export const atomSpot = { x: 6.5, z: 1, turn: -0.12 };
 export const brandSpot = { x: 7.1, z: 5.6, turn: -0.16 };
 
 export function sceneShot(aspect: number): Shot {
-  const wide = Math.min(1, Math.max(0, (aspect - 0.6) / 0.75));
-  const blend = (from: number, to: number) => from + (to - from) * wide;
+  if (aspect > 1.6) {
+    return blendShots(landscapeShot, wideShot, Math.min(1, (aspect - 1.6) / 0.5));
+  }
+
+  return blendShots(portraitShot, landscapeShot, Math.min(1, Math.max(0, (aspect - 0.6) / 0.75)));
+}
+
+function blendShots(from: Shot, to: Shot, share: number): Shot {
+  const blend = (start: number, end: number) => start + (end - start) * share;
   return {
-    x: blend(portraitShot.x, landscapeShot.x),
-    y: blend(portraitShot.y, landscapeShot.y),
-    z: blend(portraitShot.z, landscapeShot.z),
-    lookX: blend(portraitShot.lookX, landscapeShot.lookX),
-    lookY: blend(portraitShot.lookY, landscapeShot.lookY),
-    lookZ: blend(portraitShot.lookZ, landscapeShot.lookZ),
-    fov: blend(portraitShot.fov, landscapeShot.fov),
+    x: blend(from.x, to.x),
+    y: blend(from.y, to.y),
+    z: blend(from.z, to.z),
+    lookX: blend(from.lookX, to.lookX),
+    lookY: blend(from.lookY, to.lookY),
+    lookZ: blend(from.lookZ, to.lookZ),
+    fov: blend(from.fov, to.fov),
   };
 }
 

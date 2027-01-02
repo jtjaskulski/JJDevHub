@@ -1,5 +1,5 @@
 import { ApiProvider, clearQueries } from "@jjdevhub/api-client/ApiProvider";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import en from "@jjdevhub/i18n/en.json" with { type: "json" };
@@ -146,6 +146,31 @@ it("cv_shows_the_section_text", async () => {
   });
   renderAt("/pl/cv");
   expect(await screen.findByText("Stanowisko")).toBeTruthy();
+});
+
+it("cv_orders_positions_and_names_only_filled_sections", async () => {
+  const position = (id: string, text: string) => ({ id, textPl: text, textEn: text, version: 1 });
+  installGateway({
+    routes: (url) => {
+      if (url.pathname !== "/cv") {
+        return null;
+      }
+      return json({
+        ...emptyCv(),
+        profile: { id: "11111111-1111-1111-1111-111111111111", headlinePl: "Ada\nDeveloper", headlineEn: "Ada", version: 1 },
+        positions: [
+          position("22222222-2222-2222-2222-222222222222", "Starsze | A | 2016-05 – 2019-11"),
+          position("33333333-3333-3333-3333-333333333333", "Nowsze | B | 2020-01 – 2025-10\n- Punkt"),
+        ],
+      });
+    },
+  });
+  renderAt("/pl/cv");
+  expect(await screen.findByRole("heading", { level: 1, name: "Ada" })).toBeTruthy();
+  expect(screen.getByText("Developer")).toBeTruthy();
+  expect(screen.getAllByRole("heading", { level: 3 }).map((item) => item.textContent)).toEqual(["Nowsze", "Starsze"]);
+  expect(screen.getAllByRole("heading", { level: 2 }).map((item) => item.textContent)).toEqual([pl["cv.positions"]]);
+  expect(screen.getByText("Punkt")).toBeTruthy();
 });
 
 it("technology_shows_the_name", async () => {
@@ -356,9 +381,12 @@ it("recruiter_attempt_uses_a_new_idempotency_key", async () => {
     },
   });
   renderAt("/pl/contact");
-  fireEvent.change(await screen.findByLabelText(pl["contact.message"]), { target: { value: "Dzień dobry" } });
+  fireEvent.change(await screen.findByLabelText(pl["contact.name"]), { target: { value: "Ada" } });
+  fireEvent.change(screen.getByLabelText(pl["contact.email"]), { target: { value: "ada@example.com" } });
+  fireEvent.change(screen.getByLabelText(pl["contact.message"]), { target: { value: "Dzień dobry" } });
   fireEvent.click(screen.getByRole("button", { name: pl["contact.submit"] }));
-  expect(await screen.findByText(pl["error.load"])).toBeTruthy();
+  expect((await screen.findByRole("alert")).textContent).toBe(pl["contact.failed"]);
+  expect(screen.getByDisplayValue("Dzień dobry")).toBeTruthy();
   fireEvent.click(screen.getByRole("button", { name: pl["contact.submit"] }));
   await screen.findByText(pl["contact.recruiter.success"]);
   const keys = calls
@@ -447,7 +475,7 @@ it("lesson_complete_stays_pressed_after_replay", async () => {
 it("public_home_hides_the_version_footer", async () => {
   renderAt("/pl");
   expect(await screen.findByRole("heading", { name: pl["home.heroFallback"] })).toBeTruthy();
-  expect(screen.queryByRole("contentinfo")).toBeNull();
+  expect(within(screen.getByRole("contentinfo")).getByRole("link", { name: pl["nav.login"] })).toBeTruthy();
   expect(screen.queryByText(pl["footer.versionLabel"])).toBeNull();
 });
 

@@ -32,14 +32,15 @@ export function ProfileCreate({ onCreated }: ProfileCreateProps) {
   return (
     <form className="editor-card" method="post" onSubmit={(event) => void onSubmit(event)}>
       <h2>{translate(locale, "cv.profile")}</h2>
+      <p className="muted">{translate(locale, "cv.profileHint")}</p>
       <div className="editor-grid">
         <label>
           {translate(locale, "editor.headlinePl")}
-          <input value={headlinePl} onChange={(event) => setHeadlinePl(event.target.value)} required />
+          <textarea value={headlinePl} onChange={(event) => setHeadlinePl(event.target.value)} required />
         </label>
         <label>
           {translate(locale, "editor.headlineEn")}
-          <input value={headlineEn} onChange={(event) => setHeadlineEn(event.target.value)} required />
+          <textarea value={headlineEn} onChange={(event) => setHeadlineEn(event.target.value)} required />
         </label>
       </div>
       <button type="submit">{translate(locale, "editor.create")}</button>

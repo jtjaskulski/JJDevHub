@@ -1,34 +1,26 @@
 import { type Locale } from "@jjdevhub/i18n/locale";
 import { translate } from "@jjdevhub/i18n/translate";
+import { type CvEntry } from "./cvEntry";
+import { CvEntryCard } from "./CvEntryCard";
+import { PageSection } from "./PageSection";
 
-export function HomeProjects({
-  locale,
-  items,
-}: {
+type HomeProjectsProps = {
   locale: Locale;
-  items: Array<{ id: string; text: string; slugs: string[] }>;
-}) {
+  items: Array<{ id: string; entry: CvEntry; technologies: string[] }>;
+};
+
+export function HomeProjects({ locale, items }: HomeProjectsProps) {
   if (items.length === 0) {
     return null;
   }
 
   return (
-    <section className="home-section">
-      <h2>{translate(locale, "home.projects")}</h2>
+    <PageSection title={translate(locale, "home.projects")}>
       <div className="card-grid">
         {items.map((item) => (
-          <article key={item.id} className="card">
-            <p className="quote">{item.text}</p>
-            <div className="chip-row">
-              {item.slugs.map((slug) => (
-                <span key={slug} className="chip">
-                  {slug}
-                </span>
-              ))}
-            </div>
-          </article>
+          <CvEntryCard key={item.id} entry={item.entry} locale={locale} technologies={item.technologies} />
         ))}
       </div>
-    </section>
+    </PageSection>
   );
 }

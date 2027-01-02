@@ -23,10 +23,10 @@ export function TechnologyScreen() {
         <>
           <h1>{page.name}</h1>
           {page.courses.length === 0 ? <p>{translate(locale, "empty.list")}</p> : (
-            <ul>
+            <ul className="card-grid">
               {page.courses.map((course) => (
-                <li key={course.slug}>
-                  <Link to={`${localePath}/courses/${course.slug}`}>{course.title}</Link>
+                <li key={course.slug} className="card">
+                  <Link className="card-link" to={`${localePath}/courses/${course.slug}`}>{course.title}</Link>
                 </li>
               ))}
             </ul>

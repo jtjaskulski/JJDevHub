@@ -4,7 +4,7 @@ import { useInView } from "motion/react";
 import { scenePalette } from "./scene/scenePalette";
 import { SceneWorld } from "./scene/SceneWorld";
 import { currentTheme, subscribeTheme } from "./theme";
-import { prefersLightScene } from "./webgl";
+import { prefersLightScene, scenePixelRatio } from "./webgl";
 
 export function HomeScene() {
   const theme = useSyncExternalStore(subscribeTheme, currentTheme, currentTheme);
@@ -12,13 +12,14 @@ export function HomeScene() {
   const visible = useInView(stage);
   const palette = useMemo(() => scenePalette(theme), [theme]);
   const detailed = useMemo(() => !prefersLightScene(), []);
+  const sharpest = useMemo(() => scenePixelRatio(window.innerWidth * window.innerHeight), []);
 
   return (
     <div ref={stage} className="hero-scene">
       <Canvas
         flat
         shadows={detailed ? "percentage" : false}
-        dpr={detailed ? [1, 1.75] : [1, 1.5]}
+        dpr={[Math.min(1, sharpest), sharpest]}
         frameloop={visible ? "always" : "never"}
         camera={{ near: 0.5, far: 400 }}
       >
