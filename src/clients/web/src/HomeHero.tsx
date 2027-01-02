@@ -6,7 +6,11 @@ import { translate } from "@jjdevhub/i18n/translate";
 import { tokens } from "@jjdevhub/theme";
 import { canUseWebGl, prefersReducedMotion } from "./webgl";
 
-const HomeScene = lazy(() => import("./HomeScene").then((module) => ({ default: module.HomeScene })));
+const HomeScene = lazy(async () => {
+  const [scene, lettering] = await Promise.all([import("./HomeScene"), import("./scene/letteringGeometry")]);
+  await lettering.loadLetteringFont();
+  return { default: scene.HomeScene };
+});
 
 export function HomeHero({
   locale,
@@ -27,7 +31,7 @@ export function HomeHero({
 
   return (
     <section className="hero">
-      <div className="hero-stage fade-group">
+      <div className="hero-stage fade-group" aria-hidden="true">
         <div className="hero-fallback" />
         {sceneOn ? (
           <Suspense fallback={null}>
