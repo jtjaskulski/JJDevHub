@@ -122,6 +122,24 @@ it("authorization_header_comes_from_memory", async () => {
   expect(authorization).toBe("Bearer memory-token");
 });
 
+it("missing_access_token_is_refreshed_before_the_request", async () => {
+  let authorization: string | null = null;
+  let token: string | null = null;
+  vi.stubGlobal("fetch", async (input: Request) => {
+    authorization = input.headers.get("Authorization");
+    return new Response(JSON.stringify(lesson()), { status: 200, headers: { "content-type": "application/json" } });
+  });
+  bindAccessToken(() => token);
+  bindRefresh(async () => {
+    token = "restored-token";
+    return true;
+  });
+  const client = createClient(baseUrl, "pl");
+  await client.learning.GET("/learning/lessons/{slug}", { params: { path: { slug: "intro" } } });
+
+  expect(authorization).toBe("Bearer restored-token");
+});
+
 it("authorization_header_is_absent_without_a_token", async () => {
   let authorization: string | null = "stale";
   vi.stubGlobal("fetch", async (input: Request) => {

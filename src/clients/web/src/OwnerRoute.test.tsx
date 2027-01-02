@@ -1,5 +1,5 @@
 import { ApiProvider, clearQueries } from "@jjdevhub/api-client/ApiProvider";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it } from "vitest";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import pl from "@jjdevhub/i18n/pl.json" with { type: "json" };
@@ -94,6 +94,22 @@ it("intranet_routes_sit_under_owner_route", () => {
   expect(paths).toContain("invites");
   expect(paths).toContain("contact/students");
   expect(paths).toContain("contact/recruiters");
+});
+
+it("owner_moves_between_intranet_screens_without_login", async () => {
+  signIn("owner");
+  const router = renderAt("/intranet");
+  expect(await screen.findByRole("heading", { name: pl["nav.intranet"] })).toBeTruthy();
+  const intranetNav = screen.getByRole("navigation", { name: pl["nav.intranet"] });
+  fireEvent.click(within(intranetNav).getByRole("link", { name: pl["nav.cv"] }));
+  expect(await screen.findByRole("heading", { name: pl["nav.cv"] })).toBeTruthy();
+  expect(router.state.location.pathname).toBe("/intranet/cv");
+  fireEvent.click(within(intranetNav).getByRole("link", { name: pl["nav.notes"] }));
+  expect(await screen.findByRole("heading", { name: pl["nav.notes"] })).toBeTruthy();
+  expect(router.state.location.pathname).toBe("/intranet/news");
+  fireEvent.click(within(intranetNav).getByRole("link", { name: pl["inbox.students.title"] }));
+  expect(await screen.findByRole("heading", { name: pl["inbox.students.title"] })).toBeTruthy();
+  expect(router.state.location.pathname).toBe("/intranet/contact/students");
 });
 
 it("owner_stays_on_intranet_cv_after_manage_read", async () => {

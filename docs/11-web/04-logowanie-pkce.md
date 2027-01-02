@@ -62,7 +62,7 @@ Czyści pamięć i `sessionStorage`, woła koniec sesji Identity, jeśli endpoin
 
 ### 2. Callback
 
-`/callback` czyta kod, wymienia, kasuje verifier, wkłada tokeny, idzie na `next` albo `/pl`.
+`/callback` czyta kod, wymienia, kasuje verifier, wkłada tokeny. Właściciel idzie na `next`, gdy `next` jest `/intranet` albo `/intranet/...`, a w pozostałych przypadkach na `/intranet`. Student idzie na `next` albo `/pl`.
 
 ### 3. Klient HTTP
 
