@@ -18,7 +18,21 @@ Jedyny plik z `dangerouslySetInnerHTML`. Przed wstawieniem woła DOMPurify w wyd
 
 Dane z Query i klienta OpenAPI. Pusta lista pokazuje klucz `empty.list`. Błąd odczytu pokazuje `error.load`. Nieznany slug przy dobrym języku zostaje w tym języku i pokazuje `error.notFound`. Zły język w ogóle tu nie dochodzi, bo `LangGate` już odesłał na `/pl`. Problem, który zamyka, to pusty ekran bez rozróżnienia „nie ma” i „nie udało się pobrać”. Odpada jeden komunikat na oba.
 
-Home składa skrót CV i kilka notatek. Nie jest osobnym dokumentem w bazie.
+Home składa skrót CV i kilka notatek. Nie jest osobnym dokumentem w bazie. Kolejność to hero, projekty, trzy ostatnie stanowiska, umiejętności, kursy, notatki i kontakt. Pusta sekcja nie rysuje nagłówka.
+
+### Wpis CV jako tekst
+
+Sekcja CV jest w API zwykłym tekstem wielowierszowym. `parseEntry` czyta z niego konwencję: pierwszy wiersz to `tytuł | miejsce | 2020-01 – 2025-10`, wiersz od myślnika to punkt, wiersz z adresem `https` to link, a reszta to opis. Problem, który zamyka, to data i firma zlane w jeden akapit. Odpada zmiana kontraktu i strumieni dla samego wyglądu. Koszt: format pilnuje właściciel, dlatego edytor pokazuje podpowiedź. Tekst bez konwencji zostaje tytułem i nie jest błędem.
+
+Profil ma w kolejnych wierszach imię i nazwisko, rolę, jedno zdanie na stronę główną i podsumowanie. Stanowiska i wykształcenie idą od najpóźniej rozpoczętych, bo API oddaje sekcje w kolejności dodania.
+
+### Wydruk CV
+
+`/:lang/cv` ma styl druku i przycisk `cv.print`. Problem, który zamyka, to plik PDF, który rozjeżdża się z treścią na stronie. Odpada plik w repozytorium. Koszt: wygląd zależy od okna druku przeglądarki.
+
+### Belka i stopka
+
+Belka ma logo, strony publiczne i kontakt. Intranet i wylogowanie widzi w niej zalogowany. Gość ma logowanie w stopce strony publicznej. Poniżej 800 px strony chowają się pod przyciskiem `nav.menu`.
 
 ### Formularz rekrutera
 
@@ -34,7 +48,7 @@ Na lekcji, gdy rola to `student`, jest przycisk `lesson.complete`. Woła `POST` 
 
 ### Wersje usług
 
-Stopka pod numerem webu woła `GET /versions` i rysuje sześć wierszy w kolejności ze słownika. Brak pola albo pusty napis to `version.missing`. Siódma usługa nie jest dopisywana.
+Na logowaniu i w intranecie stopka pod numerem webu woła `GET /versions` i rysuje sześć wierszy w kolejności ze słownika. Brak pola albo pusty napis to `version.missing`. Siódma usługa nie jest dopisywana.
 
 ## Pojęcia
 
@@ -52,6 +66,10 @@ Stopka pod numerem webu woła `GET /versions` i rysuje sześć wierszy w kolejno
 | `src/clients/web/src/screens/` | ekrany ze słownika |
 | `src/clients/web/src/StudentRoute.tsx` | strażnik |
 | `src/clients/web/src/useVersions.ts` | sześć wierszy |
+| `src/clients/web/src/SiteNav.tsx` | belka i menu na telefonie |
+| `src/clients/web/src/SiteFooter.tsx` | stopka stron publicznych |
+| `src/clients/web/src/brandMark.ts` | kształt logo dla strony i favicony |
+| `src/clients/web/src/cvEntry.ts` | konwencja wpisu i kolejność po dacie |
 | `src/clients/web/src/TrustedHtml.test.tsx` | `script` nie wchodzi |
 
 ## Plan

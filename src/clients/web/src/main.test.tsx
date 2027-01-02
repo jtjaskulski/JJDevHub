@@ -13,6 +13,6 @@ it("main_paints_the_shell", async () => {
   await waitFor(() => {
     expect(document.querySelector("header")).not.toBeNull();
   });
-  expect(document.body.textContent).toContain(pl["nav.home"]);
-  expect(document.querySelector("footer")).toBeNull();
+  expect(document.body.textContent).toContain(pl["nav.cv"]);
+  expect(document.querySelector("footer")?.textContent).not.toContain(pl["footer.versionLabel"]);
 });

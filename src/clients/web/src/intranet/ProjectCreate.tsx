@@ -40,6 +40,7 @@ export function ProjectCreate({ onCreated }: ProjectCreateProps) {
   return (
     <form className="editor-card" method="post" onSubmit={(event) => void onSubmit(event)}>
       <h2>{translate(locale, "cv.projects")}</h2>
+      <p className="muted">{translate(locale, "cv.entryHint")}</p>
       <div className="editor-grid">
         <label>
           {translate(locale, "lang.pl")}

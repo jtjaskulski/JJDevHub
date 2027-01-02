@@ -1,6 +1,7 @@
 import { useApiClient } from "@jjdevhub/api-client/ApiProvider";
 import { useInvalidateKey, useReadQuery } from "@jjdevhub/api-client/query";
 import { translate } from "@jjdevhub/i18n/translate";
+import { parseEntry, parseProfile } from "../cvEntry";
 import { readResult } from "../readResult";
 import { LoadingState } from "../screens/LoadingState";
 import { usePageLocale } from "../screens/ReadState";
@@ -45,7 +46,7 @@ export function CvEditor() {
       {empty ? <p>{translate(locale, "empty.list")}</p> : null}
       {page.profile === null ? null : (
         <CvSection
-          label={page.profile.headlinePl}
+          label={parseProfile(page.profile.headlinePl).name}
           textPl={page.profile.headlinePl}
           textEn={page.profile.headlineEn}
           hidden={page.profile.hidden}
@@ -69,7 +70,7 @@ export function CvEditor() {
       {page.positions.map((section) => (
         <CvSection
           key={section.id}
-          label={section.textPl}
+          label={parseEntry(section.textPl).title}
           textPl={section.textPl}
           textEn={section.textEn}
           hidden={section.hidden}
@@ -88,7 +89,7 @@ export function CvEditor() {
       {page.projects.map((section) => (
         <CvSection
           key={section.id}
-          label={section.textPl}
+          label={parseEntry(section.textPl).title}
           textPl={section.textPl}
           textEn={section.textEn}
           hidden={section.hidden}
@@ -112,7 +113,7 @@ export function CvEditor() {
       {page.educations.map((section) => (
         <CvSection
           key={section.id}
-          label={section.textPl}
+          label={parseEntry(section.textPl).title}
           textPl={section.textPl}
           textEn={section.textEn}
           hidden={section.hidden}
@@ -131,7 +132,7 @@ export function CvEditor() {
       {page.activities.map((section) => (
         <CvSection
           key={section.id}
-          label={section.textPl}
+          label={parseEntry(section.textPl).title}
           textPl={section.textPl}
           textEn={section.textEn}
           hidden={section.hidden}
@@ -150,7 +151,7 @@ export function CvEditor() {
       {page.languages.map((section) => (
         <CvSection
           key={section.id}
-          label={section.textPl}
+          label={parseEntry(section.textPl).title}
           textPl={section.textPl}
           textEn={section.textEn}
           hidden={section.hidden}

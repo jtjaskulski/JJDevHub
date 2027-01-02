@@ -21,7 +21,7 @@ export function HomeCourses({
       <div className="card-grid">
         {items.map((item) => (
           <article key={item.slug} className="card">
-            <Link to={`${localePath}/courses/${item.slug}`}>{item.title}</Link>
+            <Link className="card-link" to={`${localePath}/courses/${item.slug}`}>{item.title}</Link>
           </article>
         ))}
       </div>
