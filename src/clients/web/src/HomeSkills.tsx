@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { type Locale } from "@jjdevhub/i18n/locale";
 import { translate } from "@jjdevhub/i18n/translate";
+import { Rise } from "./Rise";
 
 export function HomeSkills({
   locale,
@@ -17,7 +18,9 @@ export function HomeSkills({
 
   return (
     <section className="home-section">
-      <h2>{translate(locale, "home.skills")}</h2>
+      <Rise>
+        <h2>{translate(locale, "home.skills")}</h2>
+      </Rise>
       <div className="chip-row">
         {items.map((item) => (
           <Link key={item.id} className="chip" to={`${localePath}/technologies/${item.slug}`}>

@@ -18,7 +18,7 @@ Jedyny plik z `dangerouslySetInnerHTML`. Przed wstawieniem woła DOMPurify w wyd
 
 Dane z Query i klienta OpenAPI. Pusta lista pokazuje klucz `empty.list`. Błąd odczytu pokazuje `error.load`. Nieznany slug przy dobrym języku zostaje w tym języku i pokazuje `error.notFound`. Zły język w ogóle tu nie dochodzi, bo `LangGate` już odesłał na `/pl`. Problem, który zamyka, to pusty ekran bez rozróżnienia „nie ma” i „nie udało się pobrać”. Odpada jeden komunikat na oba.
 
-Home składa skrót CV i kilka notatek. Nie jest osobnym dokumentem w bazie. Kolejność to hero, projekty, trzy ostatnie stanowiska, umiejętności, kursy, notatki i kontakt. Pusta sekcja nie rysuje nagłówka.
+Home składa skrót CV i kilka notatek. Nie jest osobnym dokumentem w bazie. Kolejność to hero, projekty, trzy ostatnie stanowiska, umiejętności, kursy, notatki i kontakt. Pusta sekcja nie rysuje nagłówka. Publiczny tekst wjeżdża całym blokiem. Przy ograniczeniu ruchu i przy druku jest od razu na miejscu.
 
 ### Wpis CV jako tekst
 
@@ -151,7 +151,7 @@ Bo ten adres jest publiczny i znaczy „rekruter”. Właściciel nie jest tu na
 ## Poza zakresem
 
 - Edycja jest w [06-intranet.md](06-intranet.md).
-- Ruch jest poza tym numerem; nie dodajemy biblioteki animacji tutaj.
+- Ruch publicznych bloków jest w `Rise`. Intranetu nie obejmuje.
 - Playwright jest w [07-playwright.md](07-playwright.md).
 
 ## Źródła

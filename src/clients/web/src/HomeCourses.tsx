@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { type Locale } from "@jjdevhub/i18n/locale";
 import { translate } from "@jjdevhub/i18n/translate";
+import { Rise } from "./Rise";
 
 export function HomeCourses({
   locale,
@@ -17,7 +18,9 @@ export function HomeCourses({
 
   return (
     <section className="home-section">
-      <h2>{translate(locale, "home.courses")}</h2>
+      <Rise>
+        <h2>{translate(locale, "home.courses")}</h2>
+      </Rise>
       <div className="card-grid">
         {items.map((item) => (
           <article key={item.slug} className="card">
