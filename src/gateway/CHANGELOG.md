@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/jtjaskulski/JJDevHub/compare/gateway-v0.2.1...gateway-v0.2.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **gateway:** load jwt keys from identity port 8080 ([4fe8343](https://github.com/jtjaskulski/JJDevHub/commit/4fe83437ea107879df4e77a4e85b07351ad1431c))
+
 ## [0.2.1](https://github.com/jtjaskulski/JJDevHub/compare/gateway-v0.2.0...gateway-v0.2.1) (2026-12-31)
 
 
