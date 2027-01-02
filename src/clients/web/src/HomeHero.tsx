@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { type Locale } from "@jjdevhub/i18n/locale";
 import { translate } from "@jjdevhub/i18n/translate";
 import { tokens } from "@jjdevhub/theme";
+import { type CvProfile } from "./cvEntry";
 import { canUseWebGl, prefersReducedMotion } from "./webgl";
 
 const HomeScene = lazy(async () => {
@@ -15,14 +16,16 @@ const HomeScene = lazy(async () => {
 export function HomeHero({
   locale,
   localePath,
-  headline,
+  profile,
 }: {
   locale: Locale;
   localePath: string;
-  headline: string;
+  profile: CvProfile;
 }) {
   const [sceneOn, setSceneOn] = useState(false);
-  const title = headline.length === 0 ? translate(locale, "home.heroFallback") : headline;
+  const title = profile.name.length === 0 ? translate(locale, "home.heroFallback") : profile.name;
+  const kicker = profile.role.length === 0 ? translate(locale, "home.kicker") : profile.role;
+  const lead = profile.lead.length === 0 ? translate(locale, "home.lead") : profile.lead;
   const reduce = prefersReducedMotion();
 
   useEffect(() => {
@@ -45,9 +48,9 @@ export function HomeHero({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: tokens.duration.slow / 1000 }}
       >
-        <p className="hero-kicker">{translate(locale, "home.kicker")}</p>
+        <p className="hero-kicker">{kicker}</p>
         <h1>{title}</h1>
-        <p className="hero-lead">{translate(locale, "home.lead")}</p>
+        <p className="hero-lead">{lead}</p>
         <div className="hero-actions">
           <Link className="button" to={`${localePath}/cv`}>
             {translate(locale, "home.ctaCv")}

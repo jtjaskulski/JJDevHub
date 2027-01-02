@@ -19,7 +19,7 @@ export function NotesScreen() {
           <ul className="card-grid">
             {articles.map((article) => (
               <li key={article.slug} className="card">
-                <Link to={`${localePath}/notes/${article.slug}`}>{article.title}</Link>
+                <Link className="card-link" to={`${localePath}/notes/${article.slug}`}>{article.title}</Link>
               </li>
             ))}
           </ul>

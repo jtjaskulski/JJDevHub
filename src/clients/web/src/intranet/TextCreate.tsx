@@ -36,6 +36,7 @@ export function TextCreate({ path, titleKey, onCreated }: TextCreateProps) {
   return (
     <form className="editor-card" method="post" onSubmit={(event) => void onSubmit(event)}>
       <h2>{translate(locale, titleKey)}</h2>
+      <p className="muted">{translate(locale, "cv.entryHint")}</p>
       <div className="editor-grid">
         <label>
           {translate(locale, "lang.pl")}

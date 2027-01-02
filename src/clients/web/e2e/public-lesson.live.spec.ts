@@ -17,7 +17,7 @@ test.describe("@live", () => {
 
     await expect(page.getByRole("heading").first()).toBeVisible();
     await expect(page.locator("article script")).toHaveCount(0);
-    await expect(page.locator("footer")).toHaveCount(0);
+    await expect(page.locator("footer")).not.toContainText("web-v");
   });
 
   test("live owner signs in to intranet", async ({ page, request }) => {

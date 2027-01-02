@@ -22,12 +22,13 @@ export function LanguageSwitch() {
     <button
       type="button"
       className="tool-button"
+      aria-label={translate(next, labelKey)}
       onClick={() => {
         const target = switchedPath(location.pathname, next);
         navigate(`${target}${location.search}${location.hash}`);
       }}
     >
-      {translate(next, labelKey)}
+      {next.toUpperCase()}
     </button>
   );
 }

@@ -41,10 +41,10 @@ export function CourseScreen() {
     <>
       <h1>{course.data.title}</h1>
       {lessons.data.length === 0 ? <p>{translate(locale, "empty.list")}</p> : (
-        <ul>
+        <ul className="card-grid">
           {lessons.data.map((lesson) => (
-            <li key={lesson.slug}>
-              <Link to={`${localePath}/courses/${courseSlug}/${lesson.slug}`}>{lesson.title}</Link>
+            <li key={lesson.slug} className="card">
+              <Link className="card-link" to={`${localePath}/courses/${courseSlug}/${lesson.slug}`}>{lesson.title}</Link>
             </li>
           ))}
         </ul>

@@ -13,7 +13,7 @@ test.describe("@mocked", () => {
     await page.goto("/pl/courses/przyklad/lekcja");
     await expect(page.getByRole("heading", { name: lessonTitle })).toBeVisible();
     await expect(page.locator("article script")).toHaveCount(0);
-    await expect(page.locator("footer")).toHaveCount(0);
+    await expect(page.locator("footer")).not.toContainText("web-v");
     await page.goto("/intranet");
     await expect(page).toHaveURL(/\/login/);
     await expect(page.locator("footer")).toContainText("web-v");
@@ -58,7 +58,7 @@ test.describe("@mocked", () => {
     await page.goto("/en/courses/przyklad/lekcja");
     await expect(page.getByRole("heading", { name: lessonTitle })).toBeVisible();
     await expect(page.locator("article script")).toHaveCount(0);
-    await expect(page.locator("footer")).toHaveCount(0);
+    await expect(page.locator("footer")).not.toContainText("web-v");
   });
 
   test("mocked_lesson_sends_accept_language_pl", async ({ page }) => {

@@ -24,15 +24,15 @@ export function StudentContactScreen() {
     mutation.mutate({ message });
   }
 
-  const failure = mutation.isError ? <p>{translate(locale, "error.load")}</p> : null;
+  const failure = mutation.isError ? <p role="alert">{translate(locale, "contact.failed")}</p> : null;
   const form = mutation.isSuccess ? (
     <p>{translate(locale, "contact.student.success")}</p>
   ) : (
-    <form className="flex flex-col gap-lg" onSubmit={onSubmit}>
+    <form className="contact-form" onSubmit={onSubmit}>
       {failure}
       <label>
         {translate(locale, "contact.message")}
-        <textarea name="message" value={message} onChange={(event) => setMessage(event.target.value)} />
+        <textarea name="message" rows={7} maxLength={4000} required value={message} onChange={(event) => setMessage(event.target.value)} />
       </label>
       <button type="submit" disabled={mutation.isPending}>{translate(locale, "contact.submit")}</button>
     </form>
