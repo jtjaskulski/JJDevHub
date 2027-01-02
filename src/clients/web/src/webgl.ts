@@ -24,6 +24,10 @@ export function canUseWebGl(): boolean {
   }
 }
 
+export function prefersLightScene(): boolean {
+  return window.matchMedia("(max-width: 800px), (pointer: coarse)").matches;
+}
+
 export function prefersReducedMotion(): boolean {
   if (typeof window.matchMedia !== "function") {
     return false;
