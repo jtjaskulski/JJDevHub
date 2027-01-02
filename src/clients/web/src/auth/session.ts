@@ -199,7 +199,20 @@ async function exchangeOnce(code: string, state: string): Promise<LoginResult> {
   }
 
   storeTokens(tokens);
-  return { ok: true, next };
+  return { ok: true, next: destinationAfterLogin(next) };
+}
+
+function destinationAfterLogin(next: string): string {
+  if (readRole() !== "owner") {
+    return next;
+  }
+
+  const path = next.split("?")[0] ?? next;
+  if (path === "/intranet" || path.startsWith("/intranet/")) {
+    return next;
+  }
+
+  return "/intranet";
 }
 
 async function refreshOnce(refresh: string, stamp: number): Promise<boolean> {

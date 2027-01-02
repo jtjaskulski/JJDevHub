@@ -43,6 +43,26 @@ namespace Identity.Api.Tests
         }
 
         [Fact]
+        public async Task Successful_login_sets_cookie_path_root()
+        {
+            CancellationToken cancellationToken = TestContext.Current.CancellationToken;
+            await using var factory = new IdentityApiFactory();
+            factory.SeedAccount(AccountOf("student@example.com", Password));
+            using HttpClient client = factory.CreateClient(new WebApplicationFactoryClientOptions
+            {
+                AllowAutoRedirect = false,
+            });
+            using var request = new HttpRequestMessage(HttpMethod.Post, "/account/login");
+            request.Content = Form("student@example.com", Password);
+
+            using HttpResponseMessage response = await client.SendAsync(request, cancellationToken);
+            string cookie = LoginCookie(response);
+
+            response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+            cookie.Contains("path=/", StringComparison.OrdinalIgnoreCase).ShouldBeTrue();
+        }
+
+        [Fact]
         public async Task Unknown_email_and_wrong_password_share_credentials_invalid()
         {
             CancellationToken cancellationToken = TestContext.Current.CancellationToken;
@@ -98,6 +118,22 @@ namespace Identity.Api.Tests
                 ["password"] = password,
                 ["returnUrl"] = "/connect/authorize",
             });
+        }
+
+        private static string LoginCookie(HttpResponseMessage response)
+        {
+            string? cookie = null;
+            foreach (string value in response.Headers.GetValues("Set-Cookie"))
+            {
+                if (value.StartsWith("jjdevhub.identity.login", StringComparison.Ordinal))
+                {
+                    cookie = value;
+                    break;
+                }
+            }
+
+            cookie.ShouldNotBeNull();
+            return cookie;
         }
 
         private static string TypeOf(string body)

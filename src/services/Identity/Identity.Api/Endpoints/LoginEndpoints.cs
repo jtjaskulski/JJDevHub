@@ -25,6 +25,7 @@ namespace Identity.Api.Endpoints
                 {
                     options.Cookie.Name = "jjdevhub.identity.login";
                     options.Cookie.HttpOnly = true;
+                    options.Cookie.Path = "/";
                     options.Cookie.SameSite = SameSiteMode.Lax;
                     options.ExpireTimeSpan = TimeSpan.FromMinutes(10);
                     options.SlidingExpiration = false;
