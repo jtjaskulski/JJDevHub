@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.1](https://github.com/jtjaskulski/JJDevHub/compare/web-v0.5.0...web-v0.5.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **web:** login and session issues ([b936a51](https://github.com/jtjaskulski/JJDevHub/commit/b936a5141b05c47c752193a8d3bf43ea44459451))
+* **web:** login and session issues ([b94393c](https://github.com/jtjaskulski/JJDevHub/commit/b94393c82071d7e3e8101c26045d4ddd8f23ec32))
+
 ## [0.5.0](https://github.com/jtjaskulski/JJDevHub/compare/web-v0.4.0...web-v0.5.0) (2027-01-02)
 
 
