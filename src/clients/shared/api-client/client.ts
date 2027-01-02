@@ -138,9 +138,9 @@ function attachAuth(client: { use: (...middleware: Middleware[]) => void }): voi
 }
 
 async function sendWithRefresh(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
-  const request = new Request(input, init);
-  const retrySource = request.clone();
-  const response = await globalThis.fetch(request);
+  const prepared = await authorizeRequest(new Request(input, init));
+  const retrySource = prepared.clone();
+  const response = await globalThis.fetch(prepared);
   if (response.status !== 401) {
     return response;
   }
@@ -151,18 +151,39 @@ async function sendWithRefresh(input: RequestInfo | URL, init?: RequestInit): Pr
     return response;
   }
 
-  const headers = new Headers(retrySource.headers);
-  const token = readAccessToken();
-  if (!isRecruiterInquiry(retrySource) && token !== null && token.length > 0) {
-    headers.set("Authorization", `Bearer ${token}`);
-  }
-
-  const retried = await globalThis.fetch(new Request(retrySource, { headers }));
+  const retried = await globalThis.fetch(withBearer(retrySource));
   if (retried.status === 401) {
     handleUnauthorized();
   }
 
   return retried;
+}
+
+async function authorizeRequest(request: Request): Promise<Request> {
+  if (isRecruiterInquiry(request)) {
+    return request;
+  }
+
+  if (readAccessToken() === null) {
+    await refreshAccess();
+  }
+
+  return withBearer(request);
+}
+
+function withBearer(request: Request): Request {
+  if (isRecruiterInquiry(request)) {
+    return request;
+  }
+
+  const token = readAccessToken();
+  if (token === null || token.length === 0) {
+    return request;
+  }
+
+  const headers = new Headers(request.headers);
+  headers.set("Authorization", `Bearer ${token}`);
+  return new Request(request, { headers });
 }
 
 function isRecruiterInquiry(request: Request): boolean {

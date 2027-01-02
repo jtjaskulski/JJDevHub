@@ -30,6 +30,48 @@ it("relative_next_is_kept", () => {
   expect(returnPath("/pl/courses")).toBe("/pl/courses");
 });
 
+it("owner_login_without_intranet_next_goes_to_intranet", async () => {
+  await beginLogin(null);
+  const state = sessionStorage.getItem(pkceStateKey);
+  expect(state).not.toBeNull();
+  if (state === null) {
+    return;
+  }
+
+  vi.stubGlobal("fetch", async () => tokenResponse(roleToken("owner"), "refresh-owner"));
+  const result = await completeLogin("auth-code", state);
+
+  expect(result).toEqual({ ok: true, next: "/intranet" });
+});
+
+it("owner_login_keeps_intranet_deep_link", async () => {
+  await beginLogin("/intranet/cv");
+  const state = sessionStorage.getItem(pkceStateKey);
+  expect(state).not.toBeNull();
+  if (state === null) {
+    return;
+  }
+
+  vi.stubGlobal("fetch", async () => tokenResponse(roleToken("owner"), "refresh-owner"));
+  const result = await completeLogin("auth-code", state);
+
+  expect(result).toEqual({ ok: true, next: "/intranet/cv" });
+});
+
+it("student_login_without_next_goes_home", async () => {
+  await beginLogin(null);
+  const state = sessionStorage.getItem(pkceStateKey);
+  expect(state).not.toBeNull();
+  if (state === null) {
+    return;
+  }
+
+  vi.stubGlobal("fetch", async () => tokenResponse(roleToken("student"), "refresh-student"));
+  const result = await completeLogin("auth-code", state);
+
+  expect(result).toEqual({ ok: true, next: "/pl" });
+});
+
 it("protocol_relative_next_is_rejected", () => {
   expect(returnPath("//evil.example")).toBe("/pl");
 });
@@ -238,4 +280,10 @@ function tokenResponse(access: string, refresh: string): Response {
     status: 200,
     headers: { "content-type": "application/json" },
   });
+}
+
+function roleToken(role: string): string {
+  const header = btoa(JSON.stringify({ alg: "none" })).replaceAll("=", "");
+  const payload = btoa(JSON.stringify({ role })).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
+  return `${header}.${payload}.sig`;
 }

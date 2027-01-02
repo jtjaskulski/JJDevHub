@@ -1,37 +1,22 @@
-import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 import { returnPath } from "./auth/pkce";
-import { readAccessToken, readRole, restoreSession } from "./auth/session";
+import { useRestoredSession } from "./auth/useRestoredSession";
 import { LoadingState } from "./screens/LoadingState";
 
 export function StudentRoute() {
   const location = useLocation();
-  const [ready, setReady] = useState(false);
+  const session = useRestoredSession();
 
-  useEffect(() => {
-    let active = true;
-    void restoreSession()
-      .catch(() => false)
-      .then(() => {
-        if (active) {
-          setReady(true);
-        }
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  if (!ready) {
+  if (!session.ready) {
     return <LoadingState />;
   }
 
-  if (readAccessToken() === null) {
+  if (session.token === null) {
     const next = returnPath(`${location.pathname}${location.search}`);
     return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />;
   }
 
-  if (readRole() !== "student") {
+  if (session.role !== "student") {
     return <Navigate to="/pl" replace />;
   }
 
