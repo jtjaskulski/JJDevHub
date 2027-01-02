@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/jtjaskulski/JJDevHub/compare/web-v0.4.0...web-v0.5.0) (2027-01-02)
+
+
+### Features
+
+* **web:** added animations ([3adc85c](https://github.com/jtjaskulski/JJDevHub/commit/3adc85c30dfb51a89cec6a1aa087ca0676a4e6d7))
+* **web:** added animations ([6791b39](https://github.com/jtjaskulski/JJDevHub/commit/6791b39ccb935f7eed83093f4a5febc8f4dcf675))
+
 ## [0.4.0](https://github.com/jtjaskulski/JJDevHub/compare/web-v0.3.0...web-v0.4.0) (2027-01-02)
 
 
